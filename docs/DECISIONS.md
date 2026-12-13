@@ -62,3 +62,36 @@ split breakdown, own profile/password. All admin actions audit-logged. Pay-in go
 
 ## ADR-010 Test doubles
 Real sandboxes at runtime. `tests/fakes/*` implement the same ports for unit/integration tests (deterministic, offline, can simulate timeouts/duplicates/out-of-order). Fakes are never wired in prod config.
+
+## ADR-011 Sandbox pay-in for admin test salary credits
+**Context:** HePaid's test environment exposes no API that simulates a bank transfer into a virtual account; its docs point to
+Monnify's Bank Simulator for test funding. The PRD wants admin-initiated test salary pay-ins that exercise the real webhook path.
+**Decision:** the admin "test pay-in" screen shows the eligible user's reserved account (bank, account number, account name),
+links to the documented bank simulator, and offers a "refresh status" action. The operator makes a real sandbox transfer; the
+genuine `virtual_account.credited` webhook creates the `salary_credit` and drives the split. No fake provider call is added at runtime.
+**Consequences:** pay-in is a guided manual step in the sandbox, not a single-click API call. The webhook, dedupe, salary-credit and
+split paths are exercised for real. If HePaid later exposes a simulation endpoint, the admin action can call it behind the same port.
+
+## Erratum — docs/03 worked example arithmetic
+`docs/03-ALLOCATION-ENGINE.md` §"Worked example" says a ₦300,000 credit yields rule 1 = ₦60,000 and "remaining 90k". That reuses the
+₦60,000 from the ₦600,000 example. Under the defined rule in the same document and ADR-004 (percent of the **original** credit, floored),
+10% of ₦300,000 is ₦30,000, so the remainder at the fourth rule is ₦120,000. The implementation and tests follow the rule, not the prose.
+
+## ADR-012 Ledger hardening (Phase 1 audit)
+**Context:** the pure allocator is safe given correct inputs, but on its own the ledger accepted a balanced debit larger than an
+account's derived balance, a "posted" header with no entries, and direct-SQL mutation of an account's currency. Concurrent debits
+could also race a deferred balance check.
+**Decision:**
+- `postWithinTransaction` locks every touched `ledger_accounts` row `FOR UPDATE` in uuid order before writing entries. Ordered
+  acquisition prevents deadlocks; holding the lock until commit serializes per-account balance changes.
+- A deferred constraint trigger rejects any posting that leaves an account negative on its normal side. Application writers hold
+  the account lock, so this is race-safe; direct SQL is still checked at commit.
+- A deferred trigger rejects any "posted" header with fewer than two entries.
+- `ledger_accounts` reference fields (type, owner, wallet, currency) are immutable; accounts cannot be deleted.
+- Idempotent replay compares reference, kind, execution/transfer ids, description and the full entry multiset. Postgres can surface
+  the `reference` unique index before the idempotency arbiter, so a unique violation first re-checks whether our key owns an
+  identical existing posting before reporting a conflict.
+**Consequences:** postings take row locks on their accounts (correct serialization, lower throughput on the same account); corrections
+remain reversing transactions. `TRUNCATE` is still possible for the owning DB role and stays reserved for tests/migrations — runtime
+role separation (INSERT/SELECT only for the app) is Phase 8 hardening. The split service (Phase 5) must still compute
+`available = min(credit, balance)` under the salary-credit lock so underfunded rules are *skipped* rather than failing the run.

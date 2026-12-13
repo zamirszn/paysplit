@@ -1,13 +1,14 @@
 # STATUS (Claude Code: update at the end of every phase and before ending a session)
 
-**Current phase:** 0 — Setup & discovery (scaffold complete; 4 human blockers before Phase 0 can be signed off)
-**Last green commit:** see `git log -1` (Phase 0 scaffold)
+**Current phase:** 1 — Pure core + ledger **complete locally** (Phase 2 next)
+**Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
 **Provider discovery:** HePaid ✅ docs / ☐ live-verified · Dojah ✅ docs / ☐ live-verified (no keys) · ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
 **Deployed URL:** —  **Repo URL:** — (no remote yet)
 
 ## Done
 
+### Phase 0 — setup & discovery
 - Git repo initialised on `main`; `scripts/install-hooks.sh` installed the pre-commit secret scan.
 - Next.js 16.5.1 (App Router, `src/`, TS strict, ES2022 for BigInt) + React 19.3 + Tailwind 4 + shadcn/ui scaffolded in place
   without deleting kit files. Foundational shadcn components added (button, card, input, label, badge, separator,
@@ -15,47 +16,73 @@
 - Tooling: ESLint 10, `tsc --noEmit` with Next typegen, Vitest 5 (unit/property + separate integration config),
   Playwright 1.66 config, drizzle-kit 0.31 + drizzle config, `tsx`, zod 4, pino, nodemailer, pdf-lib.
 - Package scripts: `dev build start lint typecheck test test:watch test:int test:e2e db:generate db:migrate db:studio
-  openapi:check seed:admin check:secrets verify` — all pass except DB-dependent ones (no Postgres yet).
+  openapi:check seed:admin check:secrets verify`.
 - `openapi/openapi.yaml` created (3.1.0 envelope/error schemas) and `scripts/check-openapi.ts` validates structure,
   unique operationIds and local `$ref`s. `pnpm openapi:check` green.
-- GitHub Actions workflows moved to `.github/workflows/` (`ci.yml`, `tick.yml`).
+- GitHub Actions workflows moved to `.github/workflows/` (`ci.yml`, `tick.yml`). CI runs a Postgres 16 service, applies
+  migrations, unit + integration tests, secret scan, lint, typecheck and OpenAPI check.
 - Provider discovery written from live docs + OpenAPI spec: `docs/provider-notes/hepaid.md`, `dojah.md`, `zeptomail.md`.
   Sanitised fixtures added under `tests/fixtures/{hepaid,dojah}/`.
 - Figma: not accessible (no MCP, no exported frames). `docs/design/DESIGN-NOTES.md` documents the blocker and the exact
   frames needed; no design invented.
-- `pnpm lint`, `pnpm typecheck`, `pnpm test` (3 tests), `pnpm build`, `pnpm openapi:check`, `scripts/check-secrets.sh`
-  all green.
+
+### Phase 1 — pure core + ledger
+- `src/core/money`: BigInt minor units (kobo), `NGN` explicit, basis points, floor `percentOfMinor`, strict parse/format
+  (`"1,234.56"` ⇄ `123456n`), canonical string (de)serialisation, no float in any money path.
+- `src/core/allocation`: deterministic priority → createdAt → id ordering; FIXED/PERCENT; percent base is the **original**
+  credit; whole-or-skip (never partial); dust stays in the remainder; rejects `available > original` (ADR-004 misuse).
+- Unit + property tests: 49 passing (1,000 fast-check runs per allocation/money property).
+- Ledger schema (`ledger_accounts`, `ledger_transactions`, `ledger_entries`) + partial unique indexes + checks.
+- Migrations 0000–0003: append-only triggers (UPDATE/DELETE blocked), deferred balanced-per-currency trigger, at-least-two-
+  entries trigger (header and entries), entry-vs-account currency guard, non-negative normal-side balance guard, immutable
+  account reference data, and the derived `account_balances` view (no mutable balance column anywhere).
+- `src/server/ledger/post.ts`: the single posting path; validates balanced/positive/bigint client-side, locks all touched
+  accounts `FOR UPDATE` in uuid order, deterministic idempotency key with replay identity checks, savepoint-isolated header
+  insert so a reference collision cannot poison a caller's transaction; unique-violation path falls back to replay.
+- Account helpers (system accounts, one salary per user, one wallet per wallet — all idempotent + concurrency-safe) and
+  balance helpers reading the view.
+- Integration tests against real Postgres (Docker `postgres:16`): 24 passing — derived balances/signs (incl. fees), reversal,
+  replay/description/reference conflicts, savepoint survival, 20-way same-key idempotency, concurrent independent postings,
+  rollback, raw-SQL unbalanced/one-sided/zero-entry rejection, UPDATE/DELETE/account-mutation rejection, overdraft rejection,
+  exactly-one-of-two concurrent overdrafts, 20 concurrent valid debits without deadlock, 120-posting random walk reconciled
+  against an independent expectation.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:int`, `pnpm build`, `pnpm openapi:check`,
+  `scripts/check-secrets.sh` all green.
 
 ## Blockers (CLAUDE.md §6 — human action needed)
 
-1. **`.env.local` does not exist** in the project (only `.env.example`). Provider keys, SMTP password, Better Auth /
-   encryption / HMAC secrets and `DATABASE_URL` are therefore unavailable. Create it and paste the real values; I cannot
-   read it, but I can use it via env vars at runtime.
-2. **No Postgres / Docker** on this machine (`docker`, `psql` absent; no Docker service). Choose one:
-   install Docker Desktop (then `docker compose up -d db`), or provide a Neon `DATABASE_URL` +
-   `DATABASE_URL_UNPOOLED`. Phase 1 integration tests need real Postgres.
+1. **Provider credentials.** `.env.local` now exists locally with generated auth/encryption/HMAC secrets and a local
+   `DATABASE_URL`; it has **no** HePaid, Dojah or SMTP credentials. Live provider verification and email/KYC/transfer
+   paths need: `HEPAID_SECRET_KEY`/`HEPAID_BASE_URL`, `DOJAH_APP_ID`/`DOJAH_SECRET_KEY` (+ public/webhook keys),
+   `SMTP_PASSWORD` and the confirmed `SMTP_FROM` sender.
+2. ~~No Postgres~~ **Resolved:** Docker 29 installed; `docker compose up -d db` runs `postgres:16`; migrations applied and
+   integration tests green.
 3. **Figma access**: install the Figma MCP or export frames into `docs/design/frames/` (see `docs/design/README.md`
    and the list in `docs/design/DESIGN-NOTES.md`). UI implementation is otherwise blocked; backend/core can proceed.
-4. **Dojah sandbox account**: `DOJAH_APP_ID` / `DOJAH_SECRET_KEY` (+ `DOJAH_PUBLIC_KEY`, `DOJAH_WEBHOOK_SECRET`).
-5. **HePaid pay-in simulation**: no API exists to simulate a bank transfer into a virtual account. Need a decision on the
-   honest admin "pay-in" path (show reserved account + Monnify Bank Simulator, or another supported sandbox mechanism).
-   Do not fake it.
+4. **Dojah sandbox account**: create one and provide the keys above.
+5. ~~HePaid pay-in simulation~~ **Resolved by ADR-011:** guided manual sandbox transfer via the documented bank simulator;
+   the real webhook drives the split. No fake runtime provider call.
 
 Also still needed later: public GitHub repo + remote, Vercel + Neon accounts, Actions secrets `APP_URL`/`CRON_SECRET`,
 confirmed `@talentnation.ai` sender address.
 
 ## Next 3 actions
 
-1. Human supplies blockers 1–4; then run live curl verification of HePaid (`GET /v1/product`, bank list/resolve) and
-   Dojah (sandbox NIN/BVN, liveness) and replace synthetic fixtures with captured sandbox responses.
-2. Start **Phase 1** (pure core + ledger) — this needs no provider keys, only Postgres for integration tests. If Postgres
-   is still unavailable, build and unit/property-test `src/core/money` + `src/core/allocation` first.
-3. Once Figma is available, write the real `DESIGN-NOTES.md`, configure Tailwind tokens, then proceed with Phase 2+ UI.
+1. **Phase 2** — DB schema for users/KYC/audit/rate limits, Better Auth (email+password, verification, sessions), KYC port +
+   Dojah adapter, service-layer eligibility gate, masked PII, audit log. Email verification needs the SMTP password;
+   build and fake-test the port meanwhile (fakes only under `tests/`).
+2. Human supplies blocker 1 (HePaid/Dojah/SMTP) and blocker 3 (Figma frames). Then run live curl verification of HePaid
+   (`GET /v1/product`, bank list/resolve) and Dojah sandbox NIN/BVN, and replace synthetic fixtures with captured responses.
+3. Once Figma is available, write the real design notes, configure Tailwind tokens, then proceed with Phase 2+ UI.
 
 ## Known limitations (feed into README)
 
 - Salary identification: all credits to the virtual account are treated as salary (ADR-005).
 - HePaid test environment is the only deployed environment; production URLs are not live yet.
-- HePaid has no sandbox API to simulate a bank pay-in; the documented test path is an external bank simulator.
+- HePaid has no sandbox API to simulate a bank pay-in; the documented test path is an external bank simulator (ADR-011).
 - KYC uses Dojah's direct REST lookups + liveness/selfie match rather than the hosted EasyOnboard widget
   (no dashboard flow setup needed; see `docs/provider-notes/dojah.md` §3).
+- Ledger DB role separation is not implemented yet: the runtime role owns the tables, so `TRUNCATE` bypasses the append-only
+  row triggers. Row-level UPDATE/DELETE are blocked. Runtime INSERT/SELECT-only role is Phase 8 hardening (ADR-012).
+- The ledger refuses negative balances, but Phase 5 must still compute `available = min(credit, salary balance)` under lock so
+  underfunded rules are skipped (`SKIP_INSUFFICIENT`) rather than failing the whole run.

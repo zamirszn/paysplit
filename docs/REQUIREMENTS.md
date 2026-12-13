@@ -18,11 +18,11 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ☐ | FR-12 | Beneficiaries + bank/name lookup | Must | 4 | |
 | ☐ | FR-13 | Beneficiary detail | Must | 4 | |
 | ☐ | FR-14 | Create split rule (one per destination) | Must | 4 | |
-| ☐ | FR-15 | Allocation + priority semantics | Must | 1 | |
+| ☑ | FR-15 | Allocation + priority semantics | Must | 1 | `tests/unit/core/allocation.test.ts`, `tests/property/allocation.property.test.ts` — worked example, ordering, skip, 1,000-run invariants |
 | ☐ | FR-16 | Review & activate rule | Must | 4 | |
 | ☐ | FR-17 | View/manage rules (edit/pause/resume/delete) | Must | 4 | |
 | ☐ | FR-18 | Auto split + Run Now, no duplicates | Must | 5 | |
-| ☐ | FR-19 | Insufficient funds / skip / remainder | Must | 1 | |
+| ☑ | FR-19 | Insufficient funds / skip / remainder | Must | 1 | `tests/unit/core/allocation.test.ts` (skip never partial, dust stays in remainder), property tests |
 | ☐ | FR-20 | Split history + detail | Must | 6 | |
 | ☐ | FR-21 | Dashboard | Must | 6 | |
 | ☐ | FR-22 | Transaction history, filters, search | Must | 6 | |
@@ -30,7 +30,7 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ☐ | FR-24 | Notification prefs + transactional emails | Must | 6 | |
 | ☐ | FR-25 | Profile/salary account/settings | Must | 6 | |
 | ☐ | FR-26 | Access control & data protection | Must | 2 | |
-| ☐ | FR-27 | Double-entry ledger | Must | 1 | |
+| ☑ | FR-27 | Double-entry ledger | Must | 1 | `tests/integration/ledger.test.ts` — balanced/immutable/derived balances, deferred trigger, raw-SQL bypass tests; `src/server/ledger/post.ts` single posting path |
 | ☐ | FR-28 | Idempotency, retries, failure handling | Must | 5 | |
 | ☐ | FR-29 | Admin auth + access | Must | 7 | |
 | ☐ | FR-30 | Admin: users list/detail + overview | Must | 7 | |
