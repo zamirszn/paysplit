@@ -21,6 +21,7 @@ import { users } from "@/server/db/schema/auth";
 import type { AppDb, DbTransaction } from "@/server/db/types";
 import { redactMetadata } from "@/server/security/redact";
 import { consumeRateLimit } from "@/server/security/rate-limit";
+import { emitKycOutcome } from "@/server/services/notifications";
 import {
   decryptSecret,
   encryptSecret,
@@ -357,6 +358,10 @@ export function createKycService({ db, provider, hmacKey, encryptionKey }: KycSe
           entityId: userId,
           metadata: { idType: input.idType, outcome: "FOUND", idLast4 },
         });
+
+        if (status === "APPROVED" && existing?.status !== "APPROVED") {
+          await emitKycOutcome(tx, { userId, approved: true, attempt: livenessAttempts });
+        }
       });
 
       return this.getStatus(userId);
@@ -501,6 +506,12 @@ export function createKycService({ db, provider, hmacKey, encryptionKey }: KycSe
             faceMatched: result.faceMatched,
           },
         });
+
+        if (status === "APPROVED" && current.status !== "APPROVED") {
+          await emitKycOutcome(tx, { userId, approved: true, attempt: attempts });
+        } else if (status === "REJECTED" && current.status !== "REJECTED") {
+          await emitKycOutcome(tx, { userId, approved: false, attempt: attempts });
+        }
       });
 
       return this.getStatus(userId);

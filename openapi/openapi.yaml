@@ -1390,6 +1390,388 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /api/dashboard:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboard
+      summary: Dashboard read model derived from the ledger and split records
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Combined balances, period activity, setup prompts and recent activity.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [dashboard]
+                    properties:
+                      dashboard:
+                        $ref: "#/components/schemas/Dashboard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/transactions:
+    get:
+      tags: [Transactions]
+      operationId: listTransactions
+      summary: Unified ledger-derived transaction feed with filters, search and cursor pagination
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: type
+          in: query
+          schema:
+            $ref: "#/components/schemas/TransactionType"
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/TransactionStatus"
+        - name: walletId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: beneficiaryId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          description: Lagos calendar date (inclusive).
+          schema:
+            type: string
+            pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        - name: to
+          in: query
+          description: Lagos calendar date (inclusive).
+          schema:
+            type: string
+            pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        - name: q
+          in: query
+          description: Matches description, ledger reference, provider reference or beneficiary name.
+          schema:
+            type: string
+            maxLength: 120
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            maxLength: 500
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+      responses:
+        "200":
+          description: One page of transactions, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [transactions, nextCursor]
+                    properties:
+                      transactions:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Transaction"
+                      nextCursor:
+                        type: [string, "null"]
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/transactions/{id}:
+    get:
+      tags: [Transactions]
+      operationId: getTransaction
+      summary: Transaction detail (404 when the caller has no ledger entry on it)
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Transaction detail with transfer state and rule snapshot.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [transaction]
+                    properties:
+                      transaction:
+                        $ref: "#/components/schemas/TransactionDetail"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/transactions/{id}/receipt.pdf:
+    get:
+      tags: [Transactions]
+      operationId: downloadTransactionReceipt
+      summary: PDF receipt for a completed salary credit or beneficiary transfer
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: PDF receipt.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: A receipt is not available for this transaction type or state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/statements:
+    get:
+      tags: [Statements]
+      operationId: downloadStatement
+      summary: CSV or PDF account statement whose totals reconcile with the ledger
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [csv, pdf]
+            default: csv
+      responses:
+        "200":
+          description: Statement file.
+          content:
+            text/csv:
+              schema:
+                type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: Statement period exceeds the row cap.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      summary: In-app notification inbox, newest first
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            maxLength: 500
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 30
+        - name: unread
+          in: query
+          schema:
+            type: string
+            enum: ["true", "false"]
+      responses:
+        "200":
+          description: Inbox page and unread count.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [notifications, nextCursor, unreadCount]
+                    properties:
+                      notifications:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Notification"
+                      nextCursor:
+                        type: [string, "null"]
+                      unreadCount:
+                        type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      operationId: markNotificationRead
+      summary: Mark one owned in-app notification as read (idempotent)
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Updated notification.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [notification]
+                    properties:
+                      notification:
+                        $ref: "#/components/schemas/Notification"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/notifications/read-all:
+    post:
+      tags: [Notifications]
+      operationId: markAllNotificationsRead
+      summary: Mark every unread in-app notification as read
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Number of notifications updated.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [updated]
+                    properties:
+                      updated:
+                        type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/me/notification-preferences:
+    get:
+      tags: [Notifications]
+      operationId: getNotificationPreferences
+      summary: Optional email notification preferences
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Preferences and the mandatory/optional type lists.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [preferences]
+                    properties:
+                      preferences:
+                        $ref: "#/components/schemas/NotificationPreferences"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      tags: [Notifications]
+      operationId: updateNotificationPreferences
+      summary: Update one or more optional email toggles
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                emailSalaryReceived:
+                  type: boolean
+                emailTransferSucceeded:
+                  type: boolean
+                emailTransferFailed:
+                  type: boolean
+                emailMonthlySummary:
+                  type: boolean
+      responses:
+        "200":
+          description: Updated preferences.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [preferences]
+                    properties:
+                      preferences:
+                        $ref: "#/components/schemas/NotificationPreferences"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /api/internal/tick:
     post:
       tags: [Internal]
@@ -2158,3 +2540,212 @@ components:
         updatedAt:
           type: string
           format: date-time
+    TransactionType:
+      type: string
+      enum:
+        [SALARY_RECEIVED, WALLET_ALLOCATION, BENEFICIARY_TRANSFER, WALLET_TO_SALARY, REFUND_OR_REVERSAL, FEE, ADJUSTMENT]
+    TransactionStatus:
+      type: string
+      enum: [SUCCESS, PENDING, FAILED, REVERSED, UNCERTAIN]
+    TransactionParty:
+      type: object
+      required: [kind, label]
+      properties:
+        kind:
+          type: string
+          enum: [SALARY_ACCOUNT, WALLET, BENEFICIARY, EXTERNAL, SYSTEM]
+        label:
+          type: string
+        id:
+          type: string
+          format: uuid
+        bankName:
+          type: string
+        accountLast4:
+          type: string
+    Transaction:
+      type: object
+      required:
+        [id, reference, type, status, direction, description, amountMinor, currency, source, destination, createdAt, receiptAvailable]
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        type:
+          $ref: "#/components/schemas/TransactionType"
+        status:
+          $ref: "#/components/schemas/TransactionStatus"
+        direction:
+          type: string
+          enum: [IN, OUT, INTERNAL]
+        description:
+          type: string
+        amountMinor:
+          type: string
+          pattern: "^\\d+$"
+        currency:
+          type: string
+          enum: [NGN]
+        source:
+          $ref: "#/components/schemas/TransactionParty"
+        destination:
+          $ref: "#/components/schemas/TransactionParty"
+        walletId:
+          type: [string, "null"]
+          format: uuid
+        beneficiaryId:
+          type: [string, "null"]
+          format: uuid
+        executionId:
+          type: [string, "null"]
+          format: uuid
+        transferId:
+          type: [string, "null"]
+          format: uuid
+        providerReference:
+          type: [string, "null"]
+        feeMinor:
+          type: [string, "null"]
+          pattern: "^\\d+$"
+        failureReason:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        receiptAvailable:
+          type: boolean
+    TransactionDetail:
+      allOf:
+        - $ref: "#/components/schemas/Transaction"
+        - type: object
+          required: [transferState, rule]
+          properties:
+            transferState:
+              type: [string, "null"]
+              enum: [HELD, SUBMITTED, PENDING, SUCCESS, FAILED, REVERSED, UNCERTAIN, null]
+            rule:
+              type: [object, "null"]
+              required: [id, snapshot]
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                snapshot:
+                  type: object
+                  additionalProperties: true
+    Notification:
+      type: object
+      required: [id, type, mandatory, title, body, data, readAt, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+            [SALARY_RECEIVED, TRANSFER_SUCCEEDED, TRANSFER_FAILED, TRANSFER_REVERSED, SPLIT_SUMMARY, KYC_APPROVED, KYC_REJECTED, SECURITY_NOTICE]
+        mandatory:
+          type: boolean
+        title:
+          type: string
+        body:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        readAt:
+          type: [string, "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    NotificationPreferences:
+      type: object
+      required:
+        [emailSalaryReceived, emailTransferSucceeded, emailTransferFailed, emailMonthlySummary, mandatoryEmailTypes, optionalEmailTypes]
+      properties:
+        emailSalaryReceived:
+          type: boolean
+        emailTransferSucceeded:
+          type: boolean
+        emailTransferFailed:
+          type: boolean
+        emailMonthlySummary:
+          type: boolean
+        mandatoryEmailTypes:
+          type: array
+          items:
+            type: string
+        optionalEmailTypes:
+          type: array
+          items:
+            type: string
+    Dashboard:
+      type: object
+      required:
+        [profile, setup, salaryAccount, period, balances, periodActivity, nextDates, wallets, recentSplits, recentTransactions, transfers, runNow]
+      properties:
+        profile:
+          type: object
+          additionalProperties: true
+        setup:
+          type: object
+          additionalProperties: true
+        salaryAccount:
+          type: [object, "null"]
+          additionalProperties: true
+        period:
+          type: object
+          additionalProperties: true
+        balances:
+          type: object
+          required: [currency, salaryMinor, walletsTotalMinor, totalMinor]
+          properties:
+            currency:
+              type: string
+              enum: [NGN]
+            salaryMinor:
+              type: string
+              pattern: "^\\d+$"
+            walletsTotalMinor:
+              type: string
+              pattern: "^\\d+$"
+            totalMinor:
+              type: string
+              pattern: "^\\d+$"
+        periodActivity:
+          type: object
+          additionalProperties: true
+        nextDates:
+          type: object
+          additionalProperties: true
+        wallets:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        recentSplits:
+          type: array
+          items:
+            $ref: "#/components/schemas/SplitExecution"
+        recentTransactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        transfers:
+          type: object
+          additionalProperties: true
+        runNow:
+          type: object
+          required: [available, reason, creditId]
+          properties:
+            available:
+              type: boolean
+            reason:
+              type: string
+              enum: [READY, KYC_REQUIRED, NO_UNALLOCATED_SALARY, NO_ACTIVE_RULES, NO_ALLOCATABLE_FUNDS]
+            creditId:
+              type: [string, "null"]
+              format: uuid

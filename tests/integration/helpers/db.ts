@@ -18,6 +18,8 @@ export async function resetLedgerTables(): Promise<void> {
 export async function resetAllTables(): Promise<void> {
   await getDb().execute(sql`
     TRUNCATE TABLE
+      notifications,
+      notification_preferences,
       transfer_attempts,
       transfers,
       split_execution_items,

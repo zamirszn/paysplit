@@ -147,6 +147,20 @@ export function formatMinor(minor: bigint, currency: Currency = DEFAULT_CURRENCY
   return `${negative ? "-" : ""}${currencySymbol(currency)}${grouped}.${fraction}`;
 }
 
+/**
+ * ASCII-safe money formatting for PDFs and CSV, which must not rely on the
+ * `₦` glyph being present in a standard font. Example: `NGN 1,234.56`.
+ */
+export function formatMinorAscii(minor: bigint, currency: Currency = DEFAULT_CURRENCY): string {
+  if (typeof minor !== "bigint") throw new TypeError("minor must be a bigint");
+  const negative = minor < 0n;
+  const absolute = negative ? -minor : minor;
+  const major = absolute / MINOR_UNITS_PER_MAJOR;
+  const fraction = (absolute % MINOR_UNITS_PER_MAJOR).toString().padStart(2, "0");
+  const grouped = groupingFormatter.format(major);
+  return `${negative ? "-" : ""}${currency} ${grouped}.${fraction}`;
+}
+
 /** API serialisation: minor units cross the wire as strings. */
 export function toMinorString(minor: bigint): string {
   return minor.toString();

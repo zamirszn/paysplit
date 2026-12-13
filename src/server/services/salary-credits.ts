@@ -5,6 +5,7 @@ import type { DbExecutor, DbTransaction } from "@/server/db/types";
 import { getOrCreateSalaryAccount, ensureSystemAccounts } from "@/server/ledger/accounts";
 import { postWithinTransaction } from "@/server/ledger/post";
 import { salaryCredits } from "@/server/db/schema/payments";
+import { emitSalaryReceived } from "@/server/services/notifications";
 
 export class SalaryCreditConflictError extends Error {
   constructor(message: string) {
@@ -115,6 +116,15 @@ export async function recordSalaryCredit(
     .update(salaryCredits)
     .set({ ledgerTxId: posting.transactionId })
     .where(eq(salaryCredits.id, credit.id));
+
+  // In-app + optional email notification. Deduped per credit, so a redelivered
+  // webhook cannot notify twice. No network I/O happens here.
+  await emitSalaryReceived(tx, {
+    userId: input.userId,
+    creditId: credit.id,
+    ledgerTransactionId: posting.transactionId,
+    amountMinor: input.amountMinor,
+  });
 
   return {
     creditId: credit.id,

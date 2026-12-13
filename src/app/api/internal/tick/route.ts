@@ -4,6 +4,7 @@ import { env } from "@/server/config/env";
 import { getDb } from "@/server/db/client";
 import { handle } from "@/server/http/handler";
 import { getSplitService } from "@/server/services/splits";
+import { getNotificationService } from "@/server/services/notifications";
 import { getTransferService } from "@/server/services/transfers";
 import { reprocessPendingEvents } from "@/server/webhooks/hepaid";
 import {
@@ -23,7 +24,9 @@ function bearerMatches(header: string | null, secret: string): boolean {
  * 1. retry persisted-but-unprocessed webhook deliveries;
  * 2. auto-split confirmed credits that had no rules/KYC at credit time;
  * 3. submit held beneficiary transfers;
- * 4. reconcile in-flight/uncertain transfers before any retry.
+ * 4. reconcile in-flight/uncertain transfers before any retry;
+ * 5. emit the previous month's split summaries and send queued notification
+ *    emails (skipped until SMTP is configured, so nothing is lost).
  */
 export async function POST(request: Request): Promise<Response> {
   return handle(request, async () => {
@@ -36,6 +39,13 @@ export async function POST(request: Request): Promise<Response> {
     const events = await reprocessPendingEvents(getDb(), 20);
     const executed = await getSplitService().runEligibleAutoSplits(20);
     const transfers = await getTransferService().processPending(10);
-    return { events, executed, ...transfers };
+
+    const notificationService = getNotificationService();
+    const summaries = await notificationService.runMonthlySummaries(new Date(), 20);
+    const notifications = env().SMTP_PASSWORD
+      ? await notificationService.processEmails(20)
+      : { sent: 0, failed: 0, skipped: true as const };
+
+    return { events, executed, ...transfers, summaries, notifications };
   });
 }

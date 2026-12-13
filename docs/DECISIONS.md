@@ -186,3 +186,32 @@ uniqueness (`split_executions.salary_credit_id`, `transfers.reference/idempotenc
 deterministic ledger keys) and from `FOR UPDATE` row locks inside each operation, so overlapping ticks are safe even without
 a global tick lock. Persisted-but-unprocessed webhook deliveries are retried by the tick, and execution recomputes lock the
 execution row.
+
+## ADR-017 Dashboard, history, receipts, statements and notifications (Phase 6)
+**Context:** users need one trustworthy view of money, an auditable history they can filter/search, downloadable records,
+and timely in-app/email notices — without giving the UI its own source of truth or blocking webhook processing on SMTP.
+**Decision:**
+- Every read model is **derived** from the ledger and execution records. `GET /api/dashboard` combines derived balances,
+  Lagos-month activity, next expected dates, setup prompts, recent executions/transactions and Run Now eligibility; it has
+  no mutable summary table. Money crosses the wire as integer-minor strings.
+- The transaction feed is a projection over `ledger_transactions` restricted to transactions that touch one of the caller's
+  salary/wallet accounts (`EXISTS` on `ledger_entries`). Types/status are mapped from ledger kind + transfer state; the
+  amount is the sum of the user's credit (or debit) entries, so a transfer hold shows as OUT and its refund as IN. Provider
+  settlement/reversal rows that touch only system accounts are not user-visible. Other users' transaction ids return 404.
+- Keyset pagination uses `(created_at DESC, id DESC)` with a cursor carrying the **full-precision** PostgreSQL timestamp
+  (`to_char(... US ...)`), not a JS `Date` (milliseconds). Several ledger transactions share one `now()` inside a business
+  operation; a millisecond cursor would skip them. The same rule applies to the notification inbox.
+- Receipts are generated on demand by pdf-lib for successful salary credits and beneficiary transfers only (409 otherwise).
+  Statements are generated per request for ≤366 days / ≤5,000 rows (rate-limited); CSV and PDF share the same row set and
+  pure `summariseStatement` totals (money in/out/internal/net). Internal movements are never counted as new income.
+- Notifications are emitted **inside the caller's DB transaction** with a deterministic `dedupeKey` and a
+  `UNIQUE(user_id, dedupe_key, channel)` index, so webhook redelivery/reconciliation cannot notify twice. In-app rows are
+  immediately readable; email rows are queued `PENDING` and sent only by the tick through the `EmailProvider` port — never
+  inside a webhook request. Optional email toggles are per user (defaults on); KYC/security notices are mandatory and ignore
+  preferences. Monthly summaries are idempotent per Lagos month and emitted on any later tick (catch-up safe). When SMTP is
+  not configured the tick skips sending and leaves rows queued rather than failing or losing them.
+- Notification bodies link with app-relative paths; the tick converts them to absolute `APP_URL` links at send time. PII is
+  not included beyond masked account last4 and beneficiary display name; email templates escape HTML.
+**Consequences:** the API contract grows (documented in `openapi/openapi.yaml`) but the UI stays thin. The tick gains summary
+and outbox work; its existing idempotency and bearer auth carry over. Reconciliation of statement totals with ledger deltas
+is tested, and feed/dashboard/statement time-window semantics are fixed to Africa/Lagos.

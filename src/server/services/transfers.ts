@@ -20,6 +20,7 @@ import { getPaymentProvider } from "@/server/adapters/hepaid/provider";
 import { decryptSecret } from "@/server/security/crypto";
 import { getLogger } from "@/server/logging/logger";
 import { NotFoundError } from "@/server/services/errors";
+import { emitTransferOutcome } from "@/server/services/notifications";
 import {
   type PaymentProvider,
   type ProviderTransferStatus,
@@ -94,6 +95,37 @@ async function markItem(
     .set({ status })
     .where(eq(splitExecutionItems.id, transfer.executionItemId));
   await refreshExecutionForTransfer(tx, transfer.id);
+}
+
+/**
+ * Notify the owner about a terminal payout outcome. Deduped on (user, event,
+ * channel), so duplicate provider events cannot notify twice.
+ */
+async function notifyTransferOutcome(
+  tx: DbTransaction,
+  transfer: Transfer,
+  state: "SUCCESS" | "FAILED" | "REVERSED",
+): Promise<void> {
+  const [beneficiary] = await tx
+    .select({
+      name: beneficiaries.name,
+      bankName: beneficiaries.bankName,
+      accountLast4: beneficiaries.accountLast4,
+    })
+    .from(beneficiaries)
+    .where(eq(beneficiaries.id, transfer.beneficiaryId))
+    .limit(1);
+
+  await emitTransferOutcome(tx, {
+    userId: await userIdForTransfer(tx, transfer),
+    transferId: transfer.id,
+    state,
+    amountMinor: transfer.amountMinor,
+    beneficiaryName: beneficiary?.name ?? "your beneficiary",
+    bankName: beneficiary?.bankName ?? "bank",
+    accountLast4: beneficiary?.accountLast4 ?? "****",
+    holdTransactionId: transfer.holdTxId,
+  });
 }
 
 /**
@@ -182,6 +214,7 @@ export async function applyTransferProviderStatus(
       .returning();
 
     await markItem(tx, transfer, "SUCCESS");
+    await notifyTransferOutcome(tx, transfer, "SUCCESS");
     await writeAuditLog(tx, {
       action: "transfer.succeeded",
       actorUserId: null,
@@ -257,6 +290,7 @@ export async function applyTransferProviderStatus(
       .returning();
 
     await markItem(tx, transfer, "FAILED");
+    await notifyTransferOutcome(tx, transfer, "REVERSED");
     await writeAuditLog(tx, {
       action: "transfer.reversed",
       actorUserId: null,
@@ -299,6 +333,7 @@ export async function applyTransferProviderStatus(
     .returning();
 
   await markItem(tx, transfer, "FAILED");
+  await notifyTransferOutcome(tx, transfer, input.status === "REVERSED" ? "REVERSED" : "FAILED");
   await writeAuditLog(tx, {
     action: "transfer.failed",
     actorUserId: null,

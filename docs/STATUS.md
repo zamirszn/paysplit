@@ -1,10 +1,10 @@
 # STATUS (Claude Code: update at the end of every phase and before ending a session)
 
-**Current phase:** 5 — Split execution, transfers, scheduler **backend complete locally** (Phase 6 next; UI blocked by design access)
+**Current phase:** 6 — backend complete and tested; **design unblocked** (frames captured); UI build is next.
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
 **Provider discovery:** HePaid ✅ docs + adapter (unit-tested) / ☐ live-verified · Dojah ✅ docs / ☐ live-verified (no keys) · ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
-**Design source:** Figma MCP authenticated but returns access-denied for `lvhOGOmnrBQYJDRNdbIP9D` (see Blockers)
+**Design source:** Figma MCP reads the copy `9dxSwOFhMrXuIUYfnTmG1X`; original `lvhOGOmnrBQYJDRNdbIP9D` is view-only in a team the MCP account is not in. First inventory + tokens captured in `docs/design/DESIGN-NOTES.md` and `docs/design/frames/`. Starter-plan MCP call cap reached after inventory.
 **Deployed URL:** —  **Repo URL:** — (no remote yet)
 
 ## Done
@@ -119,6 +119,33 @@
   wallet→salary idempotency, percent cap.
 - OpenAPI paths/schemas updated; ADR-016 records the design.
 
+### Phase 6 — dashboard, history, receipts, statements, notifications (backend)
+- Migration 0009: `notifications` (type/channel/mandatory/dedupe/title/body/data/attempts/read/sent), unique
+  `(user_id, dedupe_key, channel)`; `notification_preferences` per-user optional email toggles (defaults on).
+- `src/core/statements`: pure direction totals (money in/out/internal/net, status counts), RFC-4180 CSV escaping; unit +
+  property tests. `src/core/time`: Lagos date keys, month windows/labels, previous-month helper.
+- `src/server/services/transactions.ts`: ledger-derived feed (salary in, wallet allocations, beneficiary transfers,
+  wallet→salary, refunds/reversals, fees) with type/status/wallet/beneficiary/date filters, description/reference/
+  beneficiary search and keyset pagination. Object scoping via `EXISTS` on the caller's ledger accounts; foreign ids 404.
+- `src/server/services/dashboard.ts`: one read model (profile/setup prompts, salary account, derived salary+wallet
+  balances, Lagos-month salary/allocated/transferred totals, next salary/split dates, wallets, recent splits/transactions,
+  transfer counters, Run Now eligibility).
+- `src/server/services/statements.ts` + `src/server/documents/{receipt,statement}.ts`: CSV and PDF statements sharing the
+  same rows and pure totals; PDF receipt for successful salary credits and beneficiary transfers only (409 otherwise).
+- `src/server/services/notifications.ts` + `notification-templates.ts`: in-transaction emit with dedupe, optional email
+  preferences, mandatory KYC/security notices, inbox/read APIs, tick-driven email outbox (retry up to 5) and idempotent
+  Lagos-month split summaries. Salary credit, transfer success/failure/reversal and KYC result hooks added. Tick sends
+  email only when SMTP is configured.
+- Routes: `/api/dashboard`, `/api/transactions[/:id|/receipt.pdf]`, `/api/statements`, `/api/notifications[/:id/read|
+  /read-all]`, `/api/me/notification-preferences`.
+- **Bugs found and fixed by the new integration tests:** raw `db.execute` rows return `created_at` as text (feed/dashboard/
+  statements crashed on `.toISOString()`), and millisecond cursor timestamps skipped rows sharing a transaction `now()`
+  (now carries full-precision Postgres timestamps; same for the notification inbox).
+- Tests: 122 unit / 112 integration green (`tests/integration/activity.test.ts` covers feed filters/search/paging/object
+  isolation, dashboard-vs-ledger values, statement reconciliation + PDF smoke, notification dedupe/preferences/mandatory/
+  retry/monthly-summary, inbox paging). OpenAPI documents all Phase 6 endpoints; ADR-017 records the design.
+- UI remains next (design frames now captured in `docs/design/frames/`).
+
 ## Blockers (CLAUDE.md §6 — human action needed)
 
 1. **Provider credentials.** `.env.local` now exists locally with generated auth/encryption/HMAC secrets and a local
@@ -127,10 +154,12 @@
    `SMTP_PASSWORD` and the confirmed `SMTP_FROM` sender.
 2. ~~No Postgres~~ **Resolved:** Docker 29 installed; `docker compose up -d db` runs `postgres:16`; migrations applied and
    integration tests green.
-3. **Figma file access.** The MCP is authenticated but `create_session`/`get_metadata` for
-   `lvhOGOmnrBQYJDRNdbIP9D` return “Figma could not access the requested file” (debug UUIDs
-   `eadc9d98-e593-4b76-853b-81c545ea14ae`, `71dafb51-0f3e-4604-9917-340fc76b7dd2`, and earlier ones). Share the file with
-   the connected account (view is enough) or provide an accessible URL. No visual design is invented.
+3. ~~Figma file access~~ **Resolved:** the MCP account cannot read the original file (owned by team
+   `1579924231589354361`), so the file was duplicated into an accessible team. **Use
+   `9dxSwOFhMrXuIUYfnTmG1X`** (`https://www.figma.com/design/9dxSwOFhMrXuIUYfnTmG1X/PaySplit--Copy-?node-id=0-1`).
+   First inventory/tokens/screenshots are recorded in `docs/design/DESIGN-NOTES.md` and
+   `docs/design/frames/`. The Starter-plan MCP tool-call cap was reached after that pass; capture the
+   remaining secondary frames when it resets.
 4. **Dojah sandbox account**: create one and provide the keys above.
 5. ~~HePaid pay-in simulation~~ **Resolved by ADR-011:** guided manual sandbox transfer via the documented bank simulator;
    the real webhook drives the split. No fake runtime provider call.
@@ -140,8 +169,9 @@ confirmed `@talentnation.ai` sender address.
 
 ## Next 3 actions
 
-1. **Unblock design** — share `lvhOGOmnrBQYJDRNdbIP9D` with the MCP account or export frames to `docs/design/frames/`.
-   Then write the real DESIGN-NOTES, theme Tailwind/shadcn, and build the shell/base components.
+1. **Build the Phase 6 UI against the captured design** — theme tokens from `docs/design/DESIGN-NOTES.md`,
+   `AppShell`/`DataTable`/`StatusPill`/`WalletCard`, then onboarding → dashboard → destinations → rules →
+   transactions → settings. Capture the remaining frames when the Figma MCP cap resets.
 2. **Phase 6** — dashboard, histories (split/transfer/wallet activity), receipts, statements, notifications; all UI states.
 3. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then live-verify `GET /v1/product`, VA reservation, transfers, Dojah
    NIN/BVN and the webhook endpoint, and replace synthetic fixtures with captured responses. Set `CRON_SECRET` + `APP_URL`
