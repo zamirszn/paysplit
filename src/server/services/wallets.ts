@@ -9,10 +9,21 @@ import {
   type WalletCategory,
 } from "@/server/db/schema/destinations";
 import type { AppDb } from "@/server/db/types";
+import {
+  getOrCreateSalaryAccount,
+  getOrCreateWalletAccount,
+} from "@/server/ledger/accounts";
 import { getAccountBalance } from "@/server/ledger/balances";
-import { getOrCreateWalletAccount } from "@/server/ledger/accounts";
+import { lockLedgerAccounts, postWithinTransaction } from "@/server/ledger/post";
 import { ledgerAccounts } from "@/server/db/schema/ledger";
-import { ConflictError, NotFoundError, ValidationError } from "@/server/services/errors";
+import {
+  ConflictError,
+  EmailVerificationRequiredError,
+  KycRequiredError,
+  NotFoundError,
+  ValidationError,
+} from "@/server/services/errors";
+import { getEligibility } from "@/server/services/eligibility";
 
 export interface WalletView {
   id: string;
@@ -285,6 +296,74 @@ export function createWalletService({ db }: WalletServiceDeps) {
       });
 
       return toView(row, 0n);
+    },
+
+    /** Internal wallet → salary movement (no external provider call). */
+    async moveToSalary(
+      userId: string,
+      walletId: string,
+      amountMinor: bigint,
+      idempotencyKey: string,
+    ): Promise<{ transactionId: string; amountMinor: string }> {
+      const eligibility = await getEligibility(db, userId);
+      if (!eligibility.emailVerified) throw new EmailVerificationRequiredError();
+      if (!eligibility.canUseFinancialFeatures) throw new KycRequiredError();
+
+      if (typeof amountMinor !== "bigint" || amountMinor <= 0n) {
+        throw new ValidationError("Enter an amount to move.", {
+          amountMinor: ["must be a positive amount"],
+        });
+      }
+      const key = idempotencyKey?.trim();
+      if (!key || key.length > 160) {
+        throw new ValidationError("An Idempotency-Key header is required.");
+      }
+
+      const wallet = await findOwned(userId, walletId);
+      if (wallet.archivedAt) throw new ConflictError("WALLET_ARCHIVED", "This wallet is archived.");
+
+      return db.transaction(async (tx) => {
+        const walletAccount = await getOrCreateWalletAccount(tx, walletId);
+        const salary = await getOrCreateSalaryAccount(tx, userId);
+        // Same global lock order as the split engine.
+        await lockLedgerAccounts(tx, [walletAccount.id, salary.id]);
+
+        const balance = (await getAccountBalance(tx, walletAccount.id))?.balanceMinor ?? 0n;
+        if (amountMinor > balance) {
+          throw new ConflictError(
+            "INSUFFICIENT_WALLET_BALANCE",
+            "The wallet does not have enough available funds.",
+          );
+        }
+
+        const posting = await postWithinTransaction(tx, {
+          reference: `wallet_move:${key}`,
+          kind: "WALLET_TO_SALARY",
+          idempotencyKey: `wallet_move:${key}`,
+          description: "Wallet funds moved to salary account",
+          entries: [
+            { accountId: walletAccount.id, direction: "D", amountMinor },
+            { accountId: salary.id, direction: "C", amountMinor },
+          ],
+        });
+
+        await writeAuditLog(tx, {
+          action: "wallet.moved_to_salary",
+          actorUserId: userId,
+          actorRole: "user",
+          entityType: "wallet",
+          entityId: walletId,
+          metadata: {
+            amountMinor: amountMinor.toString(),
+            transactionId: posting.transactionId,
+          },
+        });
+
+        return {
+          transactionId: posting.transactionId,
+          amountMinor: amountMinor.toString(),
+        };
+      });
     },
   };
 }

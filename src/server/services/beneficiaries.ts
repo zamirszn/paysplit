@@ -388,6 +388,8 @@ export function getBeneficiaryService(): BeneficiaryService {
       getVirtualAccount: (reference) => getPaymentProvider().getVirtualAccount(reference),
       listBanks: () => getPaymentProvider().listBanks(),
       resolveBankAccount: (input) => getPaymentProvider().resolveBankAccount(input),
+      transfer: (input, key) => getPaymentProvider().transfer(input, key),
+      getTransfer: (reference) => getPaymentProvider().getTransfer(reference),
     },
     encryptionKey: env().ENCRYPTION_KEY,
   });

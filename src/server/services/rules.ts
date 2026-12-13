@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 
 import { writeAuditLog } from "@/server/audit/log";
 import { getDb } from "@/server/db/client";
@@ -226,6 +226,31 @@ export function createRuleService({ db }: RuleServiceDeps) {
     if (!eligibility.canUseFinancialFeatures) throw new KycRequiredError();
   }
 
+  /** Active percentage rules may not exceed 100% in total (save-time guard). */
+  async function assertPercentCapacity(
+    userId: string,
+    excludeRuleId: string,
+    percentBps: number,
+  ): Promise<void> {
+    const rows = await db
+      .select({ percentBps: splitRules.percentBps })
+      .from(splitRules)
+      .where(
+        and(
+          eq(splitRules.userId, userId),
+          eq(splitRules.status, "active"),
+          isNull(splitRules.deletedAt),
+          ne(splitRules.id, excludeRuleId),
+        ),
+      );
+    const total = rows.reduce((sum, row) => sum + (row.percentBps ?? 0), percentBps);
+    if (total > 10_000) {
+      throw new ValidationError("Active percentage rules cannot exceed 100% in total.", {
+        percentBps: ["total active percentages would exceed 100%"],
+      });
+    }
+  }
+
   async function setStatus(
     userId: string,
     id: string,
@@ -382,6 +407,13 @@ export function createRuleService({ db }: RuleServiceDeps) {
         patch.percentBps = value.percentBps;
       }
 
+      const nextMethod = (patch.method ?? existing.method) as SplitMethod;
+      const nextBps =
+        patch.percentBps !== undefined ? patch.percentBps : existing.percentBps;
+      if (existing.status === "active" && nextMethod === "PERCENT") {
+        await assertPercentCapacity(userId, id, nextBps ?? 0);
+      }
+
       const [updated] = await db
         .update(splitRules)
         .set(patch)
@@ -409,6 +441,10 @@ export function createRuleService({ db }: RuleServiceDeps) {
 
     async activate(userId: string, id: string): Promise<SplitRuleView> {
       await requireEligibleForActivation(userId);
+      const existing = await findOwned(userId, id);
+      if (existing.method === "PERCENT") {
+        await assertPercentCapacity(userId, id, existing.percentBps ?? 0);
+      }
       return setStatus(userId, id, ["draft", "paused"], "active", "split_rule.activated");
     },
 
@@ -418,6 +454,10 @@ export function createRuleService({ db }: RuleServiceDeps) {
 
     async resume(userId: string, id: string): Promise<SplitRuleView> {
       await requireEligibleForActivation(userId);
+      const existing = await findOwned(userId, id);
+      if (existing.method === "PERCENT") {
+        await assertPercentCapacity(userId, id, existing.percentBps ?? 0);
+      }
       return setStatus(userId, id, ["paused"], "active", "split_rule.resumed");
     },
 

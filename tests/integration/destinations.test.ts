@@ -58,6 +58,12 @@ function fakePayment(
         }
       );
     },
+    async transfer() {
+      throw new Error("not used");
+    },
+    async getTransfer() {
+      throw new Error("not used");
+    },
   };
   return provider;
 }
@@ -353,6 +359,45 @@ describe("split rules", () => {
         priority: 11,
       }),
     ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("rejects activating percentage rules that exceed 100% in total", async () => {
+    const user = await createTestUser();
+    await approvedKyc(user.id);
+    const firstWallet = await destination(user.id);
+    const secondWallet = await walletService.create(user.id, {
+      name: "Bills",
+      category: "BILLS",
+    });
+
+    const first = await ruleService.create(user.id, {
+      name: "Savings 60%",
+      destinationType: "WALLET",
+      walletId: firstWallet.id,
+      method: "PERCENT",
+      percentBps: 6_000,
+      priority: 1,
+    });
+    await ruleService.activate(user.id, first.id);
+
+    const second = await ruleService.create(user.id, {
+      name: "Bills 50%",
+      destinationType: "WALLET",
+      walletId: secondWallet.id,
+      method: "PERCENT",
+      percentBps: 5_000,
+      priority: 2,
+    });
+
+    await expect(ruleService.activate(user.id, second.id)).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+
+    const reduced = await ruleService.update(user.id, second.id, { percentBps: 4_000 });
+    expect(reduced.percentBps).toBe(4000);
+    await expect(ruleService.activate(user.id, second.id)).resolves.toMatchObject({
+      status: "active",
+    });
   });
 
   it("soft-deletes, freeing the destination for a new rule", async () => {

@@ -1,6 +1,6 @@
 # STATUS (Claude Code: update at the end of every phase and before ending a session)
 
-**Current phase:** 4 — Wallets, beneficiaries, rules **backend complete locally** (Phase 5 next; UI blocked by design access)
+**Current phase:** 5 — Split execution, transfers, scheduler **backend complete locally** (Phase 6 next; UI blocked by design access)
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
 **Provider discovery:** HePaid ✅ docs + adapter (unit-tested) / ☐ live-verified · Dojah ✅ docs / ☐ live-verified (no keys) · ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
@@ -98,6 +98,27 @@
   enquiry failures, one-rule-per-destination, KYC activation gate, status transitions, soft-delete reuse and reorder.
 - OpenAPI paths/schemas updated; ADR-015 records the design.
 
+### Phase 5 — split execution, transfers, scheduler (backend)
+- Migration 0008: `split_executions` (UNIQUE salary_credit_id, original/available/allocated/remainder), `split_execution_items`
+  (per-rule snapshot, status incl. skips), `transfers` (HELD→…→UNCERTAIN, unique reference/idempotency key, hold/final tx),
+  `transfer_attempts`.
+- Split engine: auto-plans inside the salary-credit webhook transaction; wallet allocations and beneficiary holds are posted
+  atomically (D salary / C wallet or payout-in-flight). Ordered pre-locks (salary, payout-in-flight, all touched wallets)
+  make `available = min(credit, balance)` race-safe and deadlock-free. Percentage base is the original credit; whole-or-skip;
+  remainder stays in salary.
+- No rules/KYC at credit time → no execution; the tick or Run Now splits it later, at most once per credit (DB unique).
+- Transfers: held → submitted → pending/success/failed/reversed/uncertain. Settle posts D payout-in-flight / C provider float
+  plus fee; failure releases the hold; post-settle reversal restores salary; deterministic keys per transfer. UNCERTAIN is
+  only resolved by provider query, never a blind retry.
+- Webhooks process `transfer.succeeded|failed|reversed`; tick (`Bearer CRON_SECRET`) runs catch-up splits, submits held
+  transfers and reconciles stale in-flight/uncertain transfers. Run Now, preview, history/detail, next dates; wallet→salary
+  internal movement (KYC-gated, idempotent).
+- Active percentage rules capped at 100% at activation/update.
+- Tests: 111 unit / 92 integration green, covering auto split, mixed success/skip, one-execution-per-credit concurrency,
+  Run Now, tick catch-up, hold/ settle/fail/reverse/uncertain-reconcile, signed transfer webhooks, fee accounting,
+  wallet→salary idempotency, percent cap.
+- OpenAPI paths/schemas updated; ADR-016 records the design.
+
 ## Blockers (CLAUDE.md §6 — human action needed)
 
 1. **Provider credentials.** `.env.local` now exists locally with generated auth/encryption/HMAC secrets and a local
@@ -121,9 +142,10 @@ confirmed `@talentnation.ai` sender address.
 
 1. **Unblock design** — share `lvhOGOmnrBQYJDRNdbIP9D` with the MCP account or export frames to `docs/design/frames/`.
    Then write the real DESIGN-NOTES, theme Tailwind/shadcn, and build the shell/base components.
-2. **Phase 5** — split execution engine, transfers + idempotency, scheduler tick, uncertain→reconcile, wallet→salary.
-3. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then live-verify `GET /v1/product`, VA reservation, Dojah NIN/BVN and the
-   webhook endpoint, and replace synthetic fixtures with captured responses.
+2. **Phase 6** — dashboard, histories (split/transfer/wallet activity), receipts, statements, notifications; all UI states.
+3. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then live-verify `GET /v1/product`, VA reservation, transfers, Dojah
+   NIN/BVN and the webhook endpoint, and replace synthetic fixtures with captured responses. Set `CRON_SECRET` + `APP_URL`
+   as GitHub Actions secrets for the live 5-minute tick.
 
 ## Known limitations (feed into README)
 
@@ -140,5 +162,10 @@ confirmed `@talentnation.ai` sender address.
   number). A purge/re-verification policy for never-provisioned users is Phase 8 hardening (ADR-014).
 - HePaid flows (VA reservation, webhook delivery, transfer) are implemented from docs and unit/integration-tested with port
   fakes only; live sandbox verification awaits `HEPAID_SECRET_KEY` and `HEPAID_WEBHOOK_SECRET`.
-- Salary credits use `amountPaid` when the provider reports less than `amount`; split allocation (Phase 5) must budget only
-  from funds actually received.
+- Salary credits use `amountPaid` when the provider reports less than `amount`; split allocation budgets only from
+  `min(credit, salary balance)` under lock.
+- Beneficiary transfers are unit/integration-tested against the port only. Live behaviour (fees, status timing, reversal)
+  awaits the HePaid key. HePaid's fee is recorded on the transfer but not posted to the user ledger: it is charged to the
+  organisation balance, and posting it would overdraw `PROVIDER_FLOAT` when a salary is fully allocated (ADR-016).
+- Split planning is synchronous with the salary webhook (DB-only); payouts are asynchronous via webhook/tick. The tick
+  requires `CRON_SECRET` and a public `APP_URL` in GitHub Actions.

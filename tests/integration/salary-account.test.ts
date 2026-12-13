@@ -84,6 +84,12 @@ function fakePayment(
         accountName: "CHUKWU EMEKA JOHN",
       };
     },
+    async transfer() {
+      throw new Error("not used");
+    },
+    async getTransfer() {
+      throw new Error("not used");
+    },
   };
 }
 

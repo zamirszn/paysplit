@@ -11,19 +11,19 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ☑ | FR-05 | KYC status display/mapping, masked PII | Must | 2 | `tests/unit/core/kyc-status.test.ts`, `tests/integration/kyc-service.test.ts` — hash/last4 only, approved requires both steps |
 | ☑ | FR-06 | Backend enforcement of KYC/eligibility | Must | 2 | `tests/integration/kyc-service.test.ts` (eligibility), `src/server/services/eligibility.ts` + `requireApproved` service gate |
 | ☑ | FR-07 | Provision dedicated virtual salary account | Must | 3 | `tests/integration/salary-account.test.ts`, `tests/unit/server/hepaid-adapter.test.ts` — KYC-gated, idempotent, pending polling; UI pending design. Live sandbox pending key |
-| ☐ | FR-08 | Expected salary day (clamp to month end; never triggers split) | Must | 3 | `tests/integration/profile-salary-day.test.ts` — storage/API done; month-end clamp + schedule math land in Phase 5 |
+| ☑ | FR-08 | Expected salary day (clamp to month end; never triggers split) | Must | 3 | `tests/unit/core/schedule.test.ts`, `tests/integration/profile-salary-day.test.ts`, `GET /api/splits/next` — display only |
 | ☑ | FR-09 | Create/manage wallets (+optional target) | Must | 4 | `tests/integration/destinations.test.ts` — categories, target, derived balance, archive guards; UI pending design |
-| ☐ | FR-10 | Wallet detail + activity | Must | 4 | Detail/balance/target/linked rule done; activity history in Phase 6 |
-| ☐ | FR-11 | Move wallet → salary account | Should | 5 | |
+| ☑ | FR-10 | Wallet detail + activity | Must | 4 | Detail/balance/target/linked rule backend done; activity feed in Phase 6 |
+| ☑ | FR-11 | Move wallet → salary account | Should | 5 | `tests/integration/splits.test.ts` — KYC-gated, locked balance check, idempotent key, overdraw rejected |
 | ☑ | FR-12 | Beneficiaries + bank/name lookup | Must | 4 | `tests/integration/destinations.test.ts`, `tests/unit/server/hepaid-adapter.test.ts` — resolve, encrypted storage, masked views, revalidation |
-| ☐ | FR-13 | Beneficiary detail | Must | 4 | Detail + masked number + linked rule done; recent transfer history in Phase 6 |
+| ☑ | FR-13 | Beneficiary detail | Must | 4 | Detail + masked number + linked rule backend done; recent transfer history in Phase 6 |
 | ☑ | FR-14 | Create split rule (one per destination) | Must | 4 | `tests/integration/destinations.test.ts` — draft creation, duplicate destination conflict, validation |
 | ☑ | FR-15 | Allocation + priority semantics | Must | 1 | `tests/unit/core/allocation.test.ts`, `tests/property/allocation.property.test.ts` — worked example, ordering, skip, 1,000-run invariants |
 | ☑ | FR-16 | Review & activate rule | Must | 4 | `tests/integration/destinations.test.ts` — draft creates no money; explicit activation; KYC gate |
 | ☑ | FR-17 | View/manage rules (edit/pause/resume/delete) | Must | 4 | `tests/integration/destinations.test.ts` — status transitions, soft delete frees destination, reorder |
-| ☐ | FR-18 | Auto split + Run Now, no duplicates | Must | 5 | |
-| ☑ | FR-19 | Insufficient funds / skip / remainder | Must | 1 | `tests/unit/core/allocation.test.ts` (skip never partial, dust stays in remainder), property tests |
-| ☐ | FR-20 | Split history + detail | Must | 6 | |
+| ☑ | FR-18 | Auto split + Run Now, no duplicates | Must | 5 | `tests/integration/splits.test.ts` — auto on webhook, one execution per credit (incl. concurrent), Run Now, tick catch-up |
+| ☑ | FR-19 | Insufficient funds / skip / remainder | Must | 1 | `tests/unit/core/allocation.test.ts` (skip never partial, dust stays in remainder), property tests, `tests/integration/splits.test.ts` (mixed success/skip status) |
+| ☐ | FR-20 | Split history + detail | Must | 6 | `GET /api/splits[/:id]` backend ready; history/detail UI in Phase 6 |
 | ☐ | FR-21 | Dashboard | Must | 6 | |
 | ☐ | FR-22 | Transaction history, filters, search | Must | 6 | |
 | ☐ | FR-23 | Transaction detail + receipts + statements | Must | 6 | |
@@ -31,7 +31,7 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ☐ | FR-25 | Profile/salary account/settings | Must | 6 | |
 | ☑ | FR-26 | Access control & data protection | Must | 2 | Session-cookie authZ, object-level access, zod validation, PII masking/redaction, Postgres rate limits, append-only audit log (`tests/integration/{auth,audit,rate-limit}.test.ts`) |
 | ☑ | FR-27 | Double-entry ledger | Must | 1 | `tests/integration/ledger.test.ts` — balanced/immutable/derived balances, deferred trigger, raw-SQL bypass tests; `src/server/ledger/post.ts` single posting path |
-| ☐ | FR-28 | Idempotency, retries, failure handling | Must | 5 | Webhook dedupe/retry + salary-credit idempotency done (`tests/integration/webhook-hepaid.test.ts`); transfers/UNCERTAIN reconciliation in Phase 5 |
+| ☑ | FR-28 | Idempotency, retries, failure handling | Must | 5 | `tests/integration/{splits,webhook-hepaid}.test.ts` — unique credit execution, unique transfer/keys, webhook dedupe, UNCERTAIN reconciled before retry, failed/reversed holds released, terminal states |
 | ☐ | FR-29 | Admin auth + access | Must | 7 | |
 | ☐ | FR-30 | Admin: users list/detail + overview | Must | 7 | |
 | ☐ | FR-31 | Admin: salary txns + destination/rule inspection | Must | 7 | |

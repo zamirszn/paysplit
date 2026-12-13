@@ -201,14 +201,44 @@ describe("HePaid webhook", () => {
   it("acknowledges and ignores unknown event types", async () => {
     const response = await send({
       id: `evt_${randomUUID()}`,
-      type: "transfer.succeeded",
+      type: "wallet.funded",
       data: { anything: true },
     });
     expect(response.status).toBe(200);
 
     const [event] = await db.select().from(providerEvents);
-    expect(event?.eventType).toBe("transfer.succeeded");
+    expect(event?.eventType).toBe("wallet.funded");
     expect(event?.processedAt).not.toBeNull();
+    expect(await db.select().from(salaryCredits)).toHaveLength(0);
+  });
+
+  it("keeps a non-final credited event unprocessed for retry instead of dropping it", async () => {
+    const { account } = await seedAccount();
+    const payload = creditedPayload({
+      providerRef: account.providerRef,
+      reference: account.reference,
+    });
+    payload.data.transaction.status = "Pending";
+
+    const response = await send(payload);
+    expect(response.status).toBe(500);
+    expect(await db.select().from(salaryCredits)).toHaveLength(0);
+
+    const [event] = await db.select().from(providerEvents);
+    expect(event?.processedAt).toBeNull();
+    expect(event?.processingError).toContain("not final");
+  });
+
+  it("rejects webhook money outside the safe integer range", async () => {
+    const { account } = await seedAccount();
+    const payload = creditedPayload({
+      providerRef: account.providerRef,
+      reference: account.reference,
+    });
+    payload.data.transaction.amount = 9_007_199_254_740_993;
+
+    const response = await send(payload);
+    expect(response.status).toBe(500);
     expect(await db.select().from(salaryCredits)).toHaveLength(0);
   });
 

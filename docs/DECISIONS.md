@@ -147,3 +147,42 @@ and never expose raw bank account numbers.
 - Destination ownership is checked on every operation and other users' ids return 404, never 403.
 **Consequences:** reconfiguring a destination means editing its existing rule rather than creating another. Rule execution
 (Phase 5) must re-read rules and amounts under lock and use the original credit as the percentage base (ADR-004).
+
+## ADR-016 Split execution, transfers and scheduling (Phase 5)
+**Context:** a confirmed salary must split exactly once, without double-paying beneficiaries or allocating funds twice, on
+serverless infrastructure where provider calls are slow and can time out.
+**Decision:**
+- The salary-credit webhook transaction plans and posts the split synchronously: percentage/fixed allocation, wallet
+  postings (D salary / C wallet) and beneficiary holds (D salary / C payout-in-flight) commit atomically with the credit.
+  No provider network call happens inside the webhook transaction.
+- `split_executions.salary_credit_id` is UNIQUE. A credit with no active rules or no KYC approval is left unexecuted;
+  the 5-minute tick and Run Now can split it later, still at most once per credit. Run Now's percentage base is the
+  original credit; available funds are `min(credit, salary balance)` read under ordered `FOR UPDATE` locks that include
+  every touched wallet account, the payout-in-flight account and the salary account (same global order as the ledger).
+- Every beneficiary allocation creates one `transfers` row in `HELD` with `reference = executionId_ruleId`, which is also
+  the provider idempotency key. The tick submits held transfers and maps outcomes to
+  `SUBMITTED/PENDING/SUCCESS/FAILED/REVERSED/UNCERTAIN`.
+- Settlement posts `TRANSFER_SETTLE` (D payout-in-flight / C provider float). The provider fee is recorded on the transfer
+  (`fee_minor`) but is **not** posted to the user ledger: HePaid charges it to the organisation's own provider balance, and
+  posting it against `PROVIDER_FLOAT` would overdraw that account whenever a salary is fully allocated (the user ledger
+  models only user money; an organisation-level ledger would carry the expense). A definitive failure releases the hold
+  (D payout-in-flight / C salary). A reversal after settlement
+  restores the user's salary (D provider float / C salary). Every posting has a deterministic key per transfer, so webhook
+  redelivery and reconciliation are idempotent. Terminal states never regress; a stale contradictory event is recorded and
+  does not move money (only an explicit reversal corrects a settled payout). `UNCERTAIN` is only resolved by querying the
+  provider, never by retrying the payout. A provider 404 on a claimed-but-undelivered transfer releases the hold.
+- The tick endpoint requires `Authorization: Bearer CRON_SECRET` (constant-time compare) and runs catch-up splits, held
+  transfer submission, then reconciliation of stale in-flight/uncertain transfers.
+- Wallet → salary is an internal `WALLET_TO_SALARY` ledger movement (no external provider), KYC-gated and idempotent on the
+  caller's `Idempotency-Key`.
+- Active percentage rules are capped at 100% in total at activation/update time.
+**Consequences:** split planning and wallet allocations are synchronous with the webhook (fast, DB-only); beneficiary payouts
+settle asynchronously via webhook/tick. Execution `allocatedMinor` counts successful + pending allocations and excludes
+failed/skipped ones; the remainder stays in the salary account.
+
+## Erratum — ADR-006 scheduler tick locking
+ADR-006 described the tick as using a DB advisory lock. The implemented tick does not: correctness comes from database
+uniqueness (`split_executions.salary_credit_id`, `transfers.reference/idempotency_key`, `provider_events` unique,
+deterministic ledger keys) and from `FOR UPDATE` row locks inside each operation, so overlapping ticks are safe even without
+a global tick lock. Persisted-but-unprocessed webhook deliveries are retried by the tick, and execution recomputes lock the
+execution row.

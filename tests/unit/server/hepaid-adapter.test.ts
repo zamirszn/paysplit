@@ -166,3 +166,95 @@ describe("HePaid adapter — virtual accounts", () => {
     );
   });
 });
+
+describe("HePaid adapter — transfers", () => {
+  const RECIPIENT = {
+    bankCode: "058",
+    bankName: "GTBank",
+    accountNumber: "0123456789",
+    accountName: "CHUKWU EMEKA JOHN",
+  };
+
+  it("sends kobo as an integer with a deterministic idempotency key", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse(200, {
+        success: true,
+        data: {
+          id: "tr_1",
+          reference: "exec_rule",
+          status: "Succeeded",
+          amount: 500_000,
+          fee: 5_000,
+          currency: "NGN",
+        },
+      }),
+    );
+    const provider = createHePaidAdapter({
+      baseUrl: "https://hepaid.test/v1",
+      secretKey: "hp_test_sk_example",
+      fetchImpl,
+    });
+
+    const result = await provider.transfer(
+      {
+        reference: "exec_rule",
+        amountMinor: 500_000n,
+        currency: "NGN",
+        recipient: RECIPIENT,
+        narration: "PaySplit salary split",
+        metadata: { transferId: "t1" },
+      },
+      "exec_rule",
+    );
+
+    expect(result).toMatchObject({
+      providerRef: "tr_1",
+      reference: "exec_rule",
+      status: "SUCCEEDED",
+      feeMinor: 5_000n,
+    });
+
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://hepaid.test/v1/transfers");
+    expect((init.headers as Record<string, string>)["Idempotency-Key"]).toBe("exec_rule");
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      reference: "exec_rule",
+      amount: 500_000,
+      recipient: RECIPIENT,
+    });
+  });
+
+  it("maps in-flight and rejected states", async () => {
+    const processing = createHePaidAdapter({
+      baseUrl: "https://hepaid.test/v1",
+      secretKey: "hp_test_sk_example",
+      fetchImpl: async () =>
+        jsonResponse(200, {
+          success: true,
+          data: { reference: "exec_rule", status: "Processing", fee: 0 },
+        }),
+    });
+    expect((await processing.getTransfer("exec_rule")).status).toBe("PROCESSING");
+
+    const rejected = createHePaidAdapter({
+      baseUrl: "https://hepaid.test/v1",
+      secretKey: "hp_test_sk_example",
+      fetchImpl: async () =>
+        jsonResponse(422, {
+          success: false,
+          error: { code: "insufficient_balance", message: "no funds" },
+        }),
+    });
+    await expect(
+      rejected.transfer(
+        {
+          reference: "exec_rule",
+          amountMinor: 100n,
+          currency: "NGN",
+          recipient: RECIPIENT,
+        },
+        "exec_rule",
+      ),
+    ).rejects.toMatchObject({ code: "insufficient_balance" });
+  });
+});

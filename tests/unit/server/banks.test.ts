@@ -19,6 +19,12 @@ function providerWith(listBanks: PaymentProvider["listBanks"]): PaymentProvider 
     resolveBankAccount: async () => {
       throw new Error("not used");
     },
+    transfer: async () => {
+      throw new Error("not used");
+    },
+    getTransfer: async () => {
+      throw new Error("not used");
+    },
   };
 }
 

@@ -2,10 +2,13 @@ import {
   type Bank,
   type CreateVirtualAccountInput,
   type PaymentProvider,
+  type ProviderTransfer,
+  type ProviderTransferStatus,
   type ProviderVirtualAccount,
   type ProviderVirtualAccountStatus,
   type ResolveAccountInput,
   type ResolvedAccount,
+  type TransferInput,
   PaymentConfigurationError,
   PaymentRejectedError,
   PaymentUnavailableError,
@@ -57,6 +60,54 @@ interface HePaidResolvedAccountDto {
   bankName?: string;
   accountNumber?: string;
   accountName?: string;
+}
+
+interface HePaidTransferDto {
+  id?: string;
+  reference?: string;
+  status?: string;
+  amount?: number;
+  fee?: number;
+  currency?: string;
+  failureReason?: string | null;
+}
+
+function normaliseTransferStatus(status: string | undefined): ProviderTransferStatus {
+  switch ((status ?? "").toLowerCase()) {
+    case "succeeded":
+      return "SUCCEEDED";
+    case "failed":
+      return "FAILED";
+    case "reversed":
+      return "REVERSED";
+    case "processing":
+      return "PROCESSING";
+    case "pending":
+    default:
+      return "PENDING";
+  }
+}
+
+function toTransfer(dto: HePaidTransferDto): ProviderTransfer {
+  if (!dto.reference) {
+    throw new PaymentUnavailableError("provider transfer response is missing a reference");
+  }
+  if (
+    typeof dto.fee === "number" &&
+    (!Number.isSafeInteger(dto.fee) || dto.fee < 0)
+  ) {
+    throw new PaymentUnavailableError("provider fee is outside the safe integer range");
+  }
+  return {
+    providerRef: dto.id,
+    reference: dto.reference,
+    status: normaliseTransferStatus(dto.status),
+    feeMinor:
+      typeof dto.fee === "number" && Number.isSafeInteger(dto.fee) && dto.fee >= 0
+        ? BigInt(dto.fee)
+        : undefined,
+    failureReason: dto.failureReason ?? undefined,
+  };
 }
 
 const RETRYABLE_STATUSES = new Set([408, 424, 425, 429, 500, 502, 503, 504]);
@@ -232,6 +283,36 @@ export function createHePaidAdapter(config: HePaidConfig): PaymentProvider {
         accountNumber: data.accountNumber ?? input.accountNumber,
         accountName: data.accountName,
       };
+    },
+
+    async transfer(input: TransferInput, idempotencyKey: string): Promise<ProviderTransfer> {
+      if (input.amountMinor > BigInt(Number.MAX_SAFE_INTEGER)) {
+        throw new PaymentRejectedError("amount_too_large", "amount is too large for the provider");
+      }
+      const body = await call("/transfers", {
+        method: "POST",
+        headers: { "Idempotency-Key": idempotencyKey },
+        body: JSON.stringify({
+          reference: input.reference,
+          amount: Number(input.amountMinor),
+          currency: input.currency,
+          recipient: input.recipient,
+          narration: input.narration,
+          metadata: input.metadata,
+        }),
+      });
+      if (!body.data || typeof body.data !== "object") {
+        throw new PaymentUnavailableError("provider response is missing data");
+      }
+      return toTransfer(body.data as HePaidTransferDto);
+    },
+
+    async getTransfer(reference: string): Promise<ProviderTransfer> {
+      const body = await call(`/transfers/${encodeURIComponent(reference)}`, { method: "GET" });
+      if (!body.data || typeof body.data !== "object") {
+        throw new PaymentUnavailableError("provider response is missing data");
+      }
+      return toTransfer(body.data as HePaidTransferDto);
     },
   };
 }

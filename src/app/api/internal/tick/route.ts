@@ -1,0 +1,41 @@
+import { timingSafeEqual } from "node:crypto";
+
+import { env } from "@/server/config/env";
+import { getDb } from "@/server/db/client";
+import { handle } from "@/server/http/handler";
+import { getSplitService } from "@/server/services/splits";
+import { getTransferService } from "@/server/services/transfers";
+import { reprocessPendingEvents } from "@/server/webhooks/hepaid";
+import {
+  ProviderConfigurationError,
+  UnauthorizedError,
+} from "@/server/services/errors";
+
+function bearerMatches(header: string | null, secret: string): boolean {
+  if (!header?.startsWith("Bearer ")) return false;
+  const provided = Buffer.from(header.slice(7));
+  const expected = Buffer.from(secret);
+  return provided.length === expected.length && timingSafeEqual(provided, expected);
+}
+
+/**
+ * Scheduler tick (GitHub Action, every 5 minutes):
+ * 1. retry persisted-but-unprocessed webhook deliveries;
+ * 2. auto-split confirmed credits that had no rules/KYC at credit time;
+ * 3. submit held beneficiary transfers;
+ * 4. reconcile in-flight/uncertain transfers before any retry.
+ */
+export async function POST(request: Request): Promise<Response> {
+  return handle(request, async () => {
+    const secret = env().CRON_SECRET;
+    if (!secret) throw new ProviderConfigurationError("The scheduler is not configured.");
+    if (!bearerMatches(request.headers.get("authorization"), secret)) {
+      throw new UnauthorizedError("Invalid scheduler credentials.");
+    }
+
+    const events = await reprocessPendingEvents(getDb(), 20);
+    const executed = await getSplitService().runEligibleAutoSplits(20);
+    const transfers = await getTransferService().processPending(10);
+    return { events, executed, ...transfers };
+  });
+}

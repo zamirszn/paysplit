@@ -57,6 +57,13 @@
       "when": 1797155823428,
       "tag": "0007_superb_the_phantom",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797156624575,
+      "tag": "0008_sparkling_living_lightning",
+      "breakpoints": true
     }
   ]
 }

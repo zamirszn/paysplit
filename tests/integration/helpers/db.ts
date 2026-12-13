@@ -18,9 +18,16 @@ export async function resetLedgerTables(): Promise<void> {
 export async function resetAllTables(): Promise<void> {
   await getDb().execute(sql`
     TRUNCATE TABLE
+      transfer_attempts,
+      transfers,
+      split_execution_items,
+      split_executions,
       provider_events,
       salary_credits,
       virtual_accounts,
+      split_rules,
+      beneficiaries,
+      wallets,
       audit_logs,
       kyc_events,
       kyc_verifications,

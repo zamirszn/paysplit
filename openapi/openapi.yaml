@@ -24,6 +24,9 @@ tags:
   - name: Wallets
   - name: Beneficiaries
   - name: Rules
+  - name: Splits
+  - name: Transfers
+  - name: Internal
 paths:
   /api/auth/register:
     post:
@@ -1147,12 +1150,296 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /api/splits:
+    get:
+      tags: [Splits]
+      operationId: listSplitExecutions
+      summary: Split execution history
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "200":
+          description: Executions, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [executions]
+                    properties:
+                      executions:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/SplitExecution"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/splits/preview:
+    get:
+      tags: [Splits]
+      operationId: previewSplit
+      summary: Preview what Run Now would do (no writes)
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Preview of the latest unallocated credit.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [preview]
+                    properties:
+                      preview:
+                        $ref: "#/components/schemas/SplitPreview"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/splits/run-now:
+    post:
+      tags: [Splits]
+      operationId: runSplitNow
+      summary: Execute the latest unallocated salary credit (KYC-gated)
+      description: >-
+        One execution per salary credit is enforced by a unique constraint, so
+        retries/concurrency cannot split the same salary twice.
+      security:
+        - sessionCookie: []
+      responses:
+        "201":
+          description: Created execution.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [execution]
+                    properties:
+                      execution:
+                        $ref: "#/components/schemas/SplitExecution"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: No unallocated salary, no active rules, or already executed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/splits/next:
+    get:
+      tags: [Splits]
+      operationId: getNextSplitDates
+      summary: Expected next salary/split dates (informational)
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Dates as `YYYY-MM-DD` in Africa/Lagos, or null when unset.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [expectedSalaryDay, nextSalaryDate, nextSplitDate]
+                    properties:
+                      expectedSalaryDay:
+                        type: [integer, "null"]
+                      nextSalaryDate:
+                        type: [string, "null"]
+                      nextSplitDate:
+                        type: [string, "null"]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/splits/{id}:
+    get:
+      tags: [Splits]
+      operationId: getSplitExecution
+      summary: Split execution detail with per-rule items
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Execution detail.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [execution]
+                    properties:
+                      execution:
+                        $ref: "#/components/schemas/SplitExecutionDetail"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/transfers/{id}:
+    get:
+      tags: [Transfers]
+      operationId: getTransfer
+      summary: Beneficiary transfer status
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Transfer.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [transfer]
+                    properties:
+                      transfer:
+                        $ref: "#/components/schemas/Transfer"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/wallets/{id}/move-to-salary:
+    post:
+      tags: [Wallets]
+      operationId: moveWalletToSalary
+      summary: Move wallet funds back to the salary account (KYC-gated, idempotent)
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            maxLength: 160
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amountMinor]
+              properties:
+                amountMinor:
+                  type: string
+                  pattern: "^\\d+$"
+      responses:
+        "200":
+          description: Internal movement posted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [transactionId, amountMinor]
+                    properties:
+                      transactionId:
+                        type: string
+                        format: uuid
+                      amountMinor:
+                        type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Insufficient wallet balance or archived wallet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/internal/tick:
+    post:
+      tags: [Internal]
+      operationId: schedulerTick
+      summary: Scheduler tick (GitHub Action, bearer CRON_SECRET)
+      description: >-
+        Auto-splits eligible unexecuted credits, submits held transfers, then
+        reconciles pending/uncertain transfers before any retry.
+      security:
+        - cronBearer: []
+      responses:
+        "200":
+          description: Tick counters.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [executed, submitted, reconciled]
+                    properties:
+                      events:
+                        type: integer
+                        description: Persisted webhook deliveries retried this tick.
+                      executed:
+                        type: integer
+                      submitted:
+                        type: integer
+                      reconciled:
+                        type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          description: Scheduler not configured.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
 components:
   securitySchemes:
     sessionCookie:
       type: apiKey
       in: cookie
       name: better-auth.session_token
+    cronBearer:
+      type: http
+      scheme: bearer
   parameters:
     Id:
       name: id
@@ -1712,3 +1999,162 @@ components:
           type: integer
           minimum: 1
           maximum: 10
+    SplitDecision:
+      type: object
+      required:
+        [ruleId, priority, requestedMinor, allocatedMinor, availableAtTurnMinor, status]
+      properties:
+        ruleId:
+          type: string
+          format: uuid
+        priority:
+          type: integer
+        requestedMinor:
+          type: string
+        allocatedMinor:
+          type: string
+        availableAtTurnMinor:
+          type: string
+        status:
+          type: string
+          enum: [ALLOCATE, SKIP_INSUFFICIENT, SKIP_ZERO]
+    SplitPreview:
+      type: object
+      required: [credit, availableMinor, decisions, allocatedTotalMinor, remainderMinor]
+      properties:
+        credit:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [id, amountMinor, confirmedAt]
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                amountMinor:
+                  type: string
+                confirmedAt:
+                  type: string
+                  format: date-time
+        availableMinor:
+          type: string
+        decisions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SplitDecision"
+        allocatedTotalMinor:
+          type: string
+        remainderMinor:
+          type: string
+    SplitItem:
+      type: object
+      required:
+        [id, ruleId, destinationType, destination, priority, requestedMinor, allocatedMinor, status, skipReason, ledgerTxId, transferId]
+      properties:
+        id:
+          type: string
+          format: uuid
+        ruleId:
+          type: string
+          format: uuid
+        destinationType:
+          type: string
+          enum: [WALLET, BENEFICIARY]
+        destination:
+          type: object
+          additionalProperties: true
+        priority:
+          type: integer
+        requestedMinor:
+          type: string
+        allocatedMinor:
+          type: string
+        status:
+          type: string
+          enum: [SUCCESS, PENDING, FAILED, SKIPPED_INSUFFICIENT_FUNDS, SKIPPED_ZERO]
+        skipReason:
+          type: [string, "null"]
+        ledgerTxId:
+          type: [string, "null"]
+          format: uuid
+        transferId:
+          type: [string, "null"]
+          format: uuid
+    SplitExecution:
+      type: object
+      required:
+        [id, reference, salaryCreditId, trigger, status, originalMinor, availableMinor, allocatedMinor, remainderMinor, startedAt, finishedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        salaryCreditId:
+          type: string
+          format: uuid
+        trigger:
+          type: string
+          enum: [AUTO, MANUAL, ADMIN_TEST]
+        status:
+          type: string
+          enum: [PENDING, SUCCESSFUL, PARTIALLY_COMPLETED, FAILED, BLOCKED]
+        originalMinor:
+          type: string
+          description: Salary credit amount; the percentage base.
+        availableMinor:
+          type: string
+          description: min(credit, salary balance) at execution start.
+        allocatedMinor:
+          type: string
+          description: Allocated funds including pending payouts; excludes failed/skipped.
+        remainderMinor:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: [string, "null"]
+          format: date-time
+    SplitExecutionDetail:
+      allOf:
+        - $ref: "#/components/schemas/SplitExecution"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/SplitItem"
+    Transfer:
+      type: object
+      required:
+        [id, reference, beneficiaryId, amountMinor, currency, state, attempts, feeMinor, lastError, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        beneficiaryId:
+          type: string
+          format: uuid
+        amountMinor:
+          type: string
+        currency:
+          type: string
+        state:
+          type: string
+          enum: [HELD, SUBMITTED, PENDING, SUCCESS, FAILED, REVERSED, UNCERTAIN]
+        attempts:
+          type: integer
+        feeMinor:
+          type: string
+        lastError:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time

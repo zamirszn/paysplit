@@ -49,9 +49,40 @@ export interface ResolvedAccount {
   accountName: string;
 }
 
+export type ProviderTransferStatus =
+  | "PENDING"
+  | "PROCESSING"
+  | "SUCCEEDED"
+  | "FAILED"
+  | "REVERSED";
+
+export interface TransferRecipient {
+  bankCode: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+}
+
+export interface TransferInput {
+  reference: string;
+  amountMinor: bigint;
+  currency: "NGN";
+  recipient: TransferRecipient;
+  narration?: string;
+  metadata?: Record<string, string>;
+}
+
+export interface ProviderTransfer {
+  providerRef?: string;
+  reference: string;
+  status: ProviderTransferStatus;
+  feeMinor?: bigint;
+  failureReason?: string;
+}
+
 /**
  * Payments port. The HePaid adapter implements it; core/services never import
- * the vendor SDK or HTTP client. Transfers are added in Phase 5.
+ * the vendor SDK or HTTP client.
  */
 export interface PaymentProvider {
   createVirtualAccount(
@@ -61,6 +92,8 @@ export interface PaymentProvider {
   getVirtualAccount(reference: string): Promise<ProviderVirtualAccount>;
   listBanks(): Promise<Bank[]>;
   resolveBankAccount(input: ResolveAccountInput): Promise<ResolvedAccount>;
+  transfer(input: TransferInput, idempotencyKey: string): Promise<ProviderTransfer>;
+  getTransfer(reference: string): Promise<ProviderTransfer>;
 }
 
 /** Misconfiguration / bad key: retrying is pointless, ops must fix it. */

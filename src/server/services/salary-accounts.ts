@@ -334,6 +334,8 @@ export function getSalaryAccountService(): SalaryAccountService {
         getVirtualAccount: (reference) => getPaymentProvider().getVirtualAccount(reference),
         listBanks: () => getPaymentProvider().listBanks(),
         resolveBankAccount: (input) => getPaymentProvider().resolveBankAccount(input),
+        transfer: (input, key) => getPaymentProvider().transfer(input, key),
+        getTransfer: (reference) => getPaymentProvider().getTransfer(reference),
       },
       encryptionKey: config.ENCRYPTION_KEY,
     });

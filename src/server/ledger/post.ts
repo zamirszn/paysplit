@@ -158,6 +158,18 @@ async function lockAccounts(tx: DbTransaction, accountIds: readonly string[]): P
 }
 
 /**
+ * Pre-lock every account a caller will touch, in the same global uuid order as
+ * postWithinTransaction. Callers that must read a balance before posting use
+ * this to make the read-then-post sequence race-free and deadlock-free.
+ */
+export async function lockLedgerAccounts(
+  tx: DbTransaction,
+  accountIds: readonly string[],
+): Promise<void> {
+  await lockAccounts(tx, accountIds);
+}
+
+/**
  * Resolve a posting that lost a unique race. If our idempotency key owns an
  * existing transaction, verify it is the same posting and return it as a
  * replay. Returns null when the conflict belongs to a different key (i.e. the
