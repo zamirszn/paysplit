@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 
-import { env, requireHePaidCredentials } from "@/server/config/env";
-import { createHePaidAdapter } from "@/server/adapters/hepaid";
+import { env } from "@/server/config/env";
+import { getPaymentProvider } from "@/server/adapters/hepaid/provider";
 import { writeAuditLog } from "@/server/audit/log";
 import { getDb } from "@/server/db/client";
 import { ledgerAccounts } from "@/server/db/schema/ledger";
@@ -326,23 +326,14 @@ export function getSalaryAccountService(): SalaryAccountService {
   if (testService) return testService;
   if (!defaultService) {
     const config = env();
-    let provider: PaymentProvider | undefined;
-    const lazyProvider = (): PaymentProvider => {
-      if (!provider) {
-        try {
-          const credentials = requireHePaidCredentials();
-          provider = createHePaidAdapter(credentials);
-        } catch {
-          throw new PaymentConfigurationError("HePaid credentials are not configured.");
-        }
-      }
-      return provider;
-    };
     defaultService = createSalaryAccountService({
       db: getDb(),
       provider: {
-        createVirtualAccount: (input, key) => lazyProvider().createVirtualAccount(input, key),
-        getVirtualAccount: (reference) => lazyProvider().getVirtualAccount(reference),
+        createVirtualAccount: (input, key) =>
+          getPaymentProvider().createVirtualAccount(input, key),
+        getVirtualAccount: (reference) => getPaymentProvider().getVirtualAccount(reference),
+        listBanks: () => getPaymentProvider().listBanks(),
+        resolveBankAccount: (input) => getPaymentProvider().resolveBankAccount(input),
       },
       encryptionKey: config.ENCRYPTION_KEY,
     });

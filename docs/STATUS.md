@@ -1,6 +1,6 @@
 # STATUS (Claude Code: update at the end of every phase and before ending a session)
 
-**Current phase:** 3 — Virtual account + pay-in + webhooks **backend complete locally** (Phase 4 next; UI blocked by design access)
+**Current phase:** 4 — Wallets, beneficiaries, rules **backend complete locally** (Phase 5 next; UI blocked by design access)
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
 **Provider discovery:** HePaid ✅ docs + adapter (unit-tested) / ☐ live-verified · Dojah ✅ docs / ☐ live-verified (no keys) · ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
@@ -84,6 +84,20 @@
   delivery, failed-then-retried event, invalid signature, amountPaid, pending polling, provider rejection.
 - OpenAPI documents the salary-account, webhook and salary-day endpoints; ADR-014 records the design.
 
+### Phase 4 — wallets, beneficiaries, split rules (backend)
+- Migration 0007: `wallets` (categories, optional target, soft archive), `beneficiaries` (AES-256-GCM account number +
+  last4, categories, soft archive), `split_rules` (one destination, FIXED kobo or PERCENT bps, priority 1–10, draft/active/
+  paused, soft delete). Partial unique indexes enforce one live rule per destination; DB checks enforce value/priority shape.
+- Services: wallets (derived balance, target progress, archive guards), beneficiaries (provider name enquiry, revalidation
+  on bank/account change, masked-only views), rules (draft/active/paused transitions, KYC-gated activation/resume, priority
+  reorder, destination ownership 404s).
+- Payment port extended with `listBanks` / `resolveBankAccount`; HePaid adapter implements both; bank list cached 24h.
+- Routes: `/api/banks`, `/api/wallets[/:id]`, `/api/beneficiaries[/resolve|/:id]`, `/api/rules[/:id|/reorder|/:id/activate|
+  pause|resume]`.
+- Tests: 103 unit / 76 integration green, covering archive guards with real ledger balances, encryption/masking, name
+  enquiry failures, one-rule-per-destination, KYC activation gate, status transitions, soft-delete reuse and reorder.
+- OpenAPI paths/schemas updated; ADR-015 records the design.
+
 ## Blockers (CLAUDE.md §6 — human action needed)
 
 1. **Provider credentials.** `.env.local` now exists locally with generated auth/encryption/HMAC secrets and a local
@@ -107,7 +121,7 @@ confirmed `@talentnation.ai` sender address.
 
 1. **Unblock design** — share `lvhOGOmnrBQYJDRNdbIP9D` with the MCP account or export frames to `docs/design/frames/`.
    Then write the real DESIGN-NOTES, theme Tailwind/shadcn, and build the shell/base components.
-2. **Phase 4** — wallets, beneficiaries (bank list + name resolve), split rules (one per destination), draft/active/pause.
+2. **Phase 5** — split execution engine, transfers + idempotency, scheduler tick, uncertain→reconcile, wallet→salary.
 3. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then live-verify `GET /v1/product`, VA reservation, Dojah NIN/BVN and the
    webhook endpoint, and replace synthetic fixtures with captured responses.
 

@@ -12,15 +12,15 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ☑ | FR-06 | Backend enforcement of KYC/eligibility | Must | 2 | `tests/integration/kyc-service.test.ts` (eligibility), `src/server/services/eligibility.ts` + `requireApproved` service gate |
 | ☑ | FR-07 | Provision dedicated virtual salary account | Must | 3 | `tests/integration/salary-account.test.ts`, `tests/unit/server/hepaid-adapter.test.ts` — KYC-gated, idempotent, pending polling; UI pending design. Live sandbox pending key |
 | ☐ | FR-08 | Expected salary day (clamp to month end; never triggers split) | Must | 3 | `tests/integration/profile-salary-day.test.ts` — storage/API done; month-end clamp + schedule math land in Phase 5 |
-| ☐ | FR-09 | Create/manage wallets (+optional target) | Must | 4 | |
-| ☐ | FR-10 | Wallet detail + activity | Must | 4 | |
+| ☑ | FR-09 | Create/manage wallets (+optional target) | Must | 4 | `tests/integration/destinations.test.ts` — categories, target, derived balance, archive guards; UI pending design |
+| ☐ | FR-10 | Wallet detail + activity | Must | 4 | Detail/balance/target/linked rule done; activity history in Phase 6 |
 | ☐ | FR-11 | Move wallet → salary account | Should | 5 | |
-| ☐ | FR-12 | Beneficiaries + bank/name lookup | Must | 4 | |
-| ☐ | FR-13 | Beneficiary detail | Must | 4 | |
-| ☐ | FR-14 | Create split rule (one per destination) | Must | 4 | |
+| ☑ | FR-12 | Beneficiaries + bank/name lookup | Must | 4 | `tests/integration/destinations.test.ts`, `tests/unit/server/hepaid-adapter.test.ts` — resolve, encrypted storage, masked views, revalidation |
+| ☐ | FR-13 | Beneficiary detail | Must | 4 | Detail + masked number + linked rule done; recent transfer history in Phase 6 |
+| ☑ | FR-14 | Create split rule (one per destination) | Must | 4 | `tests/integration/destinations.test.ts` — draft creation, duplicate destination conflict, validation |
 | ☑ | FR-15 | Allocation + priority semantics | Must | 1 | `tests/unit/core/allocation.test.ts`, `tests/property/allocation.property.test.ts` — worked example, ordering, skip, 1,000-run invariants |
-| ☐ | FR-16 | Review & activate rule | Must | 4 | |
-| ☐ | FR-17 | View/manage rules (edit/pause/resume/delete) | Must | 4 | |
+| ☑ | FR-16 | Review & activate rule | Must | 4 | `tests/integration/destinations.test.ts` — draft creates no money; explicit activation; KYC gate |
+| ☑ | FR-17 | View/manage rules (edit/pause/resume/delete) | Must | 4 | `tests/integration/destinations.test.ts` — status transitions, soft delete frees destination, reorder |
 | ☐ | FR-18 | Auto split + Run Now, no duplicates | Must | 5 | |
 | ☑ | FR-19 | Insufficient funds / skip / remainder | Must | 1 | `tests/unit/core/allocation.test.ts` (skip never partial, dust stays in remainder), property tests |
 | ☐ | FR-20 | Split history + detail | Must | 6 | |

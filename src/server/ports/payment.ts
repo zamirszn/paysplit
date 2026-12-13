@@ -31,6 +31,24 @@ export interface ProviderVirtualAccount {
   failureReason?: string;
 }
 
+export interface Bank {
+  code: string;
+  name: string;
+  logoUrl?: string;
+}
+
+export interface ResolveAccountInput {
+  bankCode: string;
+  accountNumber: string;
+}
+
+export interface ResolvedAccount {
+  bankCode: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+}
+
 /**
  * Payments port. The HePaid adapter implements it; core/services never import
  * the vendor SDK or HTTP client. Transfers are added in Phase 5.
@@ -41,6 +59,8 @@ export interface PaymentProvider {
     idempotencyKey: string,
   ): Promise<ProviderVirtualAccount>;
   getVirtualAccount(reference: string): Promise<ProviderVirtualAccount>;
+  listBanks(): Promise<Bank[]>;
+  resolveBankAccount(input: ResolveAccountInput): Promise<ResolvedAccount>;
 }
 
 /** Misconfiguration / bad key: retrying is pointless, ops must fix it. */

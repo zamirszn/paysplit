@@ -20,6 +20,10 @@ tags:
   - name: KYC
   - name: Salary account
   - name: Webhooks
+  - name: Banks
+  - name: Wallets
+  - name: Beneficiaries
+  - name: Rules
 paths:
   /api/auth/register:
     post:
@@ -408,12 +412,755 @@ paths:
         "503":
           $ref: "#/components/responses/ProviderUnavailable"
 
+  /api/banks:
+    get:
+      tags: [Banks]
+      operationId: listBanks
+      summary: Supported banks from the payment provider
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Bank list (cached for a day per instance).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [banks]
+                    properties:
+                      banks:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Bank"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ProviderUnavailable"
+
+  /api/wallets:
+    get:
+      tags: [Wallets]
+      operationId: listWallets
+      summary: List wallets with derived balances
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: includeArchived
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Wallets.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [wallets]
+                    properties:
+                      wallets:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Wallet"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Wallets]
+      operationId: createWallet
+      summary: Create a wallet
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WalletInput"
+      responses:
+        "201":
+          description: Created wallet.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [wallet]
+                    properties:
+                      wallet:
+                        $ref: "#/components/schemas/Wallet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/wallets/{id}:
+    get:
+      tags: [Wallets]
+      operationId: getWallet
+      summary: Wallet details, balance and linked rule
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Wallet detail.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [wallet]
+                    properties:
+                      wallet:
+                        $ref: "#/components/schemas/WalletDetail"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Wallets]
+      operationId: updateWallet
+      summary: Update wallet details or target
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WalletUpdateInput"
+      responses:
+        "200":
+          description: Updated wallet.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [wallet]
+                    properties:
+                      wallet:
+                        $ref: "#/components/schemas/Wallet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Wallet archived.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      tags: [Wallets]
+      operationId: archiveWallet
+      summary: Archive a wallet (requires zero balance and no live rule)
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Archived wallet.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [wallet]
+                    properties:
+                      wallet:
+                        $ref: "#/components/schemas/Wallet"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Wallet has a balance or a live rule.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/beneficiaries:
+    get:
+      tags: [Beneficiaries]
+      operationId: listBeneficiaries
+      summary: List beneficiaries (account number masked)
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: includeArchived
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Beneficiaries.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [beneficiaries]
+                    properties:
+                      beneficiaries:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Beneficiary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Beneficiaries]
+      operationId: createBeneficiary
+      summary: Save a beneficiary after provider name enquiry
+      description: The account name is taken from the provider lookup and the full number is stored encrypted only.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BeneficiaryInput"
+      responses:
+        "201":
+          description: Created beneficiary.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [beneficiary]
+                    properties:
+                      beneficiary:
+                        $ref: "#/components/schemas/Beneficiary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ProviderUnavailable"
+
+  /api/beneficiaries/resolve:
+    post:
+      tags: [Beneficiaries]
+      operationId: resolveBeneficiaryAccount
+      summary: Name enquiry for a bank account
+      description: Nothing is persisted; the user confirms the returned account name.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bankCode, accountNumber]
+              properties:
+                bankCode:
+                  type: string
+                accountNumber:
+                  type: string
+                  pattern: "^\\d{10}$"
+      responses:
+        "200":
+          description: Resolved account.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [account]
+                    properties:
+                      account:
+                        $ref: "#/components/schemas/ResolvedAccount"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ProviderUnavailable"
+
+  /api/beneficiaries/{id}:
+    get:
+      tags: [Beneficiaries]
+      operationId: getBeneficiary
+      summary: Beneficiary details and linked rule
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Beneficiary detail.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [beneficiary]
+                    properties:
+                      beneficiary:
+                        $ref: "#/components/schemas/BeneficiaryDetail"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Beneficiaries]
+      operationId: updateBeneficiary
+      summary: Update beneficiary details (bank/account changes are revalidated)
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BeneficiaryUpdateInput"
+      responses:
+        "200":
+          description: Updated beneficiary.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [beneficiary]
+                    properties:
+                      beneficiary:
+                        $ref: "#/components/schemas/Beneficiary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Beneficiary archived.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      tags: [Beneficiaries]
+      operationId: archiveBeneficiary
+      summary: Archive a beneficiary (requires no live rule)
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Archived beneficiary.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [beneficiary]
+                    properties:
+                      beneficiary:
+                        $ref: "#/components/schemas/Beneficiary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Beneficiary has a live rule.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/rules:
+    get:
+      tags: [Rules]
+      operationId: listSplitRules
+      summary: List split rules in priority order
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, active, paused]
+      responses:
+        "200":
+          description: Rules.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [rules]
+                    properties:
+                      rules:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/SplitRule"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Rules]
+      operationId: createSplitRule
+      summary: Create a draft split rule
+      description: One live rule per destination. Percentage is of the original salary credit; priority 1 executes first.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SplitRuleInput"
+      responses:
+        "201":
+          description: Created rule.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [rule]
+                    properties:
+                      rule:
+                        $ref: "#/components/schemas/SplitRule"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: Destination already has a live rule.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/rules/reorder:
+    put:
+      tags: [Rules]
+      operationId: reorderSplitRules
+      summary: Set priority 1..n from the given order
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ruleIds]
+              properties:
+                ruleIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 10
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        "200":
+          description: Reordered rules.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [rules]
+                    properties:
+                      rules:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/SplitRule"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/rules/{id}:
+    get:
+      tags: [Rules]
+      operationId: getSplitRule
+      summary: Rule details
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Rule.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [rule]
+                    properties:
+                      rule:
+                        $ref: "#/components/schemas/SplitRule"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Rules]
+      operationId: updateSplitRule
+      summary: Reconfigure a rule
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SplitRuleUpdateInput"
+      responses:
+        "200":
+          description: Updated rule.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [rule]
+                    properties:
+                      rule:
+                        $ref: "#/components/schemas/SplitRule"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Rules]
+      operationId: deleteSplitRule
+      summary: Soft-delete a rule (history is kept)
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Deleted rule id.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [rule]
+                    properties:
+                      rule:
+                        type: object
+                        required: [id]
+                        properties:
+                          id:
+                            type: string
+                            format: uuid
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/rules/{id}/activate:
+    post:
+      tags: [Rules]
+      operationId: activateSplitRule
+      summary: Activate a draft rule (KYC-gated)
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Active rule.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [rule]
+                    properties:
+                      rule:
+                        $ref: "#/components/schemas/SplitRule"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Invalid status transition.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/rules/{id}/pause:
+    post:
+      tags: [Rules]
+      operationId: pauseSplitRule
+      summary: Pause an active rule
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Paused rule.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [rule]
+                    properties:
+                      rule:
+                        $ref: "#/components/schemas/SplitRule"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Invalid status transition.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/rules/{id}/resume:
+    post:
+      tags: [Rules]
+      operationId: resumeSplitRule
+      summary: Resume a paused rule (KYC-gated)
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Resumed rule.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [rule]
+                    properties:
+                      rule:
+                        $ref: "#/components/schemas/SplitRule"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Invalid status transition.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
 components:
   securitySchemes:
     sessionCookie:
       type: apiKey
       in: cookie
       name: better-auth.session_token
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
   responses:
     BadRequest:
       description: Validation failed.
@@ -423,6 +1170,12 @@ components:
             $ref: "#/components/schemas/Error"
     Unauthorized:
       description: No valid session.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Not found, or not owned by the caller.
       content:
         application/json:
           schema:
@@ -664,3 +1417,298 @@ components:
           type: string
           maxLength: 8000000
           description: Base64 image data; a `data:` prefix is tolerated.
+    Bank:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        logoUrl:
+          type: string
+    Wallet:
+      type: object
+      required:
+        [id, name, category, targetMinor, description, balanceMinor, targetProgressBps, archivedAt, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          type: string
+          enum: [SAVINGS, EMERGENCY, RENT, BILLS, EDUCATION, TRAVEL, INVESTMENT, OTHER]
+        targetMinor:
+          type: [string, "null"]
+          description: Target amount in kobo; informational only.
+        description:
+          type: [string, "null"]
+        balanceMinor:
+          type: string
+          description: Derived wallet balance in kobo.
+        targetProgressBps:
+          type: [integer, "null"]
+          description: Balance/target in basis points (10000 = 100%).
+        archivedAt:
+          type: [string, "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    LinkedRule:
+      type: object
+      required: [id, name, method, fixedMinor, percentBps, priority, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        method:
+          type: string
+          enum: [FIXED, PERCENT]
+        fixedMinor:
+          type: [string, "null"]
+        percentBps:
+          type: [integer, "null"]
+        priority:
+          type: integer
+        status:
+          type: string
+          enum: [draft, active, paused]
+    WalletDetail:
+      allOf:
+        - $ref: "#/components/schemas/Wallet"
+        - type: object
+          required: [rule]
+          properties:
+            rule:
+              oneOf:
+                - type: "null"
+                - $ref: "#/components/schemas/LinkedRule"
+    WalletInput:
+      type: object
+      required: [name, category]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        category:
+          type: string
+          enum: [SAVINGS, EMERGENCY, RENT, BILLS, EDUCATION, TRAVEL, INVESTMENT, OTHER]
+        targetMinor:
+          type: [string, "null"]
+          pattern: "^\\d+$"
+        description:
+          type: [string, "null"]
+          maxLength: 500
+    WalletUpdateInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        category:
+          type: string
+          enum: [SAVINGS, EMERGENCY, RENT, BILLS, EDUCATION, TRAVEL, INVESTMENT, OTHER]
+        targetMinor:
+          type: [string, "null"]
+          pattern: "^\\d+$"
+        description:
+          type: [string, "null"]
+          maxLength: 500
+    Beneficiary:
+      type: object
+      required:
+        [id, name, category, bankCode, bankName, accountNumberMasked, accountName, narration, archivedAt, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          type: string
+          enum: [FAMILY, PERSONAL, RENT, UTILITIES, EDUCATION, BILLS, OTHER]
+        bankCode:
+          type: string
+        bankName:
+          type: string
+        accountNumberMasked:
+          type: string
+          description: Always masked (e.g. `****6789`); the full number is never returned.
+        accountName:
+          type: string
+        narration:
+          type: [string, "null"]
+        archivedAt:
+          type: [string, "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    BeneficiaryDetail:
+      allOf:
+        - $ref: "#/components/schemas/Beneficiary"
+        - type: object
+          required: [rule]
+          properties:
+            rule:
+              oneOf:
+                - type: "null"
+                - $ref: "#/components/schemas/LinkedRule"
+    BeneficiaryInput:
+      type: object
+      required: [name, category, bankCode, accountNumber]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        category:
+          type: string
+          enum: [FAMILY, PERSONAL, RENT, UTILITIES, EDUCATION, BILLS, OTHER]
+        bankCode:
+          type: string
+        accountNumber:
+          type: string
+          pattern: "^\\d{10}$"
+        narration:
+          type: [string, "null"]
+          maxLength: 100
+    BeneficiaryUpdateInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        category:
+          type: string
+          enum: [FAMILY, PERSONAL, RENT, UTILITIES, EDUCATION, BILLS, OTHER]
+        bankCode:
+          type: string
+        accountNumber:
+          type: string
+          pattern: "^\\d{10}$"
+        narration:
+          type: [string, "null"]
+          maxLength: 100
+    ResolvedAccount:
+      type: object
+      required: [bankCode, bankName, accountNumberMasked, accountName]
+      properties:
+        bankCode:
+          type: string
+        bankName:
+          type: string
+        accountNumberMasked:
+          type: string
+        accountName:
+          type: string
+    RuleDestination:
+      type: object
+      required: [id, type, name, category]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [WALLET, BENEFICIARY]
+        name:
+          type: string
+        category:
+          type: string
+    SplitRule:
+      type: object
+      required:
+        [id, name, destinationType, destination, method, fixedMinor, percentBps, priority, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        destinationType:
+          type: string
+          enum: [WALLET, BENEFICIARY]
+        destination:
+          $ref: "#/components/schemas/RuleDestination"
+        method:
+          type: string
+          enum: [FIXED, PERCENT]
+        fixedMinor:
+          type: [string, "null"]
+        percentBps:
+          type: [integer, "null"]
+          description: Basis points of the original salary credit.
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 10
+        status:
+          type: string
+          enum: [draft, active, paused]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    SplitRuleInput:
+      type: object
+      required: [name, destinationType, method, priority]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        destinationType:
+          type: string
+          enum: [WALLET, BENEFICIARY]
+        walletId:
+          type: string
+          format: uuid
+        beneficiaryId:
+          type: string
+          format: uuid
+        method:
+          type: string
+          enum: [FIXED, PERCENT]
+        fixedMinor:
+          type: string
+          pattern: "^\\d+$"
+        percentBps:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 10
+    SplitRuleUpdateInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        method:
+          type: string
+          enum: [FIXED, PERCENT]
+        fixedMinor:
+          type: [string, "null"]
+          pattern: "^\\d+$"
+        percentBps:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 10000
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 10

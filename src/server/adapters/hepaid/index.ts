@@ -1,8 +1,11 @@
 import {
+  type Bank,
   type CreateVirtualAccountInput,
   type PaymentProvider,
   type ProviderVirtualAccount,
   type ProviderVirtualAccountStatus,
+  type ResolveAccountInput,
+  type ResolvedAccount,
   PaymentConfigurationError,
   PaymentRejectedError,
   PaymentUnavailableError,
@@ -41,6 +44,19 @@ interface HePaidVirtualAccountDto {
   accountName?: string;
   accounts?: HePaidAccount[];
   failureReason?: string | null;
+}
+
+interface HePaidBankDto {
+  code?: string;
+  name?: string;
+  logoUrl?: string;
+}
+
+interface HePaidResolvedAccountDto {
+  bankCode?: string;
+  bankName?: string;
+  accountNumber?: string;
+  accountName?: string;
 }
 
 const RETRYABLE_STATUSES = new Set([408, 424, 425, 429, 500, 502, 503, 504]);
@@ -181,6 +197,41 @@ export function createHePaidAdapter(config: HePaidConfig): PaymentProvider {
         throw new PaymentUnavailableError("provider response is missing data");
       }
       return toAccount(body.data as HePaidVirtualAccountDto);
+    },
+
+    async listBanks(): Promise<Bank[]> {
+      const body = await call("/banks", { method: "GET" });
+      if (!Array.isArray(body.data)) {
+        throw new PaymentUnavailableError("provider response is missing the bank list");
+      }
+      return (body.data as HePaidBankDto[])
+        .filter((bank) => bank.code && bank.name)
+        .map((bank) => ({
+          code: String(bank.code),
+          name: String(bank.name),
+          logoUrl: bank.logoUrl,
+        }));
+    },
+
+    async resolveBankAccount(input: ResolveAccountInput): Promise<ResolvedAccount> {
+      const query = new URLSearchParams({
+        currency: "NGN",
+        bankCode: input.bankCode,
+        accountNumber: input.accountNumber,
+      });
+      const body = await call(`/banks/resolve?${query.toString()}`, { method: "GET" });
+      const data = body.data as HePaidResolvedAccountDto | null;
+
+      if (!data || !data.accountName) {
+        throw new PaymentRejectedError("account_not_found", "account could not be resolved");
+      }
+
+      return {
+        bankCode: data.bankCode ?? input.bankCode,
+        bankName: data.bankName ?? "",
+        accountNumber: data.accountNumber ?? input.accountNumber,
+        accountName: data.accountName,
+      };
     },
   };
 }

@@ -73,6 +73,17 @@ function fakePayment(
         }
       );
     },
+    async listBanks() {
+      return [{ code: "035", name: "Wema Bank" }];
+    },
+    async resolveBankAccount(input) {
+      return {
+        bankCode: input.bankCode,
+        bankName: "Wema Bank",
+        accountNumber: input.accountNumber,
+        accountName: "CHUKWU EMEKA JOHN",
+      };
+    },
   };
 }
 

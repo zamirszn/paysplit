@@ -130,3 +130,20 @@ Webhooks must be safe against duplicates, retries and out-of-order delivery with
   allocated). Phase 5 will enqueue the split after this posting.
 **Consequences:** approved-but-unprovisioned users retain an encrypted identifier (purge/re-provision policy is a Phase 8
 hardening item). Webhooks can be replayed safely; unknown/transfer events are acknowledged and ignored until Phase 5.
+
+## ADR-015 Destinations and split-rule configuration (Phase 4)
+**Context:** Wallets, beneficiaries and rules must be safe to configure before KYC, enforce one rule per destination,
+and never expose raw bank account numbers.
+**Decision:**
+- `wallets` and `beneficiaries` use soft archive (`archived_at`). A wallet cannot be archived while it has a non-zero
+  derived balance or a live rule; a beneficiary cannot be archived while a live rule exists. Historical rows are kept.
+- Beneficiary account numbers are stored only as AES-256-GCM ciphertext plus a plaintext last4. All API views return
+  `****<last4>`; name enquiry uses the provider and the provider's account name is authoritative. Bank/account edits are
+  re-resolved. The bank list is cached in-process for 24 hours.
+- `split_rules` supports FIXED (positive kobo) or PERCENT (basis points of the ORIGINAL salary credit, 1–10000), priority
+  1–10 (1 = highest). Partial unique indexes enforce one live rule per wallet/beneficiary; soft-deleting frees it.
+- Rules are created as `draft`; activation/resume is KYC-gated in the service layer. Pause and delete are always allowed and
+  never delete history. Editing an active rule changes the next execution, never a past one.
+- Destination ownership is checked on every operation and other users' ids return 404, never 403.
+**Consequences:** reconfiguring a destination means editing its existing rule rather than creating another. Rule execution
+(Phase 5) must re-read rules and amounts under lock and use the original credit as the percentage base (ADR-004).
