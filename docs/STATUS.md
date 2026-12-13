@@ -1,10 +1,10 @@
 # STATUS (Claude Code: update at the end of every phase and before ending a session)
 
-**Current phase:** 2 — Auth, email, onboarding, KYC **backend complete locally** (UI pending design ingest; Phase 3 next)
+**Current phase:** 3 — Virtual account + pay-in + webhooks **backend complete locally** (Phase 4 next; UI blocked by design access)
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
-**Provider discovery:** HePaid ✅ docs / ☐ live-verified · Dojah ✅ docs / ☐ live-verified (no keys) · ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
-**Design source:** Figma MCP now connected — file `lvhOGOmnrBQYJDRNdbIP9D` (ingest in progress)
+**Provider discovery:** HePaid ✅ docs + adapter (unit-tested) / ☐ live-verified · Dojah ✅ docs / ☐ live-verified (no keys) · ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
+**Design source:** Figma MCP authenticated but returns access-denied for `lvhOGOmnrBQYJDRNdbIP9D` (see Blockers)
 **Deployed URL:** —  **Repo URL:** — (no remote yet)
 
 ## Done
@@ -59,7 +59,7 @@
 - Profile API (`GET /api/me`, `PUT /api/me/profile`) with E.164 phone normalisation (NG-aware) and audit logging.
 - KYC: pure state machine (`src/core/kyc/status.ts` — identity alone never approves; retry limit 5; next-step derivation),
   Dojah adapter behind the `VerificationProvider` port, and `src/server/services/kyc.ts` orchestration. Raw BVN/NIN never
-  stored: keyed HMAC + last4 + transient AES-256-GCM ciphertext cleared on terminal state.
+  stored: keyed HMAC + last4 + AES-256-GCM ciphertext retained only until salary-account provisioning.
 - Service-layer gate `requireApproved` + `getEligibility` (email verified + profile complete + KYC APPROVED).
 - Rate limits: DB-backed atomic fixed window for register/profile/KYC; Better Auth's own limiter on sign-in/sign-up/reset.
 - Audit + KYC events append-only (UPDATE/DELETE rejected by trigger, verified with raw SQL); metadata deep-redacted.
@@ -67,7 +67,24 @@
   audit redaction, rate-limit windows, append-only triggers. `pnpm lint/typecheck/test/test:int/build/openapi:check` green.
 - OpenAPI now documents the Phase 2 endpoints; ADR-013 records the design.
 
+### Phase 3 — virtual account + pay-in + webhooks (backend)
+- Migration 0006: `virtual_accounts` (one per user; active requires bank/account details), `salary_credits`
+  (unique provider transaction reference, one SALARY_IN posting), `provider_events` (UNIQUE(provider, event_id), raw body,
+  processed_at/processing_error). Ledger tables moved to their own schema module to avoid a barrel cycle.
+- `PaymentProvider` port + HePaid adapter built from the live docs: create/get virtual account, `Idempotency-Key`,
+  bearer auth, envelope/error classification (config / rejected / unavailable), status mapping, active-without-details guard.
+- `POST/GET /api/salary-account`: KYC-gated, idempotent (`va:<userId>`), bounded polling while pending, encrypted identity
+  used once then cleared; derived ledger balance.
+- `POST /api/webhooks/hepaid`: raw-body HMAC verification (300s window), event persisted once, row-locked idempotent
+  processing, 5xx-on-failure retry semantics, unknown events acknowledged/ignored.
+- Salary credit: unique provider transaction id → `salary_credits` + balanced `SALARY_IN` posting (D PROVIDER_FLOAT,
+  C USER_SALARY) through the single ledger path; uses amountPaid when lower; audit-logged.
+- `PUT /api/me/salary-day` (FR-08 storage; never triggers a split).
+- Tests: 13 unit files / 101 unit tests; 8 integration files / 62 tests, including duplicate + concurrent webhook
+  delivery, failed-then-retried event, invalid signature, amountPaid, pending polling, provider rejection.
+- OpenAPI documents the salary-account, webhook and salary-day endpoints; ADR-014 records the design.
 
+## Blockers (CLAUDE.md §6 — human action needed)
 
 1. **Provider credentials.** `.env.local` now exists locally with generated auth/encryption/HMAC secrets and a local
    `DATABASE_URL`; it has **no** HePaid, Dojah or SMTP credentials. Live provider verification and email/KYC/transfer
@@ -75,7 +92,10 @@
    `SMTP_PASSWORD` and the confirmed `SMTP_FROM` sender.
 2. ~~No Postgres~~ **Resolved:** Docker 29 installed; `docker compose up -d db` runs `postgres:16`; migrations applied and
    integration tests green.
-3. ~~Figma access~~ **Resolved:** Figma MCP connected; file `lvhOGOmnrBQYJDRNdbIP9D`. Design ingest is the active Phase 0 task.
+3. **Figma file access.** The MCP is authenticated but `create_session`/`get_metadata` for
+   `lvhOGOmnrBQYJDRNdbIP9D` return “Figma could not access the requested file” (debug UUIDs
+   `eadc9d98-e593-4b76-853b-81c545ea14ae`, `71dafb51-0f3e-4604-9917-340fc76b7dd2`, and earlier ones). Share the file with
+   the connected account (view is enough) or provide an accessible URL. No visual design is invented.
 4. **Dojah sandbox account**: create one and provide the keys above.
 5. ~~HePaid pay-in simulation~~ **Resolved by ADR-011:** guided manual sandbox transfer via the documented bank simulator;
    the real webhook drives the split. No fake runtime provider call.
@@ -85,11 +105,11 @@ confirmed `@talentnation.ai` sender address.
 
 ## Next 3 actions
 
-1. **Design ingest (Phase 0 finish)** — read every web frame via the Figma MCP, write the real `docs/design/DESIGN-NOTES.md`
-   (screens, tokens, components, states, screen→route→FR map), theme Tailwind/shadcn, build the shared shell + base components.
-2. **Phase 3** — virtual account provisioning, webhook receiver, pay-in → `salary_credits` + ledger credit.
-3. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then run live curl verification of HePaid and Dojah sandbox NIN/BVN and
-   replace synthetic fixtures with captured responses.
+1. **Unblock design** — share `lvhOGOmnrBQYJDRNdbIP9D` with the MCP account or export frames to `docs/design/frames/`.
+   Then write the real DESIGN-NOTES, theme Tailwind/shadcn, and build the shell/base components.
+2. **Phase 4** — wallets, beneficiaries (bank list + name resolve), split rules (one per destination), draft/active/pause.
+3. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then live-verify `GET /v1/product`, VA reservation, Dojah NIN/BVN and the
+   webhook endpoint, and replace synthetic fixtures with captured responses.
 
 ## Known limitations (feed into README)
 
@@ -102,3 +122,9 @@ confirmed `@talentnation.ai` sender address.
   row triggers. Row-level UPDATE/DELETE are blocked. Runtime INSERT/SELECT-only role is Phase 8 hardening (ADR-012).
 - The ledger refuses negative balances, but Phase 5 must still compute `available = min(credit, salary balance)` under lock so
   underfunded rules are skipped (`SKIP_INSUFFICIENT`) rather than failing the whole run.
+- Approved users keep the AES-256-GCM BVN/NIN ciphertext until their salary account is reserved (HePaid requires the raw
+  number). A purge/re-verification policy for never-provisioned users is Phase 8 hardening (ADR-014).
+- HePaid flows (VA reservation, webhook delivery, transfer) are implemented from docs and unit/integration-tested with port
+  fakes only; live sandbox verification awaits `HEPAID_SECRET_KEY` and `HEPAID_WEBHOOK_SECRET`.
+- Salary credits use `amountPaid` when the provider reports less than `amount`; split allocation (Phase 5) must budget only
+  from funds actually received.

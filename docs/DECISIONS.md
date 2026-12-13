@@ -112,3 +112,21 @@ infrastructure, while keeping PII and secrets out of storage and logs.
 - Audit and KYC event tables are append-only, enforced by DB triggers; audit metadata is deep-redacted before insert.
 **Consequences:** adding Redis later can replace the limiter behind the same function. Live Dojah/SMTP verification is
 still blocked on credentials; adapters are exercised with port fakes in tests only.
+
+## ADR-014 Virtual account provisioning and webhook crediting (Phase 3)
+**Context:** HePaid requires a raw BVN/NIN to reserve a virtual account, but KYC deliberately stores only an HMAC + last4.
+Webhooks must be safe against duplicates, retries and out-of-order delivery with no extra queue infrastructure.
+**Decision:**
+- Keep the AES-256-GCM ciphertext of the BVN/NIN after KYC approval, solely so provisioning can send it once. It is cleared
+  in the same DB transaction that persists an accepted (`pending`/`active`) reservation, and on terminal KYC rejection.
+  Plaintext never leaves the request/service boundary and is never stored or logged.
+- Provisioning is KYC-gated, idempotent (`va:<userId>` provider key, `user_<userId>` reference) and briefly polls pending
+  reservations. An active account always has payable details (DB check).
+- The webhook route verifies `HePaid-Signature` over the raw bytes with a 300s window, rejects invalid deliveries without
+  storing them, then persists `UNIQUE(provider, provider_event_id)`. Processing locks the event row `FOR UPDATE`, records
+  `processed_at` on success, and stores `processing_error` on failure while returning 5xx so HePaid retries.
+- Salary credits are keyed by the provider transaction id (unique), posted through the single ledger path with a
+  deterministic idempotency key, and use `amountPaid` when it differs from `amount` (only funds actually received are
+  allocated). Phase 5 will enqueue the split after this posting.
+**Consequences:** approved-but-unprovisioned users retain an encrypted identifier (purge/re-provision policy is a Phase 8
+hardening item). Webhooks can be replayed safely; unknown/transfer events are acknowledged and ignored until Phase 5.

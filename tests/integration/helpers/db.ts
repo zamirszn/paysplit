@@ -13,3 +13,25 @@ export async function resetLedgerTables(): Promise<void> {
     sql`TRUNCATE TABLE ledger_entries, ledger_transactions, ledger_accounts CASCADE`,
   );
 }
+
+/** Removes all Phase 2/3 state, including payments and the ledger. */
+export async function resetAllTables(): Promise<void> {
+  await getDb().execute(sql`
+    TRUNCATE TABLE
+      provider_events,
+      salary_credits,
+      virtual_accounts,
+      audit_logs,
+      kyc_events,
+      kyc_verifications,
+      verifications,
+      accounts,
+      sessions,
+      users,
+      rate_limits,
+      ledger_entries,
+      ledger_transactions,
+      ledger_accounts
+    CASCADE
+  `);
+}

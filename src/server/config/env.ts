@@ -45,6 +45,12 @@ const envSchema = z.object({
   DOJAH_SECRET_KEY: z.string().min(1).optional(),
   DOJAH_WEBHOOK_SECRET: z.string().min(1).optional(),
 
+  HEPAID_BASE_URL: urlString.default(
+    "https://hepaid-be-dev-14573850302.europe-west1.run.app/v1",
+  ),
+  HEPAID_SECRET_KEY: z.string().min(1).optional(),
+  HEPAID_WEBHOOK_SECRET: z.string().min(1).optional(),
+
   SMTP_HOST: z.string().min(1).default("smtp.zeptomail.com"),
   SMTP_PORT: z.coerce.number().int().min(1).max(65_535).default(587),
   SMTP_USER: z.string().min(1).default("emailapikey"),
@@ -94,6 +100,17 @@ export function requireDojahCredentials(): { appId: string; secretKey: string; b
     secretKey: config.DOJAH_SECRET_KEY,
     baseUrl: config.DOJAH_BASE_URL,
   };
+}
+
+export function requireHePaidCredentials(): {
+  baseUrl: string;
+  secretKey: string;
+} {
+  const config = env();
+  if (!config.HEPAID_SECRET_KEY) {
+    throw new Error("HePaid credentials are not configured (HEPAID_SECRET_KEY).");
+  }
+  return { baseUrl: config.HEPAID_BASE_URL, secretKey: config.HEPAID_SECRET_KEY };
 }
 
 export function requireSmtpCredentials(): {

@@ -23,6 +23,7 @@ export interface ProfileView {
   phone: string | null;
   timezone: string;
   role: string;
+  expectedSalaryDay: number | null;
   createdAt: string;
 }
 
@@ -69,6 +70,7 @@ function toProfileView(row: typeof users.$inferSelect): ProfileView {
     phone: row.phone,
     timezone: row.timezone,
     role: row.role,
+    expectedSalaryDay: row.expectedSalaryDay,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -118,6 +120,49 @@ export function createProfileService(db: AppDb) {
         userAgent: context.userAgent,
         // Country only: phone is PII and must not enter the audit log.
         metadata: { country },
+      });
+
+      return toProfileView(updated);
+    },
+
+    /**
+     * Store the expected salary day (1-31). This is display/planning metadata
+     * only: it never schedules or triggers a split (splits are event-driven).
+     */
+    async updateSalaryDay(
+      userId: string,
+      expectedSalaryDay: number,
+      context: { ip?: string; userAgent?: string } = {},
+    ): Promise<ProfileView> {
+      if (!Number.isInteger(expectedSalaryDay) || expectedSalaryDay < 1 || expectedSalaryDay > 31) {
+        throw new ValidationError("Choose a day between 1 and 31.", {
+          expectedSalaryDay: ["must be between 1 and 31"],
+        });
+      }
+
+      const limited = await consumeRateLimit(db, `profile:salary-day:${userId}`, {
+        limit: 20,
+        windowSeconds: 60 * 60,
+      });
+      if (!limited.allowed) throw new RateLimitError(limited.retryAfterSeconds);
+
+      const [updated] = await db
+        .update(users)
+        .set({ expectedSalaryDay, updatedAt: new Date() })
+        .where(eq(users.id, userId))
+        .returning();
+
+      if (!updated) throw new NotFoundError("Profile not found.");
+
+      await writeAuditLog(db, {
+        action: "profile.salary_day.updated",
+        actorUserId: userId,
+        actorRole: "user",
+        entityType: "user",
+        entityId: userId,
+        ip: context.ip,
+        userAgent: context.userAgent,
+        metadata: { expectedSalaryDay },
       });
 
       return toProfileView(updated);

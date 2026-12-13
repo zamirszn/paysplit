@@ -330,7 +330,9 @@ export function createKycService({ db, provider, hmacKey, encryptionKey }: KycSe
           idType: input.idType,
           idHash,
           idLast4,
-          idEnc: livenessStatus === "PASSED" ? null : idEnc,
+          // Kept (encrypted) only until the salary account is provisioned,
+          // because the payment provider requires the identity at reservation.
+          idEnc,
           identityStatus: "PASSED",
           livenessStatus,
           livenessAttempts,
@@ -466,8 +468,9 @@ export function createKycService({ db, provider, hmacKey, encryptionKey }: KycSe
             status,
             failureReason: livenessStatus === "PASSED" ? null : (result.failureReason ?? "LIVENESS_FAILED"),
             providerReference: result.providerReference ?? current.providerReference,
-            // Raw identifier is no longer needed: approved or permanently rejected.
-            idEnc: status === "APPROVED" || rejected ? null : current.idEnc,
+            // The encrypted identifier stays until salary-account provisioning
+            // has been accepted by the payment provider (then it is cleared).
+            idEnc: rejected ? null : current.idEnc,
             updatedAt: now,
           })
           .where(eq(kycVerifications.userId, userId));

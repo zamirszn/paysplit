@@ -24,7 +24,9 @@ export const kycIdTypeEnum = pgEnum("kyc_id_type", ["NIN", "BVN"]);
  * Current KYC state per user (one row). History lives in `kyc_events`.
  * Raw BVN/NIN is never stored: `id_hash` (keyed HMAC) + `id_last4` only.
  * `id_enc` holds the AES-256-GCM ciphertext between the identity and liveness
- * steps and is cleared when the flow reaches a terminal state.
+ * steps, and remains until the salary account has been reserved with the
+ * payment provider (which requires the number); it is cleared on terminal
+ * rejection or once provisioning is accepted.
  */
 export const kycVerifications = pgTable(
   "kyc_verifications",

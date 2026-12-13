@@ -130,7 +130,7 @@ describe("KYC service — identity", () => {
 });
 
 describe("KYC service — liveness and approval", () => {
-  it("approves only when identity and liveness both pass, then clears the encrypted id", async () => {
+  it("approves only when identity and liveness both pass, keeping the encrypted id for provisioning", async () => {
     const user = await createTestUser();
     await service.startIdentity(user.id, { idType: "NIN", idNumber: RAW_NIN });
 
@@ -145,7 +145,8 @@ describe("KYC service — liveness and approval", () => {
     expect(view.livenessAttempts).toBe(1);
 
     const [row] = await db.select().from(kycVerifications);
-    expect(row?.idEnc).toBeNull();
+    // Retained (encrypted) until the payment provider has reserved the account.
+    expect(row?.idEnc).not.toBeNull();
     expect(row?.idHash).not.toBeNull();
 
     await expect(service.requireApproved(user.id)).resolves.toBeUndefined();

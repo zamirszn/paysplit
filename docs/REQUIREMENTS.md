@@ -10,8 +10,8 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ☑ | FR-04 | Regional identity verification + liveness (NIN/BVN) | Must | 2 | `tests/integration/kyc-service.test.ts`, `tests/unit/server/dojah-adapter.test.ts` — real Dojah adapter behind port; live sandbox pending keys |
 | ☑ | FR-05 | KYC status display/mapping, masked PII | Must | 2 | `tests/unit/core/kyc-status.test.ts`, `tests/integration/kyc-service.test.ts` — hash/last4 only, approved requires both steps |
 | ☑ | FR-06 | Backend enforcement of KYC/eligibility | Must | 2 | `tests/integration/kyc-service.test.ts` (eligibility), `src/server/services/eligibility.ts` + `requireApproved` service gate |
-| ☐ | FR-07 | Provision dedicated virtual salary account | Must | 3 | |
-| ☐ | FR-08 | Expected salary day (clamp to month end; never triggers split) | Must | 3 | |
+| ☑ | FR-07 | Provision dedicated virtual salary account | Must | 3 | `tests/integration/salary-account.test.ts`, `tests/unit/server/hepaid-adapter.test.ts` — KYC-gated, idempotent, pending polling; UI pending design. Live sandbox pending key |
+| ☐ | FR-08 | Expected salary day (clamp to month end; never triggers split) | Must | 3 | `tests/integration/profile-salary-day.test.ts` — storage/API done; month-end clamp + schedule math land in Phase 5 |
 | ☐ | FR-09 | Create/manage wallets (+optional target) | Must | 4 | |
 | ☐ | FR-10 | Wallet detail + activity | Must | 4 | |
 | ☐ | FR-11 | Move wallet → salary account | Should | 5 | |
@@ -31,7 +31,7 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ☐ | FR-25 | Profile/salary account/settings | Must | 6 | |
 | ☑ | FR-26 | Access control & data protection | Must | 2 | Session-cookie authZ, object-level access, zod validation, PII masking/redaction, Postgres rate limits, append-only audit log (`tests/integration/{auth,audit,rate-limit}.test.ts`) |
 | ☑ | FR-27 | Double-entry ledger | Must | 1 | `tests/integration/ledger.test.ts` — balanced/immutable/derived balances, deferred trigger, raw-SQL bypass tests; `src/server/ledger/post.ts` single posting path |
-| ☐ | FR-28 | Idempotency, retries, failure handling | Must | 5 | |
+| ☐ | FR-28 | Idempotency, retries, failure handling | Must | 5 | Webhook dedupe/retry + salary-credit idempotency done (`tests/integration/webhook-hepaid.test.ts`); transfers/UNCERTAIN reconciliation in Phase 5 |
 | ☐ | FR-29 | Admin auth + access | Must | 7 | |
 | ☐ | FR-30 | Admin: users list/detail + overview | Must | 7 | |
 | ☐ | FR-31 | Admin: salary txns + destination/rule inspection | Must | 7 | |

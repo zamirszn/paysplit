@@ -18,6 +18,8 @@ tags:
   - name: Auth
   - name: Profile
   - name: KYC
+  - name: Salary account
+  - name: Webhooks
 paths:
   /api/auth/register:
     post:
@@ -241,6 +243,171 @@ paths:
         "503":
           $ref: "#/components/responses/ProviderUnavailable"
 
+  /api/me/salary-day:
+    put:
+      tags: [Profile]
+      operationId: updateSalaryDay
+      summary: Set the expected salary day (1-31)
+      description: Planning/display metadata only; it never schedules or triggers a split.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedSalaryDay]
+              properties:
+                expectedSalaryDay:
+                  type: integer
+                  minimum: 1
+                  maximum: 31
+      responses:
+        "200":
+          description: Updated profile.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [profile]
+                    properties:
+                      profile:
+                        $ref: "#/components/schemas/Profile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/salary-account:
+    get:
+      tags: [Salary account]
+      operationId: getSalaryAccount
+      summary: Salary account details and derived balance
+      description: Returns a null account until one has been reserved. The balance is derived from the ledger.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Salary account view.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SalaryAccount"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Salary account]
+      operationId: provisionSalaryAccount
+      summary: Reserve the user's dedicated virtual salary account
+      description: >-
+        KYC-gated and idempotent. The provider may reserve asynchronously; the
+        service polls briefly and stores `pending` until the account is active.
+        The provider's idempotency key is derived from the user id.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Existing or newly reserved salary account.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SalaryAccount"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ProviderUnavailable"
+
+  /api/webhooks/hepaid:
+    post:
+      tags: [Webhooks]
+      operationId: hepaidWebhook
+      summary: HePaid webhook receiver
+      description: >-
+        Verifies `HePaid-Signature: t=<unix>,v1=<hex>` over the raw bytes, rejects
+        timestamps older than 300 seconds, persists the event once on
+        UNIQUE(provider, event_id), then processes it idempotently. 2xx stops
+        retries; 5xx asks HePaid to retry.
+      security: []
+      parameters:
+        - name: HePaid-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+          description: "`t=<unix seconds>,v1=<hex HMAC-SHA256(secret, t.rawBody)>`"
+        - name: HePaid-Event-Id
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: HePaid-Event-Type
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, type, data]
+              properties:
+                id:
+                  type: string
+                type:
+                  type: string
+                createdAt:
+                  type: string
+                  format: date-time
+                mode:
+                  type: string
+                data:
+                  type: object
+                  additionalProperties: true
+      responses:
+        "200":
+          description: Accepted (processed or safely ignored).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [received, duplicate]
+                    properties:
+                      received:
+                        type: boolean
+                      duplicate:
+                        type: boolean
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ProviderUnavailable"
+
 components:
   securitySchemes:
     sessionCookie:
@@ -340,7 +507,7 @@ components:
     Profile:
       type: object
       required:
-        [id, email, name, firstName, lastName, emailVerified, country, phone, timezone, role, createdAt]
+        [id, email, name, firstName, lastName, emailVerified, country, phone, timezone, role, expectedSalaryDay, createdAt]
       properties:
         id:
           type: string
@@ -365,9 +532,48 @@ components:
         role:
           type: string
           enum: [user, admin]
+        expectedSalaryDay:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 31
         createdAt:
           type: string
           format: date-time
+    SalaryAccount:
+      type: object
+      required: [account, balanceMinor, currency]
+      properties:
+        account:
+          oneOf:
+            - type: "null"
+            - type: object
+              required:
+                [id, bankCode, bankName, accountNumber, accountName, status, currency]
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                bankCode:
+                  type: [string, "null"]
+                bankName:
+                  type: [string, "null"]
+                accountNumber:
+                  type: [string, "null"]
+                accountName:
+                  type: [string, "null"]
+                status:
+                  type: string
+                  enum: [pending, active, failed]
+                currency:
+                  type: string
+                  const: NGN
+        balanceMinor:
+          type: string
+          description: Derived salary-account balance in kobo (string minor units).
+          examples: ["0"]
+        currency:
+          type: string
+          const: NGN
     Eligibility:
       type: object
       required:
