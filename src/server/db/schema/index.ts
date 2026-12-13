@@ -12,6 +12,10 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+export * from "./audit";
+export * from "./auth";
+export * from "./kyc";
+
 export const ledgerAccountType = pgEnum("ledger_account_type", [
   "PROVIDER_FLOAT",
   "USER_SALARY",

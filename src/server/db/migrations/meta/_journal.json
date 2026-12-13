@@ -29,6 +29,20 @@
       "when": 1797153050104,
       "tag": "0003_ledger_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797153813688,
+      "tag": "0004_stale_deathstrike",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797153827825,
+      "tag": "0005_auth_audit_guards",
+      "breakpoints": true
     }
   ]
 }

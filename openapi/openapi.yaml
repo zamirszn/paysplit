@@ -6,17 +6,283 @@ info:
     PaySplit salary-splitting API. Money values are integer minor units (kobo)
     serialised as strings. The contract is the single source of truth for the
     web app and must be kept in sync with the implementation.
+
+    Better Auth owns `/api/auth/*` (sign-in, sign-out, session, verification and
+    password-reset flows); those endpoints are documented by Better Auth and are
+    deliberately not re-declared here. `/api/auth/register` is our validated
+    wrapper around sign-up.
 servers:
   - url: http://localhost:3000
     description: Local development
-tags: []
-paths: {}
+tags:
+  - name: Auth
+  - name: Profile
+  - name: KYC
+paths:
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      summary: Create an account and send a verification email
+      description: >-
+        Validates names, email and password policy, applies an IP rate limit and
+        creates the account through Better Auth. Always returns the same generic
+        error for an existing account (no account enumeration).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Account created; verification email sent.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [nextStep, email]
+                    properties:
+                      nextStep:
+                        type: string
+                        const: VERIFY_EMAIL
+                      email:
+                        type: string
+                        format: email
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ProviderUnavailable"
+
+  /api/me:
+    get:
+      tags: [Profile]
+      operationId: getCurrentUser
+      summary: Current profile and derived onboarding eligibility
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Profile plus the next onboarding action.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [profile, eligibility]
+                    properties:
+                      profile:
+                        $ref: "#/components/schemas/Profile"
+                      eligibility:
+                        $ref: "#/components/schemas/Eligibility"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/me/profile:
+    put:
+      tags: [Profile]
+      operationId: updateProfile
+      summary: Set country and phone number
+      description: KYC cannot start until the profile has a country and phone.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdateRequest"
+      responses:
+        "200":
+          description: Updated profile and eligibility.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [profile, eligibility]
+                    properties:
+                      profile:
+                        $ref: "#/components/schemas/Profile"
+                      eligibility:
+                        $ref: "#/components/schemas/Eligibility"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/kyc:
+    get:
+      tags: [KYC]
+      operationId: getKycStatus
+      summary: KYC status, next step and eligibility
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Current KYC state and eligibility snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KycEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/kyc/status:
+    get:
+      tags: [KYC]
+      operationId: getKycStatusAlias
+      summary: Alias of GET /api/kyc
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Current KYC state and eligibility snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KycEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/kyc/identity:
+    post:
+      tags: [KYC]
+      operationId: submitIdentity
+      summary: Submit an 11-digit BVN or NIN for provider lookup
+      description: >-
+        Requires a verified email, a complete profile and country NG. The raw
+        identifier is never stored: only a keyed hash, the last four digits and
+        a short-lived encrypted copy used by the liveness step.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentitySubmission"
+      responses:
+        "200":
+          description: Identity lookup result mapped into KYC state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KycEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Country not supported for identity verification.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ProviderUnavailable"
+
+  /api/kyc/liveness:
+    post:
+      tags: [KYC]
+      operationId: submitLiveness
+      summary: Submit a selfie for liveness and face match
+      description: >-
+        Identity must have passed first. The selfie is sent to the provider and
+        is never persisted. Failed attempts are retried up to the limit, after
+        which KYC is rejected.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LivenessSubmission"
+      responses:
+        "200":
+          description: Liveness result mapped into KYC state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KycEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Identity verification has not passed yet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ProviderUnavailable"
+
 components:
   securitySchemes:
     sessionCookie:
       type: apiKey
       in: cookie
       name: better-auth.session_token
+  responses:
+    BadRequest:
+      description: Validation failed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: No valid session.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Email not verified, KYC not approved, or cross-origin request rejected.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    RateLimited:
+      description: Too many requests in the current window.
+      headers:
+        Retry-After:
+          description: Seconds until the window resets.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ProviderUnavailable:
+      description: The upstream provider is unavailable or not configured.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
   schemas:
     Error:
       type: object
@@ -33,3 +299,162 @@ components:
               type: string
             requestId:
               type: string
+            fieldErrors:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+    RegisterRequest:
+      type: object
+      required: [firstName, lastName, email, password, confirmPassword]
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 50
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 50
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 10
+          maxLength: 128
+          description: At least one letter and one digit.
+        confirmPassword:
+          type: string
+    ProfileUpdateRequest:
+      type: object
+      required: [country, phone]
+      properties:
+        country:
+          type: string
+          pattern: "^[A-Za-z]{2}$"
+        phone:
+          type: string
+          description: Nigerian numbers accept 070…/234…/+234…; stored as E.164.
+    Profile:
+      type: object
+      required:
+        [id, email, name, firstName, lastName, emailVerified, country, phone, timezone, role, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        emailVerified:
+          type: boolean
+        country:
+          type: [string, "null"]
+        phone:
+          type: [string, "null"]
+        timezone:
+          type: string
+        role:
+          type: string
+          enum: [user, admin]
+        createdAt:
+          type: string
+          format: date-time
+    Eligibility:
+      type: object
+      required:
+        [emailVerified, profileComplete, kycStatus, identityVerified, livenessVerified, canUseFinancialFeatures, nextStep]
+      properties:
+        emailVerified:
+          type: boolean
+        profileComplete:
+          type: boolean
+        kycStatus:
+          $ref: "#/components/schemas/KycStatus"
+        identityVerified:
+          type: boolean
+        livenessVerified:
+          type: boolean
+        canUseFinancialFeatures:
+          type: boolean
+          description: True only when the email is verified and KYC is APPROVED.
+        nextStep:
+          type: string
+          enum:
+            [VERIFY_EMAIL, COMPLETE_PROFILE, VERIFY_IDENTITY, COMPLETE_LIVENESS, AWAIT_REVIEW, RESTART_VERIFICATION, CONTACT_SUPPORT, NONE]
+    KycStatus:
+      type: string
+      enum:
+        [NOT_STARTED, IN_PROGRESS, PENDING_REVIEW, ACTION_REQUIRED, APPROVED, REJECTED, REVERIFICATION_REQUIRED]
+    KycStepStatus:
+      type: string
+      enum: [NOT_STARTED, IN_PROGRESS, PENDING_REVIEW, PASSED, FAILED, ACTION_REQUIRED]
+    KycView:
+      type: object
+      required:
+        [status, identityStatus, livenessStatus, idType, idLast4, nextStep, failureReason, livenessAttempts, provider, updatedAt]
+      properties:
+        status:
+          $ref: "#/components/schemas/KycStatus"
+        identityStatus:
+          $ref: "#/components/schemas/KycStepStatus"
+        livenessStatus:
+          $ref: "#/components/schemas/KycStepStatus"
+        idType:
+          type: [string, "null"]
+          enum: [NIN, BVN, null]
+        idLast4:
+          type: [string, "null"]
+          description: Last four digits only; the full identifier is never returned.
+        nextStep:
+          type: string
+          enum:
+            [VERIFY_IDENTITY, COMPLETE_LIVENESS, AWAIT_REVIEW, RESTART_VERIFICATION, CONTACT_SUPPORT, NONE]
+        failureReason:
+          type: [string, "null"]
+        livenessAttempts:
+          type: integer
+          minimum: 0
+        provider:
+          type: string
+        updatedAt:
+          type: [string, "null"]
+          format: date-time
+    KycEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [kyc, eligibility]
+          properties:
+            kyc:
+              $ref: "#/components/schemas/KycView"
+            eligibility:
+              $ref: "#/components/schemas/Eligibility"
+    IdentitySubmission:
+      type: object
+      required: [idType, idNumber]
+      properties:
+        idType:
+          type: string
+          enum: [NIN, BVN]
+        idNumber:
+          type: string
+          pattern: "^\\d{11}$"
+    LivenessSubmission:
+      type: object
+      required: [selfieBase64]
+      properties:
+        selfieBase64:
+          type: string
+          maxLength: 8000000
+          description: Base64 image data; a `data:` prefix is tolerated.

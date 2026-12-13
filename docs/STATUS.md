@@ -1,9 +1,10 @@
 # STATUS (Claude Code: update at the end of every phase and before ending a session)
 
-**Current phase:** 1 — Pure core + ledger **complete locally** (Phase 2 next)
+**Current phase:** 2 — Auth, email, onboarding, KYC **backend complete locally** (UI pending design ingest; Phase 3 next)
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
 **Provider discovery:** HePaid ✅ docs / ☐ live-verified · Dojah ✅ docs / ☐ live-verified (no keys) · ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
+**Design source:** Figma MCP now connected — file `lvhOGOmnrBQYJDRNdbIP9D` (ingest in progress)
 **Deployed URL:** —  **Repo URL:** — (no remote yet)
 
 ## Done
@@ -49,7 +50,24 @@
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:int`, `pnpm build`, `pnpm openapi:check`,
   `scripts/check-secrets.sh` all green.
 
-## Blockers (CLAUDE.md §6 — human action needed)
+### Phase 2 — auth, email, onboarding, KYC (backend)
+- Schema + migrations 0004/0005: Better Auth tables (users/sessions/accounts/verifications), `kyc_verifications`
+  (one per user), append-only `kyc_events`, append-only `audit_logs`, and Postgres `rate_limits`; auth/audit tables are
+  mutation-guarded by triggers.
+- Better Auth (email+password, required verification, 7-day sessions) with validation wrapper `POST /api/auth/register`,
+  ZeptoMail SMTP adapter behind the `EmailProvider` port (dev sink for non-production), branded verification/reset emails.
+- Profile API (`GET /api/me`, `PUT /api/me/profile`) with E.164 phone normalisation (NG-aware) and audit logging.
+- KYC: pure state machine (`src/core/kyc/status.ts` — identity alone never approves; retry limit 5; next-step derivation),
+  Dojah adapter behind the `VerificationProvider` port, and `src/server/services/kyc.ts` orchestration. Raw BVN/NIN never
+  stored: keyed HMAC + last4 + transient AES-256-GCM ciphertext cleared on terminal state.
+- Service-layer gate `requireApproved` + `getEligibility` (email verified + profile complete + KYC APPROVED).
+- Rate limits: DB-backed atomic fixed window for register/profile/KYC; Better Auth's own limiter on sign-in/sign-up/reset.
+- Audit + KYC events append-only (UPDATE/DELETE rejected by trigger, verified with raw SQL); metadata deep-redacted.
+- Tests: 90 unit + 48 integration green, including auth→verify→session flow, KYC approval/retry/reject paths, masked PII,
+  audit redaction, rate-limit windows, append-only triggers. `pnpm lint/typecheck/test/test:int/build/openapi:check` green.
+- OpenAPI now documents the Phase 2 endpoints; ADR-013 records the design.
+
+
 
 1. **Provider credentials.** `.env.local` now exists locally with generated auth/encryption/HMAC secrets and a local
    `DATABASE_URL`; it has **no** HePaid, Dojah or SMTP credentials. Live provider verification and email/KYC/transfer
@@ -57,8 +75,7 @@
    `SMTP_PASSWORD` and the confirmed `SMTP_FROM` sender.
 2. ~~No Postgres~~ **Resolved:** Docker 29 installed; `docker compose up -d db` runs `postgres:16`; migrations applied and
    integration tests green.
-3. **Figma access**: install the Figma MCP or export frames into `docs/design/frames/` (see `docs/design/README.md`
-   and the list in `docs/design/DESIGN-NOTES.md`). UI implementation is otherwise blocked; backend/core can proceed.
+3. ~~Figma access~~ **Resolved:** Figma MCP connected; file `lvhOGOmnrBQYJDRNdbIP9D`. Design ingest is the active Phase 0 task.
 4. **Dojah sandbox account**: create one and provide the keys above.
 5. ~~HePaid pay-in simulation~~ **Resolved by ADR-011:** guided manual sandbox transfer via the documented bank simulator;
    the real webhook drives the split. No fake runtime provider call.
@@ -68,12 +85,11 @@ confirmed `@talentnation.ai` sender address.
 
 ## Next 3 actions
 
-1. **Phase 2** — DB schema for users/KYC/audit/rate limits, Better Auth (email+password, verification, sessions), KYC port +
-   Dojah adapter, service-layer eligibility gate, masked PII, audit log. Email verification needs the SMTP password;
-   build and fake-test the port meanwhile (fakes only under `tests/`).
-2. Human supplies blocker 1 (HePaid/Dojah/SMTP) and blocker 3 (Figma frames). Then run live curl verification of HePaid
-   (`GET /v1/product`, bank list/resolve) and Dojah sandbox NIN/BVN, and replace synthetic fixtures with captured responses.
-3. Once Figma is available, write the real design notes, configure Tailwind tokens, then proceed with Phase 2+ UI.
+1. **Design ingest (Phase 0 finish)** — read every web frame via the Figma MCP, write the real `docs/design/DESIGN-NOTES.md`
+   (screens, tokens, components, states, screen→route→FR map), theme Tailwind/shadcn, build the shared shell + base components.
+2. **Phase 3** — virtual account provisioning, webhook receiver, pay-in → `salary_credits` + ledger credit.
+3. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then run live curl verification of HePaid and Dojah sandbox NIN/BVN and
+   replace synthetic fixtures with captured responses.
 
 ## Known limitations (feed into README)
 

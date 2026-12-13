@@ -95,3 +95,20 @@ could also race a deferred balance check.
 remain reversing transactions. `TRUNCATE` is still possible for the owning DB role and stays reserved for tests/migrations — runtime
 role separation (INSERT/SELECT only for the app) is Phase 8 hardening. The split service (Phase 5) must still compute
 `available = min(credit, balance)` under the salary-credit lock so underfunded rules are *skipped* rather than failing the run.
+
+## ADR-013 Auth, KYC and abuse-control design (Phase 2)
+**Context:** registration/verification, KYC with Dojah and rate limiting had to work on serverless hosting with no extra
+infrastructure, while keeping PII and secrets out of storage and logs.
+**Decision:**
+- Better Auth (email+password, required email verification) with our `/api/auth/register` wrapper adding zod validation,
+  name/password policy, same-origin checks and an IP rate limit. Better Auth's own rate limiter is also enabled.
+- Raw BVN/NIN is never stored. The service keeps a keyed HMAC (`HMAC_KEY`), last four digits for display, and an
+  AES-256-GCM ciphertext (`ENCRYPTION_KEY`) only between the identity and liveness steps; it is cleared on approval or
+  terminal rejection. Provider lookups go through the `VerificationProvider` port.
+- Eligibility is derived server-side from `users` + `kyc_verifications` (`getEligibility`), and restricted actions must call
+  `kyc.requireApproved`. The UI is never the gate.
+- Rate limiting uses an atomic fixed-window UPSERT in Postgres (`rate_limits`), so it is correct across serverless
+  instances without Redis. Keys never contain PII.
+- Audit and KYC event tables are append-only, enforced by DB triggers; audit metadata is deep-redacted before insert.
+**Consequences:** adding Redis later can replace the limiter behind the same function. Live Dojah/SMTP verification is
+still blocked on credentials; adapters are exercised with port fakes in tests only.
