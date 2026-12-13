@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info:
+  title: PaySplit API
+  version: 0.1.0
+  description: >-
+    PaySplit salary-splitting API. Money values are integer minor units (kobo)
+    serialised as strings. The contract is the single source of truth for the
+    web app and must be kept in sync with the implementation.
+servers:
+  - url: http://localhost:3000
+    description: Local development
+tags: []
+paths: {}
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: better-auth.session_token
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              examples: [VALIDATION_ERROR]
+            message:
+              type: string
+            requestId:
+              type: string

@@ -1,0 +1,13 @@
+{
+  "_source": "synthetic",
+  "success": true,
+  "data": [
+    {
+      "currency": "NGN",
+      "mode": "Test",
+      "available": 50000000,
+      "inTransit": 0
+    }
+  ],
+  "error": null
+}

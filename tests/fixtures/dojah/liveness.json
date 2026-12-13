@@ -1,0 +1,16 @@
+{
+  "_source": "docs-sample",
+  "entity": {
+    "face": {
+      "face_detected": true,
+      "message": "face detected",
+      "multiface_detected": false,
+      "confidence": 99.99,
+      "quality": { "brightness": 54.56, "sharpness": 83.15 }
+    },
+    "liveness": {
+      "liveness_check": true,
+      "liveness_probability": 98
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "_source": "docs-sample",
+  "entity": {
+    "bvn": "2*****41123",
+    "first_name": "JOHN",
+    "middle_name": "DOE",
+    "last_name": "MUSA",
+    "date_of_birth": "15-Apr-1985",
+    "phone_number1": "08011111111",
+    "gender": "Male",
+    "image": "BASE64_IMAGE_PLACEHOLDER",
+    "selfie_verification": {
+      "confidence_value": 99.99,
+      "match": true
+    }
+  }
+}

@@ -1,0 +1,46 @@
+# REQUIREMENTS — traceability checklist
+
+Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before implementing). Tick when implemented **and tested**. Update every phase.
+
+| ✔ | ID | Requirement | PRD priority | Phase | Test / evidence |
+|---|---|---|---|---|---|
+| ☐ | FR-01 | Register + verify email | Must | 2 | |
+| ☐ | FR-02 | Dashboard access & resumable onboarding | Must | 2 | |
+| ☐ | FR-03 | Profile: country + phone | Must | 2 | |
+| ☐ | FR-04 | Regional identity verification + liveness (NIN/BVN) | Must | 2 | |
+| ☐ | FR-05 | KYC status display/mapping, masked PII | Must | 2 | |
+| ☐ | FR-06 | Backend enforcement of KYC/eligibility | Must | 2 | |
+| ☐ | FR-07 | Provision dedicated virtual salary account | Must | 3 | |
+| ☐ | FR-08 | Expected salary day (clamp to month end; never triggers split) | Must | 3 | |
+| ☐ | FR-09 | Create/manage wallets (+optional target) | Must | 4 | |
+| ☐ | FR-10 | Wallet detail + activity | Must | 4 | |
+| ☐ | FR-11 | Move wallet → salary account | Should | 5 | |
+| ☐ | FR-12 | Beneficiaries + bank/name lookup | Must | 4 | |
+| ☐ | FR-13 | Beneficiary detail | Must | 4 | |
+| ☐ | FR-14 | Create split rule (one per destination) | Must | 4 | |
+| ☐ | FR-15 | Allocation + priority semantics | Must | 1 | |
+| ☐ | FR-16 | Review & activate rule | Must | 4 | |
+| ☐ | FR-17 | View/manage rules (edit/pause/resume/delete) | Must | 4 | |
+| ☐ | FR-18 | Auto split + Run Now, no duplicates | Must | 5 | |
+| ☐ | FR-19 | Insufficient funds / skip / remainder | Must | 1 | |
+| ☐ | FR-20 | Split history + detail | Must | 6 | |
+| ☐ | FR-21 | Dashboard | Must | 6 | |
+| ☐ | FR-22 | Transaction history, filters, search | Must | 6 | |
+| ☐ | FR-23 | Transaction detail + receipts + statements | Must | 6 | |
+| ☐ | FR-24 | Notification prefs + transactional emails | Must | 6 | |
+| ☐ | FR-25 | Profile/salary account/settings | Must | 6 | |
+| ☐ | FR-26 | Access control & data protection | Must | 2 | |
+| ☐ | FR-27 | Double-entry ledger | Must | 1 | |
+| ☐ | FR-28 | Idempotency, retries, failure handling | Must | 5 | |
+| ☐ | FR-29 | Admin auth + access | Must | 7 | |
+| ☐ | FR-30 | Admin: users list/detail + overview | Must | 7 | |
+| ☐ | FR-31 | Admin: salary txns + destination/rule inspection | Must | 7 | |
+| ☐ | FR-32 | Admin: eligible-user pay-in + split review | Must | 7 | |
+| ☐ | FR-33 | Admin profile/settings | Must (min. viable) | 7 | |
+
+## Role-brief 'qualities that matter' (graded)
+☐ Amounts always add up; nothing lost/created; sensible rounding  ☐ Auditable record of every movement + per-account balance  ☐ Transfers safe to retry; never pay twice; failures/delays graceful
+☐ Auto split reliable; never double-runs a cycle  ☐ Secure (authN/Z, secrets, PII, validation)  ☐ In-app + email notifications on key events  ☐ Complete UX: empty/loading/error states, accessibility
+
+## Scope §6 cross-cutting
+☐ Notifications ☐ Transactional email ☐ Receipts & statements ☐ Audit log ☐ Observability (structured logs, health check, error tracking optional) ☐ All UI states ☐ WCAG 2.2 AA ☐ Currency/timezone ☐ Rate limiting ☐ Data export & privacy ☐ Tests ☐ README ☐ OpenAPI

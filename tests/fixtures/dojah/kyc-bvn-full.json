@@ -1,0 +1,14 @@
+{
+  "_source": "docs-sample",
+  "entity": {
+    "bvn": "2*****234567",
+    "first_name": "JOHN",
+    "last_name": "MUSA",
+    "middle_name": "DOE",
+    "gender": "Male",
+    "date_of_birth": "1997-05-16",
+    "phone_number1": "08011111111",
+    "phone_number2": "08011111112",
+    "image": "BASE64_IMAGE_PLACEHOLDER"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "_source": "synthetic",
+  "success": true,
+  "data": [
+    { "code": "035", "name": "Wema Bank", "logoUrl": null },
+    { "code": "058", "name": "GTBank", "logoUrl": "https://example.invalid/gtb.png" },
+    { "code": "011", "name": "First Bank of Nigeria", "logoUrl": null },
+    { "code": "044", "name": "Access Bank", "logoUrl": null }
+  ],
+  "error": null
+}

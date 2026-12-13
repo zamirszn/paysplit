@@ -1,0 +1,13 @@
+{
+  "_source": "docs-sample",
+  "entity": {
+    "nin": "7*****83753",
+    "firstname": "JOHN",
+    "surname": "MUSA",
+    "middlename": "DOE",
+    "gender": "m",
+    "birthdate": "10-06-1983",
+    "telephoneno": "08011111111",
+    "photo": "BASE64_PHOTO_PLACEHOLDER"
+  }
+}

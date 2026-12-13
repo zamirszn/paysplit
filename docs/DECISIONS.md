@@ -1,0 +1,64 @@
+# Architecture Decision Records
+Pre-seeded by the kit author. Append new ADRs at the bottom; never silently contradict one. Format: Context → Decision → Consequences.
+
+## ADR-001 Stack
+**Decision:** TypeScript strict; single Next.js (App Router) app deployed to Vercel; Postgres on Neon (free; pooled connection; use `pg` driver
+with Drizzle so interactive transactions and `FOR UPDATE` work — NOT the Neon HTTP driver); Better Auth; zod; pino; nodemailer; pdf-lib; Vitest/fast-check/Playwright; pnpm.
+**Why:** one deployable keeps the one-week slice shippable; the domain core is framework-free so it can be lifted into a standalone API later; Postgres gives
+the constraints/triggers/locking a ledger needs; all tiers are free. **Escape hatch:** if Better Auth blocks you >1h, switch to Auth.js and record an ADR.
+
+## ADR-002 Money
+Integer minor units (`bigint`), `NGN` explicit, percentages in basis points, floor rounding, BigInt arithmetic in `src/core/money`. JSON APIs serialise
+minor units as **strings** (e.g. `"60000000"`) to avoid JS number precision loss; UI formats via a single `formatMoney()`.
+
+## ADR-003 Ledger model
+Account types and normal side (balance = credits − debits for liability accounts, debits − credits for asset accounts):
+
+| Account | Kind | Meaning |
+|---|---|---|
+| `PROVIDER_FLOAT` (system) | asset | PaySplit's pooled money held at the payment provider |
+| `USER_SALARY:<user>` | liability | user's money in their salary/collection account |
+| `USER_WALLET:<wallet>` | liability | user's money in a wallet (ledger-only) |
+| `PAYOUT_IN_FLIGHT` (system) | liability/clearing | funds held for an external transfer not yet settled |
+| `FEES_REVENUE` / `PROVIDER_FEES` (system) | income/expense | fees charged / absorbed |
+
+Postings (D = debit, C = credit):
+- Salary received: D `PROVIDER_FLOAT` / C `USER_SALARY`
+- Wallet allocation: D `USER_SALARY` / C `USER_WALLET`
+- Wallet → salary: D `USER_WALLET` / C `USER_SALARY`
+- Beneficiary transfer **hold**: D `USER_SALARY` / C `PAYOUT_IN_FLIGHT`
+- Transfer **settled**: D `PAYOUT_IN_FLIGHT` / C `PROVIDER_FLOAT`
+- Transfer **failed/reversed**: D `PAYOUT_IN_FLIGHT` / C `USER_SALARY` (new reversing transaction; hold is never edited)
+Available salary balance = derived `USER_SALARY` balance (holds already deducted) — this is what stops the same funds being allocated twice.
+Enforce balanced transactions with a deferred constraint trigger; forbid UPDATE/DELETE on entries with a trigger; CHECK `amount_minor > 0`.
+
+## ADR-004 Pay-cycle & trigger semantics (resolves Role "pay cycle" vs PRD event-driven)
+PRD FR-08/FR-18 win: **a confirmed salary credit triggers the split; the expected date never triggers it.**
+- `salary_credits` row per confirmed pay-in, unique on provider reference. Each credit has a `cycle_key` = `YYYY-MM` in the user's timezone (display/grouping).
+- `split_executions` is `UNIQUE(salary_credit_id)` — a credit can be split exactly once, by auto OR manual (trigger type recorded). This is the no-double-run guarantee.
+- The scheduler "tick" (every 5 min) is a **safety net + clock**: (a) picks up confirmed-but-unsplit credits (webhook processed but run failed/crashed), (b) retries/reconciles
+  stuck transfers, (c) flags "salary expected but not received" after the expected date and sends the *upcoming split* reminder, (d) sends monthly summary. It never splits without a credit.
+- Multiple credits in one month (e.g. admin test pay-ins) each get their own execution.
+- Percentages use the **original credit amount** as base. Available funds for the run = min(credit amount, current `USER_SALARY` balance) at run start under row lock.
+
+## ADR-005 Salary identification
+PRD §14 leaves open. **Decision:** every confirmed credit to a user's virtual account is treated as salary (sandbox has no sender metadata). Documented in README as a known limitation.
+
+## ADR-006 Scheduling on free hosting
+Vercel Hobby crons are daily-only. **Decision:** GitHub Actions scheduled workflow (`*/5 * * * *`) calls `POST /api/internal/tick` with a bearer `CRON_SECRET`;
+a daily Vercel cron hits the same endpoint as backup. Tick is idempotent and uses a DB advisory lock so overlapping ticks are harmless. Webhook handlers also trigger processing
+inline (bounded work) so the demo feels instant.
+
+## ADR-007 KYC
+Nigeria: Dojah sandbox (NIN or BVN lookup + liveness widget/SDK). Region router → `NigeriaDojahAdapter`; `InternationalAdapter` is a stub returning `UNSUPPORTED_REGION`.
+Store only masked identifier (last 4) + keyed HMAC hash (dedupe); encrypt anything else at rest (AES-256-GCM, key from env). Normalised statuses: `NOT_STARTED, IN_PROGRESS, PENDING_REVIEW, ACTION_REQUIRED, APPROVED, REJECTED, REVERIFICATION_REQUIRED`. APPROVED only when identity AND liveness pass.
+
+## ADR-008 Wallet ↔ salary movement
+Wallets are ledger-only, so Wallet→salary is an internal ledger transaction and needs no provider support. Implement it (PRD FR-11), KYC-gated, idempotent via client-supplied key.
+
+## ADR-009 Admin scope
+Admin = `role` column on user + separate `/admin` area, seeded by `scripts/seed-admin.ts` from env. MVP admin: login, user list with KYC status + eligibility, user detail (read), salary transactions list, eligible-user pay-in with
+split breakdown, own profile/password. All admin actions audit-logged. Pay-in goes through the provider's sandbox so the **real webhook path** is exercised.
+
+## ADR-010 Test doubles
+Real sandboxes at runtime. `tests/fakes/*` implement the same ports for unit/integration tests (deterministic, offline, can simulate timeouts/duplicates/out-of-order). Fakes are never wired in prod config.

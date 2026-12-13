@@ -1,0 +1,26 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: paysplit, POSTGRES_PASSWORD: paysplit, POSTGRES_DB: paysplit }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U paysplit" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://paysplit:paysplit@localhost:5432/paysplit
+      DATABASE_URL_UNPOOLED: postgres://paysplit:paysplit@localhost:5432/paysplit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: scripts/check-secrets.sh
+      - run: pnpm lint && pnpm typecheck
+      - run: pnpm db:migrate
+      - run: pnpm test && pnpm test:int
+      - run: pnpm openapi:check

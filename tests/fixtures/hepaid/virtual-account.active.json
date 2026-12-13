@@ -1,0 +1,38 @@
+{
+  "success": true,
+  "data": {
+    "id": "0192e0a1-0b6c-7a10-8000-0a1b2c3d4e77",
+    "reference": "user_0192e0a1-0b6c-7a10-8000-0a1b2c3d4e70",
+    "mode": "Test",
+    "status": "Active",
+    "currency": "NGN",
+    "accountName": "ADA OBI",
+    "customer": {
+      "id": "0192e0a1-0b6c-7a10-8000-0a1b2c3d4e71",
+      "email": "ada.obi@example.com",
+      "name": "Ada Obi",
+      "externalId": "0192e0a1-0b6c-7a10-8000-0a1b2c3d4e70",
+      "phone": null
+    },
+    "accounts": [
+      {
+        "bankCode": "035",
+        "bankName": "Wema Bank",
+        "accountNumber": "8012345678",
+        "accountName": "PAYSPLIT / ADA OBI"
+      }
+    ],
+    "identityType": "Bvn",
+    "gateway": "monnify",
+    "metadata": {
+      "userId": "0192e0a1-0b6c-7a10-8000-0a1b2c3d4e70"
+    },
+    "failureReason": null,
+    "productId": "0192e0a1-0b6c-7a10-8000-0a1b2c3d4e02",
+    "organizationId": "0192e0a1-0b6c-7a10-8000-0a1b2c3d4e01",
+    "createdAt": "2026-11-01T15:31:36+00:00",
+    "deallocatedAt": null,
+    "_source": "synthetic"
+  },
+  "error": null
+}

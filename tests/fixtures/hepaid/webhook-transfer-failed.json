@@ -1,0 +1,35 @@
+{
+  "_source": "synthetic",
+  "id": "01a197bc-0000-7000-8000-000000000011",
+  "type": "transfer.failed",
+  "createdAt": "2026-11-01T16:05:10+00:00",
+  "mode": "Test",
+  "data": {
+    "id": "01a197bc-0000-7000-8000-000000000012",
+    "reference": "0192e0a1-0000-7000-8000-0000000000aa_0192e0a1-0000-7000-8000-0000000000cc",
+    "batchReference": null,
+    "sourceWallet": null,
+    "mode": "Test",
+    "status": "Failed",
+    "amount": 100000,
+    "currency": "NGN",
+    "fee": 0,
+    "recipient": {
+      "bankCode": "058",
+      "bankName": "GTBank",
+      "accountNumber": "0123456789",
+      "accountName": "WRONG NAME"
+    },
+    "narration": "PaySplit salary split",
+    "metadata": {
+      "executionId": "0192e0a1-0000-7000-8000-0000000000aa",
+      "ruleId": "0192e0a1-0000-7000-8000-0000000000cc"
+    },
+    "gateway": "monnify",
+    "failureReason": "Account name does not match",
+    "productId": "01a197bc-0000-7000-8000-000000000003",
+    "organizationId": "01a197bc-0000-7000-8000-000000000004",
+    "createdAt": "2026-11-01T16:04:40+00:00",
+    "completedAt": "2026-11-01T16:05:10+00:00"
+  }
+}

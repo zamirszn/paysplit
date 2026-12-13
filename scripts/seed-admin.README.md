@@ -1,0 +1,1 @@
+Phase 7: implement `scripts/seed-admin.ts` — reads ADMIN_EMAIL / ADMIN_INITIAL_PASSWORD from env, creates (or updates) an admin user with role=admin and verified email, forces password change on first login, writes an audit log entry. Idempotent.

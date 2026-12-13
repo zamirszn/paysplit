@@ -1,0 +1,11 @@
+{
+  "_source": "synthetic",
+  "success": true,
+  "data": {
+    "bankCode": "058",
+    "accountNumber": "0123456789",
+    "accountName": "CHUKWU EMEKA JOHN",
+    "bankName": "GTBank"
+  },
+  "error": null
+}
