@@ -1,0 +1,3 @@
+ALTER TABLE "salary_credits" ADD COLUMN "admin_user_id" uuid;--> statement-breakpoint
+ALTER TABLE "salary_credits" ADD CONSTRAINT "salary_credits_admin_user_id_users_id_fk" FOREIGN KEY ("admin_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "salary_credits_admin_run_idx" ON "salary_credits" USING btree ("admin_user_id","created_at");

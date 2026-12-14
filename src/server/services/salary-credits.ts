@@ -23,6 +23,7 @@ export interface SalaryCreditInput {
   paidAt?: Date | null;
   source?: "provider" | "admin_test";
   adminRunId?: string | null;
+  adminUserId?: string | null;
   currency?: Currency;
 }
 
@@ -64,6 +65,7 @@ export async function recordSalaryCredit(
       source: input.source ?? "provider",
       paidAt,
       adminRunId: input.adminRunId ?? null,
+      adminUserId: input.adminUserId ?? null,
     })
     .onConflictDoNothing({ target: salaryCredits.providerReference })
     .returning();
@@ -118,13 +120,16 @@ export async function recordSalaryCredit(
     .where(eq(salaryCredits.id, credit.id));
 
   // In-app + optional email notification. Deduped per credit, so a redelivered
-  // webhook cannot notify twice. No network I/O happens here.
-  await emitSalaryReceived(tx, {
-    userId: input.userId,
-    creditId: credit.id,
-    ledgerTransactionId: posting.transactionId,
-    amountMinor: input.amountMinor,
-  });
+  // webhook cannot notify twice. No network I/O happens here. Admin test
+  // credits are operational activity and are not announced as a real salary.
+  if ((input.source ?? "provider") !== "admin_test") {
+    await emitSalaryReceived(tx, {
+      userId: input.userId,
+      creditId: credit.id,
+      ledgerTransactionId: posting.transactionId,
+      amountMinor: input.amountMinor,
+    });
+  }
 
   return {
     creditId: credit.id,

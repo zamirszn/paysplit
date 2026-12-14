@@ -215,3 +215,29 @@ and timely in-app/email notices — without giving the UI its own source of trut
 **Consequences:** the API contract grows (documented in `openapi/openapi.yaml`) but the UI stays thin. The tick gains summary
 and outbox work; its existing idempotency and bearer auth carry over. Reconciliation of statement totals with ledger deltas
 is tested, and feed/dashboard/statement time-window semantics are fixed to Africa/Lagos.
+
+## ADR-018 Admin console, test pay-ins and audit (Phase 7)
+**Context:** administrators need a console isolated from customer accounts, platform aggregates, user inspection, a way to
+exercise the salary/split flow, and an audit trail — while the HePaid sandbox exposes no pay-in API (ADR-011).
+**Decision:**
+- `/admin` is a separate route tree with its own login and shell. Every admin page and API route resolves the session
+  server-side and requires `role = admin` (`requireAdmin`); customer sessions receive 403 and are never redirected into
+  admin pages. Admin navigation is not rendered for customers.
+- `scripts/seed-admin.ts` (`pnpm seed:admin`) idempotently creates or upgrades an admin from `ADMIN_EMAIL` /
+  `ADMIN_INITIAL_PASSWORD` (min 12 chars) using Better Auth's own `hashPassword`, marks email verified, and writes an
+  `admin.seeded` audit event. Operators must change the password after first sign-in (FR-33 settings provides the flow).
+- Overview and user queries are read-only SQL aggregates over the source tables (no admin summary table). "Verified" means
+  KYC `APPROVED`; "Total salary paid" counts only `source = 'provider'` credits so admin test activity cannot inflate it.
+  Admin test totals are reported separately.
+- User detail reuses the customer services with the target user id, so masking and ledger-derived balances stay identical
+  to the customer view. Archived wallets/beneficiaries remain visible; execution records retain their snapshots.
+- **Admin test pay-in:** because the sandbox has no pay-in endpoint, the admin flow records a salary credit with
+  `source = 'admin_test'`, a unique `admin_run_id`, and the admin's `admin_user_id`, then runs the same
+  `planSplitForCredit` path synchronously. It is labelled "admin test credit" everywhere, is excluded from "salary paid",
+  and (unlike a provider credit) emits **no** user notification. It is not a provider confirmation and is never presented
+  as one. When a real pay-in capability exists, this path should be replaced by the provider flow, not extended.
+- Test credits are limited to ₦100,000,000 per run and 10 per admin per hour, and produce an `admin.salary_test_credit` audit
+  event with user, amount, run id and execution id. Admin profile changes write `admin.profile.updated`.
+**Consequences:** FR-32 is satisfied to the limit of the sandbox: the split result is real and ledger-backed, but the
+"provider event flow" acceptance criterion is not exercised. This is tracked in STATUS and the README limitations, not
+faked. Admin SQL is paginated with offset for operational use; customer money paths remain keyset/derived.

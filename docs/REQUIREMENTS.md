@@ -32,11 +32,11 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ☑ | FR-26 | Access control & data protection | Must | 2 | Session-cookie authZ, object-level access, zod validation, PII masking/redaction, Postgres rate limits, append-only audit log (`tests/integration/{auth,audit,rate-limit}.test.ts`) |
 | ☑ | FR-27 | Double-entry ledger | Must | 1 | `tests/integration/ledger.test.ts` — balanced/immutable/derived balances, deferred trigger, raw-SQL bypass tests; `src/server/ledger/post.ts` single posting path |
 | ☑ | FR-28 | Idempotency, retries, failure handling | Must | 5 | `tests/integration/{splits,webhook-hepaid}.test.ts` — unique credit execution, unique transfer/keys, webhook dedupe, UNCERTAIN reconciled before retry, failed/reversed holds released, terminal states |
-| ☐ | FR-29 | Admin auth + access | Must | 7 | |
-| ☐ | FR-30 | Admin: users list/detail + overview | Must | 7 | |
-| ☐ | FR-31 | Admin: salary txns + destination/rule inspection | Must | 7 | |
-| ☐ | FR-32 | Admin: eligible-user pay-in + split review | Must | 7 | |
-| ☐ | FR-33 | Admin profile/settings | Must (min. viable) | 7 | |
+| ☑ | FR-29 | Admin auth + access | Must | 7 | Separate `/admin` console + `/admin/login`, `requireAdmin` on every route, customer sessions get 403 (`tests/integration/admin.test.ts`), audit log. Seed via `pnpm seed:admin` |
+| ☑ | FR-30 | Admin: users list/detail + overview | Must | 7 | `/admin` totals + recent activity; `/admin/users` search/paging with verification + eligibility reason; `/admin/users/:id` profile, account, wallets, beneficiaries, rules, executions, receipts, transactions |
+| ☑ | FR-31 | Admin: salary txns + destination/rule inspection | Must | 7 | `/admin/salaries` platform-wide receipts with user/date/search filters; masked destination data and rule method/priority/status in user detail |
+| ☑ | FR-32 | Admin: eligible-user pay-in + split review | Must (sandbox-limited) | 7 | `/api/admin/users/:id/test-credit` + admin pay-in UI: eligibility enforced, `admin_test` source, split result shown. **HePaid has no pay-in API (ADR-011/018), so no provider event is simulated** |
+| ☑ | FR-33 | Admin profile/settings | Must (min. viable) | 7 | `/admin/settings` name/phone update (audit-logged) + password change via Better Auth |
 
 ## Role-brief 'qualities that matter' (graded)
 ☐ Amounts always add up; nothing lost/created; sensible rounding  ☐ Auditable record of every movement + per-account balance  ☐ Transfers safe to retry; never pay twice; failures/delays graceful

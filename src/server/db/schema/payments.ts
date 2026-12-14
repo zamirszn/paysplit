@@ -94,12 +94,15 @@ export const salaryCredits = pgTable(
       onDelete: "restrict",
     }),
     adminRunId: uuid("admin_run_id"),
+    /** Set only for `admin_test` credits; identifies the administrator who ran it. */
+    adminUserId: uuid("admin_user_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     check("salary_credits_amount_positive", sql`${table.amountMinor} > 0`),
     index("salary_credits_user_created_idx").on(table.userId, table.createdAt),
     index("salary_credits_ledger_tx_idx").on(table.ledgerTxId),
+    index("salary_credits_admin_run_idx").on(table.adminUserId, table.createdAt),
   ],
 );
 

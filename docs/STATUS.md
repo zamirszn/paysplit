@@ -1,6 +1,7 @@
 # STATUS (Claude Code: update at the end of every phase and before ending a session)
 
-**Current phase:** 6 complete — backend + UI shipped against the captured Figma frames; Phase 7 (admin) is next.
+**Current phase:** 7 complete — admin console, test pay-in and audit shipped. Remaining: live provider verification,
+deployment and deliverables (README/demo/writeup).
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
 **Provider discovery:** HePaid ✅ docs + adapter (unit-tested) / ☐ live-verified · Dojah ✅ docs / ☐ live-verified (no keys) · ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
@@ -163,6 +164,27 @@
   wallet + draft rule works and activation correctly returns `KYC_REQUIRED` without KYC.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:int`, `pnpm build`, `pnpm openapi:check` green.
 
+### Phase 7 — admin console
+- Migration 0010 adds `salary_credits.admin_user_id` (+ index) so admin test credits record the operator; `recordSalaryCredit`
+  accepts `adminUserId` and no longer emits a salary notification for `admin_test` credits.
+- `scripts/seed-admin.ts` (`pnpm seed:admin`): idempotent admin creation/upgrade from `ADMIN_EMAIL` /
+  `ADMIN_INITIAL_PASSWORD` using Better Auth's `hashPassword`; verifies email and writes `admin.seeded` audit.
+- `src/server/services/admin.ts`: overview aggregates (users, KYC approved/pending, email verified, provider salary paid vs
+  admin-test paid, destinations), searchable/paged user list with pay-in eligibility + reason, full user detail (profile,
+  salary account + balance, wallets, beneficiaries, rules, execution snapshots, receipts, transactions), platform salary
+  receipt history with filters, admin profile update, and the test-credit runner.
+- Routes: `/api/admin/overview`, `/api/admin/users[/{id}]`, `/api/admin/users/{id}/test-credit`, `/api/admin/salary-credits`,
+  `/api/admin/me` — all behind `requireAdmin` (object-level), zod validation, origin checks on mutations, rate limit on
+  pay-ins, audit logging.
+- Admin UI: separate `/admin/login`, guarded console shell, overview (4 stat cards + recent users/payments), Manage Users
+  (search, paging, eligibility), user detail with admin test pay-in + split result and every destination/history section,
+  salary transactions, and admin settings (name/phone + password change).
+- **FR-32 limitation:** HePaid has no sandbox pay-in API. The admin path records an isolated `admin_test` credit and runs the
+  real split planner; it does not simulate a provider event and is never shown as a provider receipt (ADR-018).
+- Tests: `tests/integration/admin.test.ts` — customer/unauthenticated access rejected, role-gated route, overview excludes
+  admin-test from salary paid, search/eligibility flags, isolated test credit + ledger/split/audit, no user notification,
+  ineligible-user rejection, amount validation, 201 route flow. 122 unit / 120 integration green.
+
 ## Blockers (CLAUDE.md §6 — human action needed)
 
 1. **Provider credentials.** `.env.local` now exists locally with generated auth/encryption/HMAC secrets and a local
@@ -186,8 +208,8 @@ confirmed `@talentnation.ai` sender address.
 
 ## Next 3 actions
 
-1. **Phase 7 — admin** (`/admin/login`, overview, manage users, admin settings): admin-role guard, user/aggregate read
-   models, eligible-user pay-in trigger and split review. Capture the remaining admin settings frame when MCP quota allows.
+1. **Deliverables:** finish `README.md` (setup, architecture, demo credentials/env), the 3–5 minute demo script/video,
+   and `docs/deliverables/TOOL_CHOICE_WRITEUP.md`; verify `docs/09-DELIVERABLES.md` checklist.
 2. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then live-verify `GET /v1/product`, VA reservation, transfers, Dojah
    NIN/BVN and the webhook endpoint, and replace synthetic fixtures with captured responses. Set `CRON_SECRET` + `APP_URL`
    as GitHub Actions secrets for the live 5-minute tick.
@@ -216,3 +238,8 @@ confirmed `@talentnation.ai` sender address.
   organisation balance, and posting it would overdraw `PROVIDER_FLOAT` when a salary is fully allocated (ADR-016).
 - Split planning is synchronous with the salary webhook (DB-only); payouts are asynchronous via webhook/tick. The tick
   requires `CRON_SECRET` and a public `APP_URL` in GitHub Actions.
+- **Admin test pay-in (FR-32):** HePaid exposes no sandbox pay-in API, so the admin action records an isolated
+  `admin_test` salary credit and runs the real split planner instead of simulating a provider event. It is excluded from
+  "salary paid", emits no user notification and is labelled as test activity (ADR-018). Replace with the provider flow when
+  one exists.
+- Admin lists use offset pagination for operational screens; customer money/history paths use keyset cursors.

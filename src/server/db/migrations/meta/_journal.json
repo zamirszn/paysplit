@@ -71,6 +71,13 @@
       "when": 1797197191690,
       "tag": "0009_burly_ronan",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797210254194,
+      "tag": "0010_sudden_satana",
+      "breakpoints": true
     }
   ]
 }
