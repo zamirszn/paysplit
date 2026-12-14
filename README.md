@@ -1,28 +1,174 @@
-# PaySplit — Claude Code Kit
+# PaySplit
 
-Everything Claude Code needs to build the PaySplit Full Stack assessment end to end: specs, architecture decisions, ledger/allocation design, provider discovery guide,
-phased build plan, security + testing checklists, deliverable templates, slash commands, audit subagents and safety scripts.
+Automatic salary splitting. Your salary lands in a dedicated virtual account and is routed to
+wallets and verified beneficiaries by user-defined rules — backed by a double-entry, append-only
+ledger, idempotent transfers, reconciliation and a full audit trail.
 
-## Use it (5 steps)
-1. Unzip, `cd paysplit-claude-kit`, `git init` (Claude Code will do this too).
-2. `cp .env.example .env.local` and paste your **real** HePaid key and SMTP password (from the assessment brief). `.env.local` is git-ignored and denied to Claude's Read tool. Add Dojah + Neon values when you have them (see `docs/10-HUMAN-CHECKLIST.md`).
-3. Give Claude Code the designs: install the Figma MCP **or** export frames into `docs/design/frames/` (`docs/design/README.md`).
-4. Run `claude` in this folder and paste the prompt from `KICKOFF_PROMPT.md`.
-5. Drive with `/status`, `/phase <n>`, `/verify`, `/money-audit`, `/security-audit`, `/deliverables`.
+**Live:** _not deployed yet — see [Deployment](#deployment)_ · **API contract:** `openapi/openapi.yaml`
+· **Tool-choice writeup:** [`docs/deliverables/TOOL_CHOICE_WRITEUP.md`](docs/deliverables/TOOL_CHOICE_WRITEUP.md)
+· **Status:** [`docs/STATUS.md`](docs/STATUS.md) · **Demo script:** [`docs/deliverables/DEMO_SCRIPT.md`](docs/deliverables/DEMO_SCRIPT.md)
 
-## Map
-| Path | What |
-|---|---|
-| `CLAUDE.md` | Master rules Claude Code loads automatically |
-| `docs/00-BUILD-BRIEF.md` | Goals, grading focus, MVP cut line |
-| `docs/DECISIONS.md` | Pre-made ADRs (stack, money, ledger, pay-cycle semantics, scheduler, KYC) |
-| `docs/01…08` | Architecture, data model, allocation spec, providers, API outline, build plan, security, testing |
-| `docs/09-DELIVERABLES.md`, `templates/deliverables/` | Repo/README, deployment, demo script, tool-choice writeup |
-| `docs/REQUIREMENTS.md` | FR-01…FR-33 traceability checklist |
-| `docs/source/` | PRD, Project Scope, Role brief as markdown (secrets redacted) |
-| `.claude/` | settings, slash commands, `money-auditor` and `security-auditor` agents |
-| `scripts/check-secrets.sh` | Secret scanner for pre-commit/CI |
-| `templates/github-workflows/` | CI + 5-minute scheduler tick |
+## What it does (MVP)
 
-## Security note
-The assessment brief contained live-looking sandbox credentials in plain text. They are **not** included in this kit. Treat them as exposed: use them only in `.env.local`/Vercel encrypted env, and rotate them when done.
+- **Onboarding** — email + password registration with verification, profile (country + phone), KYC identity
+  lookup (BVN/NIN) and liveness/face-match, gated in the service layer.
+- **Salary account** — one dedicated virtual account per verified user, reserved through the payment provider.
+- **Destinations** — savings wallets (optional target) and bank beneficiaries (name-enquiry verified, encrypted).
+- **Split rules** — one rule per destination, fixed amount (kobo) or percentage (basis points of the original
+  credit), priority 1–10, draft/active/paused, KYC-gated activation.
+- **Automatic split** — when a salary credit is confirmed by the provider webhook, rules run in priority order,
+  at most once per credit. Whole-or-skip; never partially pays; the remainder stays in the salary account.
+- **Transfers** — beneficiary payouts are held, submitted with deterministic idempotency keys, then settle or
+  release from the provider webhook; uncertainty is reconciled by querying the provider, never by a blind retry.
+- **History** — ledger-derived transaction feed with filters, search and keyset pagination, split history and
+  detail, PDF receipts, CSV/PDF statements whose totals reconcile, and in-app + email notifications.
+- **Admin console** — separate, role-gated console with platform totals, user inspection, salary history and an
+  isolated admin test pay-in.
+
+## Architecture
+
+```
+Browser ─► Next.js App Router (thin pages + /api routes, zod at the edge)
+              │
+              ├─► src/server/services/*  (orchestration, authZ, KYC gates, audit)
+              │        │
+              │        ├─► src/core/*    (pure: money, allocation, KYC state, schedule, statements)
+              │        └─► src/server/ledger/post.ts  (the ONLY posting path) ─► Postgres
+              │
+              └─► ports (PaymentProvider · VerificationProvider · EmailProvider)
+                       └─► adapters: HePaid · Dojah · ZeptoMail SMTP
+
+Provider webhooks ─► /api/webhooks/hepaid ─► verify HMAC ─► persist raw event (unique) ─► idempotent dispatch
+GitHub Actions (5 min) ─► /api/internal/tick ─► catch-up splits · submit/reconcile transfers · email outbox
+```
+
+Deeper design notes: [`docs/01-ARCHITECTURE.md`](docs/01-ARCHITECTURE.md),
+[`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs 001–018).
+
+## Quick start
+
+```bash
+pnpm i
+cp .env.example .env.local        # fill values (table below)
+docker compose up -d db           # Postgres 16 on :5432
+pnpm db:migrate
+pnpm seed:admin                   # needs ADMIN_EMAIL / ADMIN_INITIAL_PASSWORD in .env.local
+pnpm dev                          # http://localhost:3000
+```
+
+Sign in at `/login` (customer) or `/admin/login` (admin). Without provider credentials the app still runs:
+registration is created but the verification email fails loudly (`EmailConfigurationError`), HePaid/Dojah
+calls return a clear "provider not configured" error, and the tick leaves queued emails pending rather than
+silently pretending they were sent. Set `SMTP_PASSWORD` and `DEV_EMAIL_SINK` to exercise email in dev.
+
+### Environment variables
+
+| Name | Purpose | Where to get it |
+|---|---|---|
+| `APP_URL` | Public app URL (links, origin checks) | your deployment |
+| `BETTER_AUTH_SECRET` | Session/auth signing secret | `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | Auth base URL (usually same as `APP_URL`) | your deployment |
+| `DATABASE_URL` | Postgres connection (pooled in prod) | local Docker / Neon |
+| `DATABASE_URL_UNPOOLED` | Direct connection for migrations | local Docker / Neon |
+| `ENCRYPTION_KEY` | 32-byte base64 key for AES-256-GCM (beneficiary accounts, transient BVN/NIN) | `openssl rand -base64 32` |
+| `HMAC_KEY` | 32-byte base64 key for BVN/NIN hashing | `openssl rand -base64 32` |
+| `CRON_SECRET` | Bearer token for `POST /api/internal/tick` | `openssl rand -hex 32` |
+| `HEPAID_SECRET_KEY` / `HEPAID_BASE_URL` / `HEPAID_WEBHOOK_SECRET` | Payments sandbox | HePaid docs / assessment brief |
+| `DOJAH_APP_ID` / `DOJAH_PUBLIC_KEY` / `DOJAH_SECRET_KEY` / `DOJAH_WEBHOOK_SECRET` / `DOJAH_BASE_URL` | KYC sandbox | Dojah dashboard |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Transactional email (ZeptoMail) | assessment brief |
+| `DEV_EMAIL_SINK` | Non-prod: redirect all outbound email here | local dev |
+| `ADMIN_EMAIL` / `ADMIN_INITIAL_PASSWORD` | Seeded admin account | you choose (password ≥ 12 chars) |
+
+Never commit `.env.local`. `scripts/check-secrets.sh` runs pre-commit and in CI.
+
+## Try the happy path
+
+1. **Register** at `/register` → open the verification email → `/verify-email` if it needs resending.
+2. **Onboard** at `/onboarding`: country + phone → BVN/NIN with the Dojah sandbox identity → liveness selfie.
+3. **Create the salary account** from the dashboard once KYC is approved.
+4. **Destinations**: create a wallet (`/destinations/wallets/new`), then a beneficiary
+   (`/destinations?tab=beneficiaries`) — the bank name-enquiry runs through HePaid.
+5. **Rules**: `/rules/new` — e.g. 20% to a wallet, a fixed ₦40,000 to a beneficiary.
+6. **Pay in**: in the HePaid sandbox, transfer to the reserved account number (ADR-011). The webhook
+   confirms the credit and the split runs automatically; alternatively an admin can record an isolated
+   test credit from `/admin/users/:id`.
+7. **Inspect**: `/dashboard`, `/transactions`, transaction detail + receipt, `/api/statements?from=…&to=…&format=csv|pdf`,
+   `/splits`, `/notifications`.
+
+## Money & ledger model
+
+- **Integer minor units only.** Money is `bigint` kobo (`BigInt` in JS, `bigint` in Postgres). No floats,
+  no `number` for stored money; currency is explicit (`NGN`). APIs transport money as decimal strings.
+- **Percentages are basis points** (integer, `10000` = 100%). A percentage allocation is
+  `floor(originalSalaryMinor × bps / 10000)`, rounded down — never over-allocating.
+- **All money math is pure**, in `src/core/money` and `src/core/allocation`, unit- and property-tested
+  (1,000 fast-check runs). The percentage base is the **original** salary credit, not the remaining balance.
+- **Double-entry, append-only ledger.** Every movement is one `ledger_transaction` with ≥2 balanced
+  `ledger_entries` (debits = credits per currency). A DB trigger rejects `UPDATE`/`DELETE`. Corrections are
+  reversing transactions. Balances are **derived** from entries (`account_balances` view) — no mutable
+  balance column.
+- **One posting path.** All entries are written by `src/server/ledger/post.ts`; nothing else inserts entries.
+
+## Reliability
+
+- **One split per salary credit** — `UNIQUE(salary_credit_id)`; concurrent webhooks and the tick race safely.
+- **Webhook dedupe & ordering** — raw events persisted with `UNIQUE(provider, provider_event_id)`, processed
+  idempotently; duplicates and out-of-order delivery are tolerated; terminal states never regress.
+- **Deterministic idempotency keys** — every transfer key is derived from `execution_id + rule_id` and passed to
+  the provider as its reference.
+- **Hold → submit → settle/release** — funds move to a payout-in-flight account on hold; success settles,
+  definitive failure releases, a post-settlement reversal restores the salary.
+- **Uncertain ≠ retry** — timeouts/5xx mark the transfer `UNCERTAIN`; the reconciler queries the provider before
+  any further attempt. Never a blind retry.
+- **Scheduler** — `POST /api/internal/tick` (bearer `CRON_SECRET`) runs every 5 minutes via GitHub Actions:
+  retries persisted webhooks, catches up unsplit credits, submits held transfers, reconciles stale ones,
+  emits monthly summaries and flushes the email outbox.
+
+## Security
+
+- Session auth (Better Auth) with server-side, object-level authorization on every route; admin routes require
+  `role = admin`.
+- **KYC gating in the service layer** — unverified users can configure but cannot activate rules, disburse,
+  receive splits or move money.
+- Raw BVN/NIN is never stored: keyed HMAC + last4, plus AES-256-GCM ciphertext only until the salary account is
+  provisioned. Beneficiary account numbers are encrypted and shown masked.
+- zod validation at the edge, Postgres-backed rate limits on auth/KYC/statements/admin pay-ins, origin checks on
+  mutations, pino redaction of secrets/PII, and an append-only audit log for sensitive actions.
+
+## Testing
+
+```bash
+pnpm test        # unit + property (pure core, adapters, statements, time)
+pnpm test:int    # integration against real Postgres (ledger, auth, KYC, webhooks, splits, admin)
+pnpm test:e2e    # Playwright (config present; specs added per screen)
+pnpm verify      # lint + typecheck + unit + openapi check
+pnpm test:int && pnpm build && bash scripts/check-secrets.sh
+```
+
+## Known limitations & assumptions
+
+- **Salary identification:** all credits to the dedicated virtual account are treated as salary (ADR-005).
+- **HePaid sandbox:** test environment only; no sandbox API simulates a bank pay-in — the documented path is a
+  manual transfer via the bank simulator (ADR-011). Transfers are implemented from live docs and tested against
+  the port; live behaviour (fees, timing, reversal) still needs the real key.
+- **Admin test pay-in:** the sandbox has no pay-in API, so the admin action records an isolated
+  `admin_test` salary credit and runs the real split planner. It is excluded from "salary paid", emits no user
+  notification and is labelled test activity (ADR-018). It does **not** exercise the provider confirmation flow.
+- **KYC:** direct Dojah REST lookups + liveness rather than the hosted widget (no dashboard flow setup required).
+- **Ledger DB role separation** and a purge policy for never-provisioned KYC ciphertext are hardening items
+  (ADR-012/014).
+- Provider flows are verified by integration tests against port fakes; live sandbox verification awaits credentials.
+- Figma was accessed via a duplicated, MCP-readable copy; a few secondary states (empty/error) are composed from
+  the same tokens rather than captured frames.
+
+## Deployment
+
+Target: **Vercel** (app) + **Neon** (Postgres) + **GitHub Actions** (5-minute tick).
+
+1. Create a Neon database; set `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct).
+2. Import the repo into Vercel; add every variable from the table above.
+3. Run `pnpm db:migrate && pnpm seed:admin` once against the production database.
+4. Add `APP_URL` and `CRON_SECRET` as GitHub Actions secrets so `.github/workflows/tick.yml` can call the tick.
+5. Register the live `https://<app>/api/webhooks/hepaid` URL with HePaid.
+
+_This build has not been deployed yet; no live URL is claimed until it is._
