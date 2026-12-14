@@ -448,7 +448,12 @@ export default async function DashboardPage() {
           </section>
 
           <section className="rounded-2xl border border-border bg-white p-5">
-            <h2 className="text-sm font-medium">Recent splits</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-medium">Recent splits</h2>
+              <Link href="/splits" className="text-xs font-medium text-primary hover:underline">
+                View all
+              </Link>
+            </div>
             {dashboard.recentSplits.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">No splits run yet.</p>
             ) : (

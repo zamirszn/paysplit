@@ -1,6 +1,6 @@
 # STATUS (Claude Code: update at the end of every phase and before ending a session)
 
-**Current phase:** 6 — backend complete and tested; **design unblocked** (frames captured); UI build is next.
+**Current phase:** 6 complete — backend + UI shipped against the captured Figma frames; Phase 7 (admin) is next.
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
 **Provider discovery:** HePaid ✅ docs + adapter (unit-tested) / ☐ live-verified · Dojah ✅ docs / ☐ live-verified (no keys) · ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
@@ -146,6 +146,23 @@
   retry/monthly-summary, inbox paging). OpenAPI documents all Phase 6 endpoints; ADR-017 records the design.
 - UI remains next (design frames now captured in `docs/design/frames/`).
 
+### Phase 6 — UI
+- Design tokens exposed as CSS variables in `globals.css` and mapped through Tailwind `@theme inline`; Inter via
+  `next/font`. Component kit: `AppShell`/`TopNav` (user + mobile), `PageHeader`, `StatusPill`, `EmptyState`,
+  `ProgressBar`, `WalletCard`, category chips/tiles, table/select/switch/textarea primitives.
+- Screens: marketing landing; login, register, verify-email, forgot/reset password; onboarding/KYC stepper (profile,
+  identity, liveness with file capture); dashboard (hero, setup prompts, ledger-derived balances, allocation bar,
+  partition donut, recent activity/splits, wallets, Run Now); transactions (filters, search, cursor paging, export);
+  transaction detail + receipt; split history/detail; destinations (wallet cards, beneficiary list + add form, wallet
+  activity); wallet detail + move-to-salary; split rules (summary, filters, builder, pause/resume/delete); notifications
+  inbox with mark-read; settings (profile, payday, notification prefs, password change, salary account).
+- Every screen has loading skeletons (`(app)/loading.tsx`), an error boundary, empty states and labelled fields;
+  money is rendered from integer-minor strings via `src/lib/format.ts`, never client-side arithmetic.
+- Smoke-tested in `next dev` with a real signed Better Auth session: `/`, `/login` render; unauthenticated app routes
+  redirect to `/login`; dashboard/destinations/rules/transactions/settings/notifications/onboarding return 200; creating a
+  wallet + draft rule works and activation correctly returns `KYC_REQUIRED` without KYC.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:int`, `pnpm build`, `pnpm openapi:check` green.
+
 ## Blockers (CLAUDE.md §6 — human action needed)
 
 1. **Provider credentials.** `.env.local` now exists locally with generated auth/encryption/HMAC secrets and a local
@@ -169,13 +186,13 @@ confirmed `@talentnation.ai` sender address.
 
 ## Next 3 actions
 
-1. **Build the Phase 6 UI against the captured design** — theme tokens from `docs/design/DESIGN-NOTES.md`,
-   `AppShell`/`DataTable`/`StatusPill`/`WalletCard`, then onboarding → dashboard → destinations → rules →
-   transactions → settings. Capture the remaining frames when the Figma MCP cap resets.
-2. **Phase 6** — dashboard, histories (split/transfer/wallet activity), receipts, statements, notifications; all UI states.
-3. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then live-verify `GET /v1/product`, VA reservation, transfers, Dojah
+1. **Phase 7 — admin** (`/admin/login`, overview, manage users, admin settings): admin-role guard, user/aggregate read
+   models, eligible-user pay-in trigger and split review. Capture the remaining admin settings frame when MCP quota allows.
+2. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then live-verify `GET /v1/product`, VA reservation, transfers, Dojah
    NIN/BVN and the webhook endpoint, and replace synthetic fixtures with captured responses. Set `CRON_SECRET` + `APP_URL`
    as GitHub Actions secrets for the live 5-minute tick.
+3. Add a public GitHub remote and push (currently **no remote configured**), then deploy the app to Vercel with Neon and
+   record the live URL in this file.
 
 ## Known limitations (feed into README)
 

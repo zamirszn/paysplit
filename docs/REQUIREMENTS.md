@@ -23,12 +23,12 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ☑ | FR-17 | View/manage rules (edit/pause/resume/delete) | Must | 4 | `tests/integration/destinations.test.ts` — status transitions, soft delete frees destination, reorder |
 | ☑ | FR-18 | Auto split + Run Now, no duplicates | Must | 5 | `tests/integration/splits.test.ts` — auto on webhook, one execution per credit (incl. concurrent), Run Now, tick catch-up |
 | ☑ | FR-19 | Insufficient funds / skip / remainder | Must | 1 | `tests/unit/core/allocation.test.ts` (skip never partial, dust stays in remainder), property tests, `tests/integration/splits.test.ts` (mixed success/skip status) |
-| ☐ | FR-20 | Split history + detail | Must | 6 | Backend + `tests/integration/activity.test.ts`; history/detail UI still to build |
-| ☐ | FR-21 | Dashboard | Must | 6 | `GET /api/dashboard`, `tests/integration/activity.test.ts` (balances/activity derived from ledger); dashboard UI pending |
-| ☐ | FR-22 | Transaction history, filters, search | Must | 6 | `GET /api/transactions[/:id]`, `tests/integration/activity.test.ts` (filters, search, cursor paging, object isolation); UI pending |
-| ☐ | FR-23 | Transaction detail + receipts + statements | Must | 6 | Receipt PDF + CSV/PDF statements, `tests/integration/activity.test.ts` (reconciliation, empty period); UI pending |
-| ☐ | FR-24 | Notification prefs + transactional emails | Must | 6 | In-app inbox, prefs, outbox + monthly summaries, `tests/integration/activity.test.ts` (dedupe, mandatory, retry); UI pending |
-| ☐ | FR-25 | Profile/salary account/settings | Must | 6 | APIs ready (profile, salary account, notification prefs); settings UI pending |
+| ☑ | FR-20 | Split history + detail | Must | 6 | `/splits` history and `/splits/:id` detail; backend + `tests/integration/activity.test.ts` |
+| ☑ | FR-21 | Dashboard | Must | 6 | `/dashboard` + `GET /api/dashboard`; ledger-derived balances/activity tested in `tests/integration/activity.test.ts` |
+| ☑ | FR-22 | Transaction history, filters, search | Must | 6 | `/transactions` with type/status/date/search + cursor paging; `GET /api/transactions[/:id]`; object isolation tested |
+| ☑ | FR-23 | Transaction detail + receipts + statements | Must | 6 | Detail + receipt PDF button + CSV/PDF statement export; totals reconcile (`tests/integration/activity.test.ts`) |
+| ☑ | FR-24 | Notification prefs + transactional emails | Must | 6 | `/notifications` inbox + setting toggles; in-transaction dedupe, mandatory notices, outbox retry tested |
+| ☑ | FR-25 | Profile/salary account/settings | Must | 6 | `/settings` profile, salary account, payday, notification prefs, password change; `/onboarding` KYC flow |
 | ☑ | FR-26 | Access control & data protection | Must | 2 | Session-cookie authZ, object-level access, zod validation, PII masking/redaction, Postgres rate limits, append-only audit log (`tests/integration/{auth,audit,rate-limit}.test.ts`) |
 | ☑ | FR-27 | Double-entry ledger | Must | 1 | `tests/integration/ledger.test.ts` — balanced/immutable/derived balances, deferred trigger, raw-SQL bypass tests; `src/server/ledger/post.ts` single posting path |
 | ☑ | FR-28 | Idempotency, retries, failure handling | Must | 5 | `tests/integration/{splits,webhook-hepaid}.test.ts` — unique credit execution, unique transfer/keys, webhook dedupe, UNCERTAIN reconciled before retry, failed/reversed holds released, terminal states |
