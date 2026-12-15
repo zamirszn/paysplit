@@ -1,0 +1,13 @@
+# Build artefacts, dependencies and secrets never belong in the build context.
+node_modules
+.next
+.git
+.github
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+coverage
+docs/design/frames
+*.log

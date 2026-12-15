@@ -1,0 +1,93 @@
+# Production-style stack: Postgres 16, migrations, the app, then a one-shot
+# admin seed.
+#
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Secrets are read from the environment / .env (see .env.example) — nothing
+# secret is baked into the image. The local dev database stays in the sibling
+# docker-compose.yml so the two do not collide.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-paysplit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-paysplit}
+      POSTGRES_DB: ${POSTGRES_DB:-paysplit}
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-paysplit} -d ${POSTGRES_DB:-paysplit}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot: apply SQL migrations before the app accepts traffic. Exits 0 on success.
+  migrate:
+    build:
+      context: .
+      target: migrator
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-paysplit}:${POSTGRES_PASSWORD:-paysplit}@db:5432/${POSTGRES_DB:-paysplit}
+      DATABASE_URL_UNPOOLED: postgres://${POSTGRES_USER:-paysplit}:${POSTGRES_PASSWORD:-paysplit}@db:5432/${POSTGRES_DB:-paysplit}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runtime
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      HMAC_KEY: ${HMAC_KEY:?set HMAC_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
+      DATABASE_URL: postgres://${POSTGRES_USER:-paysplit}:${POSTGRES_PASSWORD:-paysplit}@db:5432/${POSTGRES_DB:-paysplit}
+      DATABASE_URL_UNPOOLED: postgres://${POSTGRES_USER:-paysplit}:${POSTGRES_PASSWORD:-paysplit}@db:5432/${POSTGRES_DB:-paysplit}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CRON_SECRET: ${CRON_SECRET:-}
+      HEPAID_BASE_URL: ${HEPAID_BASE_URL:-https://hepaid-be-dev-14573850302.europe-west1.run.app/v1}
+      HEPAID_SECRET_KEY: ${HEPAID_SECRET_KEY:-}
+      HEPAID_WEBHOOK_SECRET: ${HEPAID_WEBHOOK_SECRET:-}
+      DOJAH_BASE_URL: ${DOJAH_BASE_URL:-https://sandbox.dojah.io}
+      DOJAH_APP_ID: ${DOJAH_APP_ID:-}
+      DOJAH_SECRET_KEY: ${DOJAH_SECRET_KEY:-}
+      DOJAH_WEBHOOK_SECRET: ${DOJAH_WEBHOOK_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-smtp.zeptomail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-emailapikey}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@talentnation.ai}
+    ports: ["3000:3000"]
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # One-shot: create/upgrade the admin account from ADMIN_EMAIL / ADMIN_INITIAL_PASSWORD.
+  seed:
+    build:
+      context: .
+      target: migrator
+    command: ["pnpm", "seed:admin"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-paysplit}:${POSTGRES_PASSWORD:-paysplit}@db:5432/${POSTGRES_DB:-paysplit}
+      DATABASE_URL_UNPOOLED: postgres://${POSTGRES_USER:-paysplit}:${POSTGRES_PASSWORD:-paysplit}@db:5432/${POSTGRES_DB:-paysplit}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      HMAC_KEY: ${HMAC_KEY:?set HMAC_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+volumes:
+  pgdata:

@@ -101,10 +101,15 @@ function setupPrompts(
     prompts.push({ code: "COMPLETE_PROFILE", message: "Add your country and phone number." });
   }
   if (eligibility.kycStatus !== "APPROVED") {
-    prompts.push({
-      code: eligibility.nextStep === "NONE" ? "KYC_REQUIRED" : eligibility.nextStep,
-      message: "Complete identity verification to receive salary splits.",
-    });
+    // `nextStep` is COMPLETE_PROFILE whenever the profile is unfinished, which
+    // the prompt above already covers — pushing it again would duplicate the
+    // prompt (and its React key). Only surface a KYC step once the profile is done.
+    if (eligibility.profileComplete) {
+      prompts.push({
+        code: eligibility.nextStep === "NONE" ? "KYC_REQUIRED" : eligibility.nextStep,
+        message: "Complete identity verification to receive salary splits.",
+      });
+    }
   }
   if (!hasSalaryAccount && eligibility.kycStatus === "APPROVED") {
     prompts.push({

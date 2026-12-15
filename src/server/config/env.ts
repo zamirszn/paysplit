@@ -27,6 +27,19 @@ const optionalEmail = z
   .transform((value) => (value === "" ? undefined : value))
   .optional();
 
+/**
+ * A credential that is absent until a provider is configured.
+ *
+ * `.env.example` ships these keys blank, and the documented setup is to copy it
+ * verbatim, so an empty string means "not configured" and must behave exactly
+ * like an unset variable. Without this, leaving any provider unconfigured made
+ * the whole app fail to start.
+ */
+const optionalCredential = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().min(1).optional(),
+);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_URL: urlString.default("http://localhost:3000"),
@@ -41,26 +54,26 @@ const envSchema = z.object({
   ENCRYPTION_KEY: base64Key32,
 
   DOJAH_BASE_URL: urlString.default("https://sandbox.dojah.io"),
-  DOJAH_APP_ID: z.string().min(1).optional(),
-  DOJAH_SECRET_KEY: z.string().min(1).optional(),
-  DOJAH_WEBHOOK_SECRET: z.string().min(1).optional(),
+  DOJAH_APP_ID: optionalCredential,
+  DOJAH_SECRET_KEY: optionalCredential,
+  DOJAH_WEBHOOK_SECRET: optionalCredential,
 
   HEPAID_BASE_URL: urlString.default(
     "https://hepaid-be-dev-14573850302.europe-west1.run.app/v1",
   ),
-  HEPAID_SECRET_KEY: z.string().min(1).optional(),
-  HEPAID_WEBHOOK_SECRET: z.string().min(1).optional(),
+  HEPAID_SECRET_KEY: optionalCredential,
+  HEPAID_WEBHOOK_SECRET: optionalCredential,
 
   SMTP_HOST: z.string().min(1).default("smtp.zeptomail.com"),
   SMTP_PORT: z.coerce.number().int().min(1).max(65_535).default(587),
   SMTP_USER: z.string().min(1).default("emailapikey"),
-  SMTP_PASSWORD: z.string().min(1).optional(),
+  SMTP_PASSWORD: optionalCredential,
   SMTP_FROM: z.string().min(1).default("noreply@talentnation.ai"),
   DEV_EMAIL_SINK: optionalEmail,
 
-  CRON_SECRET: z.string().min(16).optional(),
-  ADMIN_EMAIL: z.string().min(1).optional(),
-  ADMIN_INITIAL_PASSWORD: z.string().min(1).optional(),
+  CRON_SECRET: optionalCredential,
+  ADMIN_EMAIL: optionalCredential,
+  ADMIN_INITIAL_PASSWORD: optionalCredential,
 });
 
 export type Env = z.infer<typeof envSchema>;

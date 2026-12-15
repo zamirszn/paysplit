@@ -134,13 +134,16 @@ Never commit `.env.local`. `scripts/check-secrets.sh` runs pre-commit and in CI.
   provisioned. Beneficiary account numbers are encrypted and shown masked.
 - zod validation at the edge, Postgres-backed rate limits on auth/KYC/statements/admin pay-ins, origin checks on
   mutations, pino redaction of secrets/PII, and an append-only audit log for sensitive actions.
+- Security headers on every response (CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`,
+  `Permissions-Policy`, HSTS in production) and a dependency-free `GET /api/health` that checks the database
+  without leaking configuration.
 
 ## Testing
 
 ```bash
 pnpm test        # unit + property (pure core, adapters, statements, time)
 pnpm test:int    # integration against real Postgres (ledger, auth, KYC, webhooks, splits, admin)
-pnpm test:e2e    # Playwright (config present; specs added per screen)
+pnpm test:e2e    # Playwright; public + guard specs always run, authenticated specs need E2E_EMAIL/E2E_PASSWORD
 pnpm verify      # lint + typecheck + unit + openapi check
 pnpm test:int && pnpm build && bash scripts/check-secrets.sh
 ```
@@ -163,6 +166,24 @@ pnpm test:int && pnpm build && bash scripts/check-secrets.sh
 
 ## Deployment
 
+### Option A — Docker Compose (self-hosted, one command)
+
+`Dockerfile` (multi-stage, non-root, standalone Next.js output, built-in `/api/health`
+healthcheck) plus `docker-compose.prod.yml` (Postgres 16 → one-shot migrations → app → one-shot
+admin seed).
+
+```bash
+cp .env.example .env             # set BETTER_AUTH_SECRET, HMAC_KEY, ENCRYPTION_KEY, ADMIN_EMAIL/PASSWORD
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+The stack applies migrations before the app starts and creates the admin account last, so the app is
+never reachable against an unmigrated schema. Database data lives in the `pgdata` volume; provider
+credentials are passed at runtime and never baked into the image. The image runs as a non-root user
+and exposes the app's own health probe to Docker.
+
+### Option B — Vercel + Neon + GitHub Actions (free tier)
+
 Target: **Vercel** (app) + **Neon** (Postgres) + **GitHub Actions** (5-minute tick).
 
 1. Create a Neon database; set `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct).
@@ -170,5 +191,7 @@ Target: **Vercel** (app) + **Neon** (Postgres) + **GitHub Actions** (5-minute ti
 3. Run `pnpm db:migrate && pnpm seed:admin` once against the production database.
 4. Add `APP_URL` and `CRON_SECRET` as GitHub Actions secrets so `.github/workflows/tick.yml` can call the tick.
 5. Register the live `https://<app>/api/webhooks/hepaid` URL with HePaid.
+
+Either way, check `GET /api/health` returns `{"status":"ok","database":"ok"}` before declaring it live.
 
 _This build has not been deployed yet; no live URL is claimed until it is._

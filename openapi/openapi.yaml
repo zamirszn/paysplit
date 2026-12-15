@@ -2088,6 +2088,45 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /api/health:
+    get:
+      tags: [Internal]
+      operationId: health
+      summary: Liveness/readiness probe
+      description: >-
+        Returns 200 when the app can reach the database and 503 otherwise.
+        Leaks no version, connection details or environment values.
+      security: []
+      responses:
+        "200":
+          description: Healthy.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, database]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok, degraded]
+                  database:
+                    type: string
+                    enum: [ok, unavailable]
+        "503":
+          description: Degraded — the database is unreachable.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, database]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok, degraded]
+                  database:
+                    type: string
+                    enum: [ok, unavailable]
+
 components:
   securitySchemes:
     sessionCookie:

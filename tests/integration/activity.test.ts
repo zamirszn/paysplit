@@ -346,6 +346,20 @@ describe("transaction feed (FR-22)", () => {
 });
 
 describe("dashboard read model (FR-21)", () => {
+  it("emits one unique setup prompt per outstanding step", async () => {
+    // A brand-new user has neither a profile nor KYC. The profile prompt and the
+    // KYC prompt both resolve to COMPLETE_PROFILE when the profile is unfinished,
+    // so the prompt list must not carry duplicates (it is rendered with keys).
+    const user = await createTestUser({ emailVerified: false, country: null, phone: null });
+
+    const dashboard = await dashboardService.get(user.id);
+    const codes = dashboard.setup.prompts.map((prompt) => prompt.code);
+
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(codes).toContain("COMPLETE_PROFILE");
+    expect(codes.filter((code) => code === "COMPLETE_PROFILE")).toHaveLength(1);
+  });
+
   it("derives balances and period activity from the ledger", async () => {
     const user = await approvedUser();
     const account = await seedVirtualAccount(user.id);

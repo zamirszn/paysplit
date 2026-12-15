@@ -185,14 +185,43 @@ deployment and deliverables (README/demo/writeup).
   admin-test from salary paid, search/eligibility flags, isolated test credit + ledger/split/audit, no user notification,
   ineligible-user rejection, amount validation, 201 route flow. 122 unit / 120 integration green.
 
+### Phase 8 (in progress) — hardening & delivery
+- **Local toolchain established** (previously missing on this machine): Node 26 LTS + pnpm 12.29 + native
+  PostgreSQL 16 installed; `pnpm install --frozen-lockfile` clean.
+- **First real execution of every suite.** `pnpm verify` (lint, typecheck, **126 unit/property**), `pnpm test:int`
+  (**121 integration against real Postgres 16.6**), `pnpm build`, `pnpm openapi:check`, `scripts/check-secrets.sh`
+  all green. Playwright chromium installed; **15 public e2e** + **4 authenticated e2e** (seeded admin) pass.
+- **Bug fixed — blank env vars crashed startup.** `.env.example` ships provider keys blank and the README says to
+  copy it, so any unconfigured provider made `env()` throw at boot. Optional credentials now treat empty/whitespace
+  as unset (`optionalCredential` preprocess); regression test `tests/unit/server/env.test.ts`.
+- **Bug fixed — duplicate dashboard setup prompt.** With an incomplete profile the KYC prompt reused the
+  `COMPLETE_PROFILE` code, producing duplicate React keys and a duplicated prompt; the KYC prompt now only appears
+  once the profile is complete. Regression test in `tests/integration/activity.test.ts`.
+- **Security headers added** (`next.config.ts`): CSP (self-only, dev-only `unsafe-eval`), `X-Content-Type-Options`,
+  `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (camera self for the liveness capture),
+  HSTS (production only), `poweredByHeader: false`. Ticked lines of `docs/07-SECURITY-CHECKLIST.md`.
+- **`GET /api/health`** added: DB round-trip, 200/503, no version/connection leakage; documented in OpenAPI;
+  drives the Docker healthcheck.
+- **Dockerized:** `Dockerfile` (multi-stage, non-root, Next standalone output, `HEALTHCHECK` on `/api/health`),
+  `.dockerignore`, and `docker-compose.prod.yml` (Postgres 16 → one-shot `migrate` → `app` → one-shot `seed`).
+  Standalone build verified locally (`BUILD_STANDALONE=1 pnpm build` → `.next/standalone/server.js`).
+  **Image build not yet run** — this machine has no Docker engine (needs WSL2 + reboot).
+- **Playwright specs added** (`tests/e2e/public.spec.ts`, `tests/e2e/app.spec.ts`): health contract, landing/auth
+  rendering, invalid-credential error alert, every protected route redirect, protected API 401 envelope without
+  stack traces; authenticated journeys gated behind `E2E_EMAIL`/`E2E_PASSWORD`.
+
 ## Blockers (CLAUDE.md §6 — human action needed)
 
 1. **Provider credentials.** `.env.local` now exists locally with generated auth/encryption/HMAC secrets and a local
    `DATABASE_URL`; it has **no** HePaid, Dojah or SMTP credentials. Live provider verification and email/KYC/transfer
    paths need: `HEPAID_SECRET_KEY`/`HEPAID_BASE_URL`, `DOJAH_APP_ID`/`DOJAH_SECRET_KEY` (+ public/webhook keys),
    `SMTP_PASSWORD` and the confirmed `SMTP_FROM` sender.
-2. ~~No Postgres~~ **Resolved:** Docker 29 installed; `docker compose up -d db` runs `postgres:16`; migrations applied and
-   integration tests green.
+2. ~~No Postgres~~ **Resolved:** integration tests run against a real PostgreSQL 16.6 instance
+   (migrations applied, 121 integration tests green). The claimed "Docker 29 installed" was inaccurate on this
+   machine — there is no Docker engine yet; a local Postgres 16 cluster is used instead.
+6. **Docker engine** (for the image/compose path): this machine has no Docker/WSL2. Install Docker Desktop
+   (requires `wsl --install` + a reboot) then `docker compose -f docker-compose.prod.yml up -d --build`. The
+   Dockerfile and standalone build are otherwise verified locally.
 3. ~~Figma file access~~ **Resolved:** the MCP account cannot read the original file (owned by team
    `1579924231589354361`), so the file was duplicated into an accessible team. **Use
    `9dxSwOFhMrXuIUYfnTmG1X`** (`https://www.figma.com/design/9dxSwOFhMrXuIUYfnTmG1X/PaySplit--Copy-?node-id=0-1`).
