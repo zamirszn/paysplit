@@ -103,7 +103,7 @@ export function ChangePasswordForm() {
 
 export function PersonalDetailsForm({ profile }: { profile: ProfileView }) {
   const router = useRouter();
-  const ids = { country: useId(), phone: useId() };
+  const ids = { country: useId(), phone: useId(), firstName: useId(), lastName: useId(), email: useId() };
   const [country, setCountry] = useState(profile.country ?? "NG");
   const [phone, setPhone] = useState(profile.phone ?? "");
   const [pending, setPending] = useState(false);
@@ -134,18 +134,18 @@ export function PersonalDetailsForm({ profile }: { profile: ProfileView }) {
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label className="mb-1.5 block">First name</Label>
-          <Input value={profile.firstName} readOnly disabled />
+          <Label htmlFor={ids.firstName} className="mb-1.5 block">First name</Label>
+          <Input id={ids.firstName} value={profile.firstName} readOnly disabled />
         </div>
         <div>
-          <Label className="mb-1.5 block">Last name</Label>
-          <Input value={profile.lastName} readOnly disabled />
+          <Label htmlFor={ids.lastName} className="mb-1.5 block">Last name</Label>
+          <Input id={ids.lastName} value={profile.lastName} readOnly disabled />
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label className="mb-1.5 block">Email address</Label>
-          <Input value={profile.email} readOnly disabled />
+          <Label htmlFor={ids.email} className="mb-1.5 block">Email address</Label>
+          <Input id={ids.email} value={profile.email} readOnly disabled />
         </div>
         <div>
           <Label htmlFor={ids.phone} className="mb-1.5 block">Phone number</Label>

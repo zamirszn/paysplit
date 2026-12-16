@@ -17,8 +17,14 @@
   --popover: #ffffff;
   --popover-foreground: #171918;
 
-  /* Core UI */
-  --primary: #33a7f5;
+  /* Core UI
+   * `--primary` is the brand blue darkened from the Figma #33a7f5 (2.6:1 on
+   * white — fails WCAG AA) to #2271a3 (5.3:1 white-on-blue). It is used at text
+   * size for buttons and links, so it must clear 4.5:1. `--brand-*` keeps the
+   * original palette for decorative fills and charts.
+   * `--destructive` is darkened similarly (3.5:1 → 5.0:1) for error text.
+   */
+  --primary: #2271a3;
   --primary-foreground: #ffffff;
   --secondary: #f5f5f5;
   --secondary-foreground: #171918;
@@ -26,11 +32,11 @@
   --muted-foreground: #555653;
   --accent: #ebf6fe;
   --accent-foreground: #0f324a;
-  --destructive: #e65d48;
+  --destructive: #c93f2b;
   --destructive-foreground: #ffffff;
   --border: #e4e4e4;
   --input: #e4e4e4;
-  --ring: #33a7f5;
+  --ring: #2271a3;
   --success: #11b01e;
   --success-foreground: #ffffff;
   --warning: #ff9538;
@@ -83,8 +89,10 @@
   --card-foreground: #fbfbfb;
   --popover: #144362;
   --popover-foreground: #fbfbfb;
-  --primary: #33a7f5;
-  --primary-foreground: #ffffff;
+  /* Dark surfaces are dark, so the brand blue is readable as text (6.6:1 on
+   * #0f324a); buttons keep white text on the darkened light-theme primary. */
+  --primary: #5cb9f7;
+  --primary-foreground: #0f324a;
   --secondary: #1f6493;
   --secondary-foreground: #fbfbfb;
   --muted: #1f6493;

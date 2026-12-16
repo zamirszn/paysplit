@@ -21,7 +21,7 @@ export function AdminProfileForm({
   email: string;
 }) {
   const router = useRouter();
-  const ids = { first: useId(), last: useId(), phone: useId() };
+  const ids = { first: useId(), last: useId(), phone: useId(), email: useId() };
   const [firstName, setFirstName] = useState(initialFirstName);
   const [lastName, setLastName] = useState(initialLastName);
   const [phone, setPhone] = useState(initialPhone ?? "");
@@ -67,8 +67,8 @@ export function AdminProfileForm({
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label className="mb-1.5 block">Email</Label>
-          <Input value={email} readOnly disabled />
+          <Label htmlFor={ids.email} className="mb-1.5 block">Email</Label>
+          <Input id={ids.email} value={email} readOnly disabled />
         </div>
         <div>
           <Label htmlFor={ids.phone} className="mb-1.5 block">Phone</Label>

@@ -46,10 +46,10 @@ function Stepper({
             <span
               className={`grid size-8 place-items-center rounded-full border-2 ${
                 complete
-                  ? "border-[#33a7f5] bg-[#33a7f5] text-white"
+                  ? "border-[#2271a3] bg-[#2271a3] text-white"
                   : current
-                    ? "border-[#33a7f5] bg-white text-[#33a7f5]"
-                    : "border-[#c2c2c2] bg-white text-[#9a9a9a]"
+                    ? "border-[#2271a3] bg-white text-[#1f6493]"
+                    : "border-[#c2c2c2] bg-white text-[#686868]"
               }`}
               aria-hidden
             >
@@ -57,7 +57,7 @@ function Stepper({
             </span>
             <span
               className={`mt-2 text-sm ${
-                current ? "font-semibold text-[#33a7f5]" : complete ? "text-foreground" : "text-[#7c7c7c]"
+                current ? "font-semibold text-[#1f6493]" : complete ? "text-foreground" : "text-[#686868]"
               }`}
             >
               {step.label}
@@ -98,7 +98,7 @@ export default async function OnboardingPage() {
       <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
         <aside className="rounded-2xl bg-[#ebf6fe] p-6">
           <div className="mx-auto mb-6 grid size-24 place-items-center rounded-2xl bg-white/70">
-            <ShieldCheck className="size-10 text-[#33a7f5]" aria-hidden />
+            <ShieldCheck className="size-10 text-[#1f6493]" aria-hidden />
           </div>
           <Stepper profileDone={profileDone} identityDone={identityDone} livenessDone={livenessDone} />
           <p className="mt-8 text-center text-xs text-[#555653]">

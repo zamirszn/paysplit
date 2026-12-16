@@ -5,7 +5,7 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ✔ | ID | Requirement | PRD priority | Phase | Test / evidence |
 |---|---|---|---|---|---|
 | ☑ | FR-01 | Register + verify email | Must | 2 | `tests/integration/auth.test.ts` — register wrapper, verification email → session (fake SMTP in test; live SMTP pending creds) |
-| ☐ | FR-02 | Dashboard access & resumable onboarding | Must | 2 | API ready (`GET /api/me` returns `nextStep`); dashboard UI pending Figma |
+| ☑ | FR-02 | Dashboard access & resumable onboarding | Must | 2 | `/dashboard` + `/onboarding` stepper resume from `GET /api/me.nextStep`; setup prompts covered by `tests/integration/activity.test.ts` (unique-prompt regression) and authenticated e2e |
 | ☑ | FR-03 | Profile: country + phone | Must | 2 | `tests/unit/server/profile-phone.test.ts`, `tests/integration/auth.test.ts` — E.164 normalisation, audit-logged update |
 | ☑ | FR-04 | Regional identity verification + liveness (NIN/BVN) | Must | 2 | `tests/integration/kyc-service.test.ts`, `tests/unit/server/dojah-adapter.test.ts` — real Dojah adapter behind port; live sandbox pending keys |
 | ☑ | FR-05 | KYC status display/mapping, masked PII | Must | 2 | `tests/unit/core/kyc-status.test.ts`, `tests/integration/kyc-service.test.ts` — hash/last4 only, approved requires both steps |
@@ -39,8 +39,8 @@ Source: `docs/source/PRD.md` §8 (read the acceptance criteria there before impl
 | ☑ | FR-33 | Admin profile/settings | Must (min. viable) | 7 | `/admin/settings` name/phone update (audit-logged) + password change via Better Auth |
 
 ## Role-brief 'qualities that matter' (graded)
-☐ Amounts always add up; nothing lost/created; sensible rounding  ☐ Auditable record of every movement + per-account balance  ☐ Transfers safe to retry; never pay twice; failures/delays graceful
-☐ Auto split reliable; never double-runs a cycle  ☐ Secure (authN/Z, secrets, PII, validation)  ☐ In-app + email notifications on key events  ☐ Complete UX: empty/loading/error states, accessibility
+☑ Amounts always add up; nothing lost/created; sensible rounding (`tests/unit/core/money*`, `tests/property/*`)  ☑ Auditable record of every movement + per-account balance (`account_balances` view + append-only ledger)  ☑ Transfers safe to retry; never pay twice; failures/delays graceful (`tests/integration/splits.test.ts`)
+☑ Auto split reliable; never double-runs a cycle (`UNIQUE(salary_credit_id)` + concurrency tests)  ☑ Secure (authN/Z, secrets, PII, validation)  ☑ In-app + email notifications on key events (notifications service + outbox)  ☑ Complete UX: empty/loading/error states, accessibility (per-screen skeletons/error boundaries/empty states; a11y review pending — see §WCAG)
 
 ## Scope §6 cross-cutting
-☐ Notifications ☐ Transactional email ☐ Receipts & statements ☑ Audit log ☐ Observability (structured logs, health check, error tracking optional) ☐ All UI states ☐ WCAG 2.2 AA ☐ Currency/timezone ☑ Rate limiting ☐ Data export & privacy ☐ Tests ☐ README ☐ OpenAPI
+☑ Notifications ☑ Transactional email ☑ Receipts & statements ☑ Audit log ☑ Observability (structured logs + `/api/health`; error tracking optional, not wired) ☑ All UI states ☐ WCAG 2.2 AA (labels, roles and focus states present; no formal audit yet) ☑ Currency/timezone (NGN only; Africa/Lagos date keys) ☑ Rate limiting ☐ Data export & privacy (statements export exists; no full account-data export/GDPR deletion) ☑ Tests (126 unit/property, 121 integration, 19 e2e) ☑ README ☑ OpenAPI

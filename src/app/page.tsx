@@ -80,9 +80,9 @@ export default function LandingPage() {
             <div className="relative z-10 -mx-6 h-64 w-72 rounded-2xl bg-white p-6 text-left shadow-2xl sm:w-80">
               <div className="flex items-center justify-between">
                 <Logo tone="dark" />
-                <span className="text-xs text-[#7c7c7c]">PaySplit</span>
+                <span className="text-xs text-[#686868]">PaySplit</span>
               </div>
-              <p className="mt-12 text-xs uppercase tracking-widest text-[#7c7c7c]">Card number</p>
+              <p className="mt-12 text-xs uppercase tracking-widest text-[#686868]">Card number</p>
               <p className="mt-1 font-mono text-lg tracking-widest">•••• •••• •••• 2345</p>
               <div className="mt-8 flex items-end justify-between text-xs text-[#5f5f5f]">
                 <span>Paul Clarke</span>
@@ -145,7 +145,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="border-t border-border bg-white py-8">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-3 px-4 text-xs text-[#7c7c7c] sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-3 px-4 text-xs text-[#686868] sm:flex-row sm:px-6 lg:px-8">
           <Logo className="text-sm" />
           <p>PaySplit — salary splitting made simple. Built for NGN.</p>
         </div>
