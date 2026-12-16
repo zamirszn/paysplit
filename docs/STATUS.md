@@ -252,14 +252,13 @@ confirmed `@talentnation.ai` sender address.
 
 ## Next 3 actions
 
-1. **Deliverables:** finish `README.md` (setup, architecture, demo credentials/env), the 3–5 minute demo script/video,
-   and `docs/deliverables/TOOL_CHOICE_WRITEUP.md`; verify `docs/09-DELIVERABLES.md` checklist.
-2. HePaid key received and live-verified for product identity, balances, banks and VA create/get. Still needed from the
-   human: `HEPAID_WEBHOOK_SECRET` + a public URL for the webhook, a resolvable test recipient for transfers, and
-   Dojah/SMTP keys. Then live-verify Dojah NIN/BVN, the webhook endpoint and transfers, and replace synthetic fixtures
-   with captured responses. Set `CRON_SECRET` + `APP_URL` as GitHub Actions secrets for the live 5-minute tick.
-3. Re-authenticate GitHub, push the 2+ local commits to `https://github.com/zamirszn/paysplit.git`, then deploy the app
-   to Vercel with Neon and record the live URL in this file.
+1. **Deploy:** create Neon + Vercel projects, apply migrations and seed the admin, set `APP_URL`/`CRON_SECRET`
+   Actions secrets, then register the live HePaid webhook and record the live URL here.
+2. **Record the demo** from `docs/deliverables/DEMO_SCRIPT.md` (target 4:30), using the seeded demo customer and
+   labelling any shot whose provider credential is still missing.
+3. **Close provider gaps:** get the HePaid console invite (org `TN Build`) for the `whsec_` webhook secret and a
+   resolvable test recipient for transfers; add `DOJAH_*` and `SMTP_PASSWORD`, then replace synthetic fixtures with
+   captured responses.
 
 ## Known limitations (feed into README)
 
