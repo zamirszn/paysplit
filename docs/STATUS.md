@@ -193,7 +193,8 @@ unpushed — GitHub credentials need re-authentication)
   PostgreSQL 16 installed; `pnpm install --frozen-lockfile` clean.
 - **First real execution of every suite.** `pnpm verify` (lint, typecheck, **126 unit/property**), `pnpm test:int`
   (**121 integration against real Postgres 16.6**), `pnpm build`, `pnpm openapi:check`, `scripts/check-secrets.sh`
-  all green. Playwright chromium installed; **15 public e2e** + **4 authenticated e2e** (seeded admin) pass.
+  all green. Playwright chromium installed; **32 e2e pass** on 2026-12-17 (19 public without credentials; 32 with the
+  seeded demo customer, including authenticated journeys and the axe WCAG audit).
 - **Bug fixed — blank env vars crashed startup.** `.env.example` ships provider keys blank and the README says to
   copy it, so any unconfigured provider made `env()` throw at boot. Optional credentials now treat empty/whitespace
   as unset (`optionalCredential` preprocess); regression test `tests/unit/server/env.test.ts`.
@@ -209,9 +210,13 @@ unpushed — GitHub credentials need re-authentication)
   `.dockerignore`, and `docker-compose.prod.yml` (Postgres 16 → one-shot `migrate` → `app` → one-shot `seed`).
   Standalone build verified locally (`BUILD_STANDALONE=1 pnpm build` → `.next/standalone/server.js`).
   **Image build not yet run** — this machine has no Docker engine (needs WSL2 + reboot).
-- **Playwright specs added** (`tests/e2e/public.spec.ts`, `tests/e2e/app.spec.ts`): health contract, landing/auth
-  rendering, invalid-credential error alert, every protected route redirect, protected API 401 envelope without
-  stack traces; authenticated journeys gated behind `E2E_EMAIL`/`E2E_PASSWORD`.
+- **Playwright specs added** (`tests/e2e/public.spec.ts`, `tests/e2e/app.spec.ts`, `tests/e2e/a11y.spec.ts`):
+  health contract, landing/auth rendering, invalid-credential error alert, every protected route redirect, protected
+  API 401 envelope without stack traces, authenticated dashboard/transactions/notifications journeys and an axe
+  WCAG 2.2 audit. **Verified 2026-12-17: 32 passed** (19 public without credentials; authenticated + a11y with the new
+  `scripts/seed-demo-user.ts` fixture, `pnpm seed:demo`).
+- **CI fix (2026-12-17):** GitHub Actions had been failing at `scripts/check-secrets.sh` because the script was
+  committed without the executable bit (invoked directly in `ci.yml`). Both hook scripts are now mode 100755.
 - **HePaid live-verified (2026-12-16)** with the real test key through the production adapter
   (`scripts/live-verify-hepaid.ts`): `/v1/product` (product `PaySpit`, org `TN Build`, mode `Test`), balances, 374 banks,
   and VA create/get — a live VA reserved `Active` on Monnify with Sterling + Wema accounts. Name enquiry returns

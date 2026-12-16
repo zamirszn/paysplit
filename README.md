@@ -89,9 +89,10 @@ Never commit `.env.local`. `scripts/check-secrets.sh` runs pre-commit and in CI.
 4. **Destinations**: create a wallet (`/destinations/wallets/new`), then a beneficiary
    (`/destinations?tab=beneficiaries`) — the bank name-enquiry runs through HePaid.
 5. **Rules**: `/rules/new` — e.g. 20% to a wallet, a fixed ₦40,000 to a beneficiary.
-6. **Pay in**: in the HePaid sandbox, transfer to the reserved account number (ADR-011). The webhook
-   confirms the credit and the split runs automatically; alternatively an admin can record an isolated
-   test credit from `/admin/users/:id`.
+6. **Pay in**: in the HePaid sandbox, transfer to the reserved account number (ADR-011). The webhook confirms the
+   credit and the split runs automatically — this requires the endpoint registered in the HePaid console
+   (pending the org invite; see limitations). Without it, an admin can record an isolated test credit from
+   `/admin/users/:id`, which runs the same split planner.
 7. **Inspect**: `/dashboard`, `/transactions`, transaction detail + receipt, `/api/statements?from=…&to=…&format=csv|pdf`,
    `/splits`, `/notifications`.
 
@@ -148,21 +149,43 @@ pnpm verify      # lint + typecheck + unit + openapi check
 pnpm test:int && pnpm build && bash scripts/check-secrets.sh
 ```
 
+Last local run (2026-12-17): **126 unit/property tests**, **121 integration tests** against Postgres 16,
+**32 Playwright tests** (public + authenticated + a11y, using the seeded demo customer), and `pnpm build`
+succeeded. Without `E2E_EMAIL`/`E2E_PASSWORD`, 19 public specs run and the authenticated ones skip. CI
+(GitHub Actions) runs lint, typecheck, migrations, unit + integration tests and the secret scan on every push.
+
+To run the authenticated specs locally, seed a pre-verified demo customer (a test fixture, never for production):
+
+```bash
+DEMO_EMAIL=demo@paysplit.local DEMO_PASSWORD='<12+ chars>' pnpm seed:demo
+E2E_EMAIL=demo@paysplit.local E2E_PASSWORD='<same>' pnpm test:e2e
+```
+
 ## Known limitations & assumptions
 
 - **Salary identification:** all credits to the dedicated virtual account are treated as salary (ADR-005).
-- **HePaid sandbox:** test environment only; no sandbox API simulates a bank pay-in — the documented path is a
-  manual transfer via the bank simulator (ADR-011). Transfers are implemented from live docs and tested against
-  the port; live behaviour (fees, timing, reversal) still needs the real key.
-- **Admin test pay-in:** the sandbox has no pay-in API, so the admin action records an isolated
-  `admin_test` salary credit and runs the real split planner. It is excluded from "salary paid", emits no user
-  notification and is labelled test activity (ADR-018). It does **not** exercise the provider confirmation flow.
+- **HePaid sandbox:** test environment only. The test key is configured and **live-verified** for product identity,
+  balances, the bank list (374 banks) and virtual-account create/get — a live VA reserved `Active` on Monnify. The
+  gateway truncates the per-account `accountName` to `"PAY"`, so the UI prefers the VA-level name. Name enquiry
+  rejects the reserved numbers (`422 invalid_recipient`), so **transfers and transfer webhooks are not yet
+  live-verified**; they need a resolvable test recipient. Fees/timing/reversal remain unverified.
+- **HePaid webhooks:** HePaid's self-sign-up is closed; console access to the `TN Build` organisation (which owns the
+  provided key) is pending an invite from the assessment organiser. Until then the `whsec_` signing secret cannot be
+  created, so live `virtual_account.credited` delivery is unverified. The endpoint is implemented and tested with
+  signed fixtures; the demo path uses the admin test credit.
+- **No sandbox pay-in API:** HePaid has no API that simulates a bank transfer into a virtual account. The documented
+  path is a manual transfer via the bank simulator (ADR-011).
+- **Admin test pay-in:** the admin action records an isolated `admin_test` salary credit and runs the real split
+  planner. It is excluded from "salary paid", emits no user notification and is labelled test activity (ADR-018). It
+  does **not** exercise the provider confirmation flow.
 - **KYC:** direct Dojah REST lookups + liveness rather than the hosted widget (no dashboard flow setup required).
+  Dojah live verification awaits sandbox keys.
+- **Email:** ZeptoMail SMTP is implemented and unit-tested; a live auth send awaits `SMTP_PASSWORD`.
 - **Ledger DB role separation** and a purge policy for never-provisioned KYC ciphertext are hardening items
   (ADR-012/014).
-- Provider flows are verified by integration tests against port fakes; live sandbox verification awaits credentials.
 - Figma was accessed via a duplicated, MCP-readable copy; a few secondary states (empty/error) are composed from
   the same tokens rather than captured frames.
+- **Not deployed yet.** No live URL is claimed; Vercel + Neon deployment is the remaining delivery step.
 
 ## Deployment
 
