@@ -1,7 +1,8 @@
 # STATUS (Claude Code: update at the end of every phase and before ending a session)
 
-**Current phase:** 7 complete — admin console, test pay-in and audit shipped. Remaining: live provider verification,
-deployment and deliverables (README/demo/writeup).
+**Current phase:** 8 — hardening & delivery. All MVP features are built; README, demo script and tool-choice
+writeup are updated and the full local gate was re-run on 2026-12-17. Remaining: deploy (Vercel + Neon), record the
+demo, and close the provider gaps (HePaid transfers/webhook secret, Dojah, SMTP).
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
 **Provider discovery:** HePaid ✅ docs + adapter + ☑ live-verified (product/key identity, balances, banks, VA
