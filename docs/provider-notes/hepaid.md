@@ -196,13 +196,39 @@ safely. Sample payloads are saved under `tests/fixtures/hepaid/`.
 | `429 rate_limited` | retryable | backoff according to docs |
 | `500 internal_error`, `502 gateway_unavailable` | **uncertain** | reconcile via GET by reference before retrying; then same key |
 
-## 8. Open questions / blockers
+## 8. Live verification (2026-12-16, test key)
 
-1. **HEPAID_SECRET_KEY + HEPAID_WEBHOOK_SECRET are not in `.env.local`.** Needed for live curl verification and for
-   creating the webhook endpoint's secret.
+Verified against the real test API with the secret key configured locally, through the production adapter
+(`scripts/live-verify-hepaid.ts`), not hand-rolled curl alone.
+
+| Check | Result |
+|---|---|
+| `GET /v1/product` | 200 — product `PaySpit`, organisation `TN Build`, mode `Test`, `keyKind: Secret` |
+| `GET /v1/balances` | 200 — NGN available `11222728410` kobo, `inTransit: 0` |
+| `GET /v1/banks` | 200 — **374** banks returned; query `page`/`pageSize` did not reduce the list |
+| `POST /v1/virtual-accounts` | 200 — status `Active` immediately, Monnify, two accounts (Sterling `232`, Wema `035`); repeated through the production adapter with uppercase `BVN` |
+| `GET /v1/virtual-accounts/{reference}` | 200 — same account; adapter maps it to `ACTIVE` with details |
+| `GET /v1/banks/resolve` | `422 invalid_recipient` for the reserved account's own numbers (name enquiry does not resolve them) |
+| `POST /v1/transfers` | **not yet live-verified** — needs a resolvable test recipient; resolve failed for the VA's numbers |
+
+Findings that affect the app:
+
+- **Gateway truncates the account name.** Creation sent `PAYSPLIT LIVECHECK`, but both returned accounts carry
+  `accountName: "PAY"` while the VA-level `accountName` is intact. If the UI shows the per-account name, it can look
+  broken; prefer the VA-level `accountName`, or show the bank's version only as secondary text.
+- `page`/`pageSize` are ignored by `/v1/banks`; the adapter already treats the response as the full list.
+- The adapter's `identity.type` sends the app enum **`BVN`/`NIN` (uppercase)**; the live API accepted `BVN` even though
+  the docs example shows `Bvn`. No case mapping is needed, but keep the integration test covering the uppercase form.
+- VA creation is synchronous in practice (`Active` on the first response), but the bounded-poll path stays as a guard.
+- Sandbox balance is funded (~₦112.2m test money), so transfers will be testable once a valid recipient exists.
+
+## 9. Open questions / blockers
+
+1. **`HEPAID_WEBHOOK_SECRET` is still missing.** Register an endpoint in the HePaid console (Products → Webhooks),
+   copy the `whsec_…` value, and provide a public HTTPS URL (tunnel or deployed app) for local webhook verification.
 2. **No pay-in simulation API.** Need a human decision on the honest admin "pay-in" path (simulator link vs another
-   sandbox mechanism). Do not fake a provider capability.
-3. Whether the test organisation actually has an NGN gateway account enabled (docs contain “No gateway … in Test mode”
-   examples). Verify `GET /v1/product`, then attempt a VA reservation with the Dojah sandbox BVN.
-4. Transfer fee amount/rule for this organisation is unknown until the first test transfer; `TransferDto.fee` is the
-   source of truth and must be posted to the provider-fee accounts.
+   sandbox mechanism). Do not fake a provider capability. Note: a HePaid transfer *to* a VA's bank number could be a
+   way to create a real credit, but name enquiry rejects the reserved numbers, so it is unproven.
+3. ~~Whether the test organisation has an NGN gateway account~~ **Resolved:** VA reservation succeeded live.
+4. **A resolvable test recipient account** (bank code + account number) is needed to live-verify `POST /v1/transfers`,
+   its fee, and the transfer webhook. Transfer fee rules for this organisation are still unknown.

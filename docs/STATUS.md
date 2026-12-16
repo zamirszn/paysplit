@@ -4,9 +4,12 @@
 deployment and deliverables (README/demo/writeup).
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
-**Provider discovery:** HePaid ✅ docs + adapter (unit-tested) / ☐ live-verified · Dojah ✅ docs / ☐ live-verified (no keys) · ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
+**Provider discovery:** HePaid ✅ docs + adapter + ☑ live-verified (product/key identity, balances, banks, VA
+create/get; transfers + webhook pending a test recipient and `whsec_`) · Dojah ✅ docs / ☐ live-verified (no keys) ·
+ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
 **Design source:** Figma MCP reads the copy `9dxSwOFhMrXuIUYfnTmG1X`; original `lvhOGOmnrBQYJDRNdbIP9D` is view-only in a team the MCP account is not in. First inventory + tokens captured in `docs/design/DESIGN-NOTES.md` and `docs/design/frames/`. Starter-plan MCP call cap reached after inventory.
-**Deployed URL:** —  **Repo URL:** — (no remote yet)
+**Deployed URL:** —  **Repo URL:** `https://github.com/zamirszn/paysplit.git` (remote configured; 2 local commits
+unpushed — GitHub credentials need re-authentication)
 
 ## Done
 
@@ -209,13 +212,19 @@ deployment and deliverables (README/demo/writeup).
 - **Playwright specs added** (`tests/e2e/public.spec.ts`, `tests/e2e/app.spec.ts`): health contract, landing/auth
   rendering, invalid-credential error alert, every protected route redirect, protected API 401 envelope without
   stack traces; authenticated journeys gated behind `E2E_EMAIL`/`E2E_PASSWORD`.
+- **HePaid live-verified (2026-12-16)** with the real test key through the production adapter
+  (`scripts/live-verify-hepaid.ts`): `/v1/product` (product `PaySpit`, org `TN Build`, mode `Test`), balances, 374 banks,
+  and VA create/get — a live VA reserved `Active` on Monnify with Sterling + Wema accounts. Name enquiry returns
+  `422 invalid_recipient` for reserved numbers, so transfers still need a resolvable recipient; webhook verification
+  still needs `HEPAID_WEBHOOK_SECRET`. Findings (gateway truncates per-account `accountName` to `PAY`; `/banks` ignores
+  `pageSize`) are recorded in `docs/provider-notes/hepaid.md` §8.
 
 ## Blockers (CLAUDE.md §6 — human action needed)
 
-1. **Provider credentials.** `.env.local` now exists locally with generated auth/encryption/HMAC secrets and a local
-   `DATABASE_URL`; it has **no** HePaid, Dojah or SMTP credentials. Live provider verification and email/KYC/transfer
-   paths need: `HEPAID_SECRET_KEY`/`HEPAID_BASE_URL`, `DOJAH_APP_ID`/`DOJAH_SECRET_KEY` (+ public/webhook keys),
-   `SMTP_PASSWORD` and the confirmed `SMTP_FROM` sender.
+1. **Provider credentials.** HePaid test secret key is configured locally and live-verified (see
+   `docs/provider-notes/hepaid.md` §8). Still needed: **`HEPAID_WEBHOOK_SECRET`** (register an endpoint in the HePaid
+   console and provide a public HTTPS URL/tunnel), a **resolvable test recipient account** for transfer verification,
+   `DOJAH_APP_ID`/`DOJAH_PUBLIC_KEY`/`DOJAH_SECRET_KEY`, and `SMTP_PASSWORD` + the confirmed `SMTP_FROM` sender.
 2. ~~No Postgres~~ **Resolved:** integration tests run against a real PostgreSQL 16.6 instance
    (migrations applied, 121 integration tests green). The claimed "Docker 29 installed" was inaccurate on this
    machine — there is no Docker engine yet; a local Postgres 16 cluster is used instead.
@@ -239,11 +248,12 @@ confirmed `@talentnation.ai` sender address.
 
 1. **Deliverables:** finish `README.md` (setup, architecture, demo credentials/env), the 3–5 minute demo script/video,
    and `docs/deliverables/TOOL_CHOICE_WRITEUP.md`; verify `docs/09-DELIVERABLES.md` checklist.
-2. Human supplies blocker 1 (HePaid/Dojah/SMTP). Then live-verify `GET /v1/product`, VA reservation, transfers, Dojah
-   NIN/BVN and the webhook endpoint, and replace synthetic fixtures with captured responses. Set `CRON_SECRET` + `APP_URL`
-   as GitHub Actions secrets for the live 5-minute tick.
-3. Add a public GitHub remote and push (currently **no remote configured**), then deploy the app to Vercel with Neon and
-   record the live URL in this file.
+2. HePaid key received and live-verified for product identity, balances, banks and VA create/get. Still needed from the
+   human: `HEPAID_WEBHOOK_SECRET` + a public URL for the webhook, a resolvable test recipient for transfers, and
+   Dojah/SMTP keys. Then live-verify Dojah NIN/BVN, the webhook endpoint and transfers, and replace synthetic fixtures
+   with captured responses. Set `CRON_SECRET` + `APP_URL` as GitHub Actions secrets for the live 5-minute tick.
+3. Re-authenticate GitHub, push the 2+ local commits to `https://github.com/zamirszn/paysplit.git`, then deploy the app
+   to Vercel with Neon and record the live URL in this file.
 
 ## Known limitations (feed into README)
 
