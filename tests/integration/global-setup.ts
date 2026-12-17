@@ -13,7 +13,10 @@ export default async function globalSetup(): Promise<void> {
   config({ path: ".env.local" });
   config({ path: ".env" });
 
-  const url = process.env.DATABASE_URL;
+  // Migrations run over the direct/unpooled connection when one is provided
+  // (Neon pools via PgBouncer in transaction mode, which migrations should
+  // not use). Local Postgres and CI set both, so this is a no-op there.
+  const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
   if (!url) {
     throw new Error("DATABASE_URL is not set. Start `docker compose up -d db` and create .env.local.");
   }

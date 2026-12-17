@@ -68,8 +68,8 @@ silently pretending they were sent. Set `SMTP_PASSWORD` and `DEV_EMAIL_SINK` to 
 | `APP_URL` | Public app URL (links, origin checks) | your deployment |
 | `BETTER_AUTH_SECRET` | Session/auth signing secret | `openssl rand -base64 32` |
 | `BETTER_AUTH_URL` | Auth base URL (usually same as `APP_URL`) | your deployment |
-| `DATABASE_URL` | Postgres connection (pooled in prod) | local Docker / Neon |
-| `DATABASE_URL_UNPOOLED` | Direct connection for migrations | local Docker / Neon |
+| `DATABASE_URL` | Postgres connection (Neon pooled `-pooler` for the app) | Neon / local Docker |
+| `DATABASE_URL_UNPOOLED` | Direct connection for migrations (Neon unpooled) | Neon / local Docker |
 | `ENCRYPTION_KEY` | 32-byte base64 key for AES-256-GCM (beneficiary accounts, transient BVN/NIN) | `openssl rand -base64 32` |
 | `HMAC_KEY` | 32-byte base64 key for BVN/NIN hashing | `openssl rand -base64 32` |
 | `CRON_SECRET` | Bearer token for `POST /api/internal/tick` | `openssl rand -hex 32` |
@@ -209,9 +209,22 @@ and exposes the app's own health probe to Docker.
 
 Target: **Vercel** (app) + **Neon** (Postgres) + **GitHub Actions** (5-minute tick).
 
-1. Create a Neon database; set `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct).
-2. Import the repo into Vercel; add every variable from the table above.
-3. Run `pnpm db:migrate && pnpm seed:admin` once against the production database.
+1. Provision Neon (already linked in `neon.ts` / `.neon` for project `round-dust-26177912`, branch `production`):
+
+   ```bash
+   neon init -y --org-id <org-id> --project-id round-dust-26177912 --branch production --services postgres
+   neon deploy          # applies neon.ts and pulls DATABASE_URL + DATABASE_URL_UNPOOLED into .env.local
+   pnpm db:migrate      # uses DATABASE_URL_UNPOOLED (direct), never the pooler
+   pnpm seed:admin
+   ```
+
+   `neon deploy` writes `DATABASE_URL` (pooled, for the app's `pg` pool) and `DATABASE_URL_UNPOOLED` (direct,
+   for Drizzle migrations). The app's `getPool()` also calls `@vercel/functions` `attachDatabasePool` so
+   Vercel Fluid releases idle connections (no-op elsewhere); see ADR-019.
+2. Import the repo into Vercel; add every variable from the table above (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`,
+   `APP_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `HMAC_KEY`, `ENCRYPTION_KEY`, `CRON_SECRET`, admin and
+   provider credentials).
+3. Run `pnpm db:migrate && pnpm seed:admin` once against the production database (step 1 covers a local checkout).
 4. Add `APP_URL` and `CRON_SECRET` as GitHub Actions secrets so `.github/workflows/tick.yml` can call the tick.
 5. Register the live `https://<app>/api/webhooks/hepaid` URL with HePaid.
 

@@ -241,3 +241,26 @@ exercise the salary/split flow, and an audit trail — while the HePaid sandbox 
 **Consequences:** FR-32 is satisfied to the limit of the sandbox: the split result is real and ledger-backed, but the
 "provider event flow" acceptance criterion is not exercised. This is tracked in STATUS and the README limitations, not
 faked. Admin SQL is paginated with offset for operational use; customer money paths remain keyset/derived.
+
+## ADR-019 Neon Postgres provisioning and connection wiring (Phase 8)
+**Context:** the app is built for Postgres with `pg` + Drizzle (ADR-001) and has to run against Neon's managed
+Postgres, provisioned through `neon.ts`/`neon deploy`.
+**Decision:**
+- Project `round-dust-26177912` (org `org-dark-snow-92778842`), default branch `production`
+  (`br-bitter-violet-bdk38syl`, region `aws-us-east-2`, Postgres 18). `neon init` wrote `.neon` (git-ignored) and
+  `neon.ts`; `neon deploy` reported the branch already matched the policy (Postgres only, no extra Neon primitives —
+  Auth stays Better Auth, per the Neon skill's "keep existing Better Auth" guidance).
+- `neon env pull`/`neon deploy` write `DATABASE_URL` (pooled, `-pooler` host) and `DATABASE_URL_UNPOOLED` (direct)
+  into `.env.local`. The runtime `pg` pool uses the pooled URL; `drizzle-kit migrate` and the integration-test
+  migrator use `DATABASE_URL_UNPOOLED` first (falling back to `DATABASE_URL`), matching Neon's pooled-vs-direct rule.
+- Driver stays `pg` (node-postgres) + Drizzle: Neon's connection guide recommends `pg` for Next.js on Vercel Fluid
+  compute (TCP + pooling, interactive transactions and `FOR UPDATE` needed by the ledger), not the HTTP driver.
+  `getPool()` calls `@vercel/functions` `attachDatabasePool(pool)` so idle connections release with the invocation
+  on Vercel (no-op elsewhere).
+- Interactive transactions, `SELECT … FOR UPDATE`, `pg_advisory_xact_lock`, deferred constraint triggers and the
+  append-only triggers all work through Neon's PgBouncer transaction pooling because each `db.transaction` pins one
+  backend for its lifetime.
+**Consequences:** same code path locally (docker/portable Postgres) and on Neon; only the two connection strings
+differ. Provider wiring (`Dojah`, `HePaid`, `ZeptoMail`) is unchanged. `pg` prints a deprecation warning for
+`sslmode=require` (pg-connection-string v2 behaviour is verify-full; the Neon endpoint presents a valid
+certificate). It is noise, not a failure, and goes away when `pg` v9 lands.

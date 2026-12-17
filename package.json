@@ -27,6 +27,9 @@
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm openapi:check"
   },
   "dependencies": {
+    "@neon/config": "^1.16.0",
+    "@neon/env": "^2.1.26",
+    "@vercel/functions": "^4.0.1",
     "better-auth": "^1.7.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
