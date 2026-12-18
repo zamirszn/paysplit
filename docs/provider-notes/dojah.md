@@ -147,8 +147,28 @@ do not blame the user.
 
 ## 8. Open questions / blockers
 
-1. **Sandbox keys missing**: `DOJAH_APP_ID`, `DOJAH_PUBLIC_KEY`, `DOJAH_SECRET_KEY`, `DOJAH_WEBHOOK_SECRET`.
-   The human must create the sandbox app (docs/10 §2). The public key is only needed if we switch to the widget.
-2. Confirm the sandbox app permits BVN full lookup vs only BVN Validate, and whether liveness/selfie-verify is
-   enabled for it. Verify with the sandbox test values once keys exist.
-3. `DOJAH_BASE_URL` should be `https://sandbox.dojah.io`; production would be `https://api.dojah.io`.
+1. ~~**Sandbox keys missing**~~ **Resolved 2026-12-18**: `DOJAH_APP_ID`, `DOJAH_PUBLIC_KEY`, `DOJAH_SECRET_KEY` are set
+   in `.env.local`; `DOJAH_WEBHOOK_SECRET` is still empty (not needed: we use the synchronous direct REST path, §6).
+2. ~~Confirm the sandbox app permits BVN full lookup vs only BVN Validate, and whether liveness/selfie-verify is
+   enabled for it.~~ **Resolved 2026-12-18**: the sandbox app permits `GET /api/v1/kyc/nin`,
+   `GET /api/v1/kyc/bvn/full`, `POST /api/v1/ml/liveness` and `POST /api/v1/kyc/{bvn,nin}/verify`.
+3. `DOJAH_BASE_URL` is `https://sandbox.dojah.io`; production would be `https://api.dojah.io`.
+
+## 9. Live sandbox verification (2026-12-18)
+
+Run through the production adapter (`scripts/live-verify-dojah.ts`), environment `https://sandbox.dojah.io`:
+
+| Call | Input | Result |
+|---|---|---|
+| `lookupIdentity` NIN | `70123456789` | `FOUND` |
+| `lookupIdentity` BVN | `22222222222` | `FOUND` |
+| `lookupIdentity` NIN | `70000000000` (unknown) | `NOT_FOUND` (404 mapped) |
+| `checkLiveness` NIN | `70123456789` + 1x1 placeholder JPEG | `PASSED`, confidence 99.90 |
+| `checkLiveness` BVN | `22222222222` + 1x1 placeholder JPEG | `PASSED`, confidence 99.81 |
+
+**Sandbox caveat:** the sandbox accepts a 1x1 placeholder image and always returns a passing liveness/face match for
+the test identities. That is sandbox mock behaviour — the adapter still requires `liveness_check && face_detected &&
+!multiface_detected` and `match && confidence >= threshold`, so a real failure still maps to `FAILED`. Do not treat
+sandbox `PASSED` as evidence of real liveness quality; that needs production credentials.
+
+Auth confirmed: raw secret key in `Authorization` (no `Bearer`) + `AppId` header.

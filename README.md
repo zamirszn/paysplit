@@ -179,7 +179,8 @@ E2E_EMAIL=demo@paysplit.local E2E_PASSWORD='<same>' pnpm test:e2e
   planner. It is excluded from "salary paid", emits no user notification and is labelled test activity (ADR-018). It
   does **not** exercise the provider confirmation flow.
 - **KYC:** direct Dojah REST lookups + liveness rather than the hosted widget (no dashboard flow setup required).
-  Dojah live verification awaits sandbox keys.
+  Dojah sandbox lookups and liveness are live-verified (`scripts/live-verify-dojah.ts`); sandbox liveness always passes
+  for the test identities, so real liveness quality awaits production credentials.
 - **Email:** ZeptoMail SMTP is implemented and unit-tested; a live auth send awaits `SMTP_PASSWORD`.
 - **Ledger DB role separation** and a purge policy for never-provisioned KYC ciphertext are hardening items
   (ADR-012/014).

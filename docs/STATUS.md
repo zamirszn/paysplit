@@ -1,16 +1,19 @@
 # STATUS (Claude Code: update at the end of every phase and before ending a session)
 
 **Current phase:** 8 — hardening & delivery. All MVP features are built; README, demo script and tool-choice
-writeup are updated and the full local gate was re-run on 2026-12-17. Remaining: deploy (Vercel + Neon), record the
-demo, and close the provider gaps (HePaid transfers/webhook secret, Dojah, SMTP).
+writeup are updated and the full local gate was re-run on 2026-12-17. Dojah and ZeptoMail SMTP live-verified on
+2026-12-18. Remaining: deploy (Vercel + Neon), record the demo, and close the HePaid transfer/webhook gaps.
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
 **Provider discovery:** HePaid ✅ docs + adapter + ☑ live-verified (product/key identity, balances, banks, VA
-create/get; transfers + webhook pending a test recipient and `whsec_`) · Dojah ✅ docs / ☐ live-verified (no keys) ·
-ZeptoMail ✅ docs + TLS / ☐ auth send (no password)
+create/get; transfers + webhook pending a test recipient and `whsec_`) · Dojah ✅ docs + adapter + ☑ live-verified
+2026-12-18 (`scripts/live-verify-dojah.ts`: NIN/BVN lookup, unknown → NOT_FOUND, liveness/selfie-verify on both
+identities; sandbox accepts a placeholder image — see `docs/provider-notes/dojah.md` §9) · ZeptoMail ✅ docs + TLS +
+☑ auth send live-verified 2026-12-18 (`scripts/live-verify-zeptomail.ts`; 587 STARTTLS,
+`SMTP_FROM=noreply@talentnation.ai`)
 **Design source:** Figma MCP reads the copy `9dxSwOFhMrXuIUYfnTmG1X`; original `lvhOGOmnrBQYJDRNdbIP9D` is view-only in a team the MCP account is not in. First inventory + tokens captured in `docs/design/DESIGN-NOTES.md` and `docs/design/frames/`. Starter-plan MCP call cap reached after inventory.
-**Deployed URL:** —  **Repo URL:** `https://github.com/zamirszn/paysplit.git` (remote configured; 2 local commits
-unpushed — GitHub credentials need re-authentication)
+**Deployed URL:** —  **Repo URL:** `https://github.com/zamirszn/paysplit.git` (remote configured; GitHub credentials
+need re-authentication before pushing)
 
 ## Done
 
@@ -228,9 +231,9 @@ unpushed — GitHub credentials need re-authentication)
 ## Blockers (CLAUDE.md §6 — human action needed)
 
 1. **Provider credentials.** HePaid test secret key is configured locally and live-verified (see
-   `docs/provider-notes/hepaid.md` §8). Still needed: **`HEPAID_WEBHOOK_SECRET`** (register an endpoint in the HePaid
-   console and provide a public HTTPS URL/tunnel), a **resolvable test recipient account** for transfer verification,
-   `DOJAH_APP_ID`/`DOJAH_PUBLIC_KEY`/`DOJAH_SECRET_KEY`, and `SMTP_PASSWORD` + the confirmed `SMTP_FROM` sender.
+   `docs/provider-notes/hepaid.md` §8). Dojah keys are configured and live-verified 2026-12-18 (`docs/provider-notes/dojah.md` §9).
+   ZeptoMail SMTP is configured and live-verified 2026-12-18 (`docs/provider-notes/zeptomail.md` §4).
+   Still needed: **`HEPAID_WEBHOOK_SECRET`** (register an endpoint in the HePaid console and provide a public HTTPS URL/tunnel) and a **resolvable test recipient account** for transfer verification.
 2. ~~No Postgres~~ **Resolved:** integration tests run against a real PostgreSQL 16.6 instance
    (migrations applied, 121 integration tests green). The claimed "Docker 29 installed" was inaccurate on this
    machine — there is no Docker engine yet; a local Postgres 16 cluster is used instead.
@@ -243,7 +246,8 @@ unpushed — GitHub credentials need re-authentication)
    First inventory/tokens/screenshots are recorded in `docs/design/DESIGN-NOTES.md` and
    `docs/design/frames/`. The Starter-plan MCP tool-call cap was reached after that pass; capture the
    remaining secondary frames when it resets.
-4. **Dojah sandbox account**: create one and provide the keys above.
+4. ~~**Dojah sandbox account**~~ **Resolved 2026-12-18:** keys set in `.env.local`; live-verified via
+   `scripts/live-verify-dojah.ts` (lookup + liveness on sandbox test values; see `docs/provider-notes/dojah.md` §9).
 5. ~~HePaid pay-in simulation~~ **Resolved by ADR-011:** guided manual sandbox transfer via the documented bank simulator;
    the real webhook drives the split. No fake runtime provider call.
 
@@ -257,8 +261,7 @@ confirmed `@talentnation.ai` sender address.
 2. **Record the demo** from `docs/deliverables/DEMO_SCRIPT.md` (target 4:30), using the seeded demo customer and
    labelling any shot whose provider credential is still missing.
 3. **Close provider gaps:** get the HePaid console invite (org `TN Build`) for the `whsec_` webhook secret and a
-   resolvable test recipient for transfers; add `DOJAH_*` and `SMTP_PASSWORD`, then replace synthetic fixtures with
-   captured responses.
+   resolvable test recipient for transfers; replace synthetic fixtures with captured responses.
 
 ## Known limitations (feed into README)
 

@@ -1,7 +1,7 @@
 # ZeptoMail SMTP — provider notes (transactional email)
 
-Researched **2026-12-13**. SMTP endpoint and TLS were verified by connecting to the live server; an authenticated send
-was **not** performed because `SMTP_PASSWORD` was not present in `.env.local` at the time of writing.
+Researched **2026-12-13**. SMTP endpoint and TLS were verified by connecting to the live server. Authenticated send
+verified live on **2026-12-18** (see §4).
 
 Sources:
 
@@ -54,7 +54,13 @@ meaningful link text).
 
 ## 4. Open questions / blockers
 
-1. **`SMTP_PASSWORD` missing** — cannot send a real test email. Human must put it in `.env.local`.
-2. Confirm the exact verified sender address/name on `@talentnation.ai` (default `noreply@talentnation.ai`).
-3. Confirm whether the ZeptoMail agent requires the username to be `emailapikey` or the From address; both are
-   documented. Default to `emailapikey`.
+1. ~~**`SMTP_PASSWORD` missing**~~ **Resolved 2026-12-18**: set in `.env.local`. `transport.verify()` (auth + STARTTLS on
+   587) succeeded, and one live test email was sent through `zeptoMailAdapterFromEnv()` with
+   `scripts/live-verify-zeptomail.ts --to mubaraklawal52@gmail.com` → messageId
+   `<42851fa2-fdfe-80f9-a28f-4f05eb98b327@talentnation.ai>`.
+2. **Sender confirmed** (2026-12-18): domain `@talentnation.ai`; `SMTP_FROM=noreply@talentnation.ai` is the default.
+   If ZeptoMail rejects a sender local part that has not been created as a "from" address in the console, switch
+   `SMTP_FROM` to the exact verified address.
+3. **Username confirmed**: `emailapikey` works.
+4. **Port**: `587` + STARTTLS verified. `465` (implicit TLS) is supported by the adapter (`secure: port === 465`) but
+   untested.
