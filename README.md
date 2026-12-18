@@ -4,7 +4,7 @@ Automatic salary splitting. Your salary lands in a dedicated virtual account and
 wallets and verified beneficiaries by user-defined rules — backed by a double-entry, append-only
 ledger, idempotent transfers, reconciliation and a full audit trail.
 
-**Live:** _not deployed yet — see [Deployment](#deployment)_ · **API contract:** `openapi/openapi.yaml`
+**Live:** https://paysplit-inky.vercel.app · **API contract:** `openapi/openapi.yaml`
 · **Tool-choice writeup:** [`docs/deliverables/TOOL_CHOICE_WRITEUP.md`](docs/deliverables/TOOL_CHOICE_WRITEUP.md)
 · **Status:** [`docs/STATUS.md`](docs/STATUS.md) · **Demo script:** [`docs/deliverables/DEMO_SCRIPT.md`](docs/deliverables/DEMO_SCRIPT.md)
 
@@ -186,7 +186,9 @@ E2E_EMAIL=demo@paysplit.local E2E_PASSWORD='<same>' pnpm test:e2e
   (ADR-012/014).
 - Figma was accessed via a duplicated, MCP-readable copy; a few secondary states (empty/error) are composed from
   the same tokens rather than captured frames.
-- **Not deployed yet.** No live URL is claimed; Vercel + Neon deployment is the remaining delivery step.
+- **HePaid webhook secret not configured on the live deployment** (`HEPAID_WEBHOOK_SECRET` is empty), so live
+  pay-ins/webhooks are not exercised on the public URL; admin test credits work. No resolvable HePaid test recipient
+  yet, so live beneficiary transfers are also unverified (see `docs/STATUS.md`).
 
 ## Deployment
 
@@ -231,4 +233,8 @@ Target: **Vercel** (app) + **Neon** (Postgres) + **GitHub Actions** (5-minute ti
 
 Either way, check `GET /api/health` returns `{"status":"ok","database":"ok"}` before declaring it live.
 
-_This build has not been deployed yet; no live URL is claimed until it is._
+The app is live at **https://paysplit-inky.vercel.app** (Vercel project `zamirs-projects-97147f81/paysplit`,
+production branch `main`, Neon project `round-dust-26177912`, branch `production`). GitHub Actions secrets
+`APP_URL` and `CRON_SECRET` are set; the 5-minute `scheduler-tick` workflow calls `POST /api/internal/tick` on the
+live URL. The admin account is seeded (`ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD` in Vercel Production env — change the
+password after first sign-in).

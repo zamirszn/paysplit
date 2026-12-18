@@ -2,7 +2,8 @@
 
 **Current phase:** 8 — hardening & delivery. All MVP features are built; README, demo script and tool-choice
 writeup are updated and the full local gate was re-run on 2026-12-17. Dojah and ZeptoMail SMTP live-verified on
-2026-12-18. Remaining: deploy (Vercel + Neon), record the demo, and close the HePaid transfer/webhook gaps.
+2026-12-18. **Deployed to Vercel + Neon on 2026-12-18** (see "Deployment" below). Remaining: record the demo and
+close the HePaid transfer/webhook gaps.
 **Last green commit:** see `git log -1`
 **Decisions pending / blockers:** see "Blockers" below
 **Provider discovery:** HePaid ✅ docs + adapter + ☑ live-verified (product/key identity, balances, banks, VA
@@ -12,8 +13,8 @@ identities; sandbox accepts a placeholder image — see `docs/provider-notes/doj
 ☑ auth send live-verified 2026-12-18 (`scripts/live-verify-zeptomail.ts`; 587 STARTTLS,
 `SMTP_FROM=noreply@talentnation.ai`)
 **Design source:** Figma MCP reads the copy `9dxSwOFhMrXuIUYfnTmG1X`; original `lvhOGOmnrBQYJDRNdbIP9D` is view-only in a team the MCP account is not in. First inventory + tokens captured in `docs/design/DESIGN-NOTES.md` and `docs/design/frames/`. Starter-plan MCP call cap reached after inventory.
-**Deployed URL:** —  **Repo URL:** `https://github.com/zamirszn/paysplit.git` (remote configured; GitHub credentials
-need re-authentication before pushing)
+**Deployed URL:** `https://paysplit-inky.vercel.app` (Vercel project `paysplit`, team `zamirs-projects-97147f81`;
+production branch `main`; GitHub repo auto-deploys on push) · **Repo URL:** `https://github.com/zamirszn/paysplit.git`
 
 ## Done
 
@@ -227,6 +228,28 @@ need re-authentication before pushing)
   `422 invalid_recipient` for reserved numbers, so transfers still need a resolvable recipient; webhook verification
   still needs `HEPAID_WEBHOOK_SECRET`. Findings (gateway truncates per-account `accountName` to `PAY`; `/banks` ignores
   `pageSize`) are recorded in `docs/provider-notes/hepaid.md` §8.
+
+### Phase 8 — deployment (2026-12-18)
+
+- **Vercel CLI + tooling:** `vercel` 69.5.0 installed globally, authenticated as `zamirszn`; official Vercel plugin
+  v0.56.0 enabled for Claude Code; Vercel MCP (`https://mcp.vercel.com`) added at user scope (needs `/mcp` OAuth in
+  the next session).
+- **Vercel project:** `paysplit` created under team `zamirs-projects-97147f81` and linked to GitHub repo
+  `zamirszn/paysplit` (production branch `main`; pushes to `main` auto-deploy). Framework Next.js, Node 26.x.
+  Production env vars (20, stored as Secrets): `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_SECRET`,
+  `BETTER_AUTH_URL`, `APP_URL`, `HMAC_KEY`, `ENCRYPTION_KEY`, `CRON_SECRET`, `HEPAID_SECRET_KEY`, `HEPAID_BASE_URL`,
+  `DOJAH_BASE_URL`, `DOJAH_APP_ID`, `DOJAH_SECRET_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`,
+  `SMTP_FROM`, `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD`. `APP_URL`/`BETTER_AUTH_URL` are set to the live URL.
+- **Neon:** production branch had the 11 migrations applied and no data; leftover integration-test rows were cleared
+  before launch. `pnpm seed:admin` created `admin@local.test` (role admin).
+- **Live URL:** `https://paysplit-inky.vercel.app`. Verified: `GET /api/health` → `{"status":"ok","database":"ok"}`;
+  `/`, `/login`, `/register`, `/admin/login`, `/onboarding` → 200; protected API returns 401 envelope; security
+  headers present; `POST /api/auth/register` returned 201 and the verification email was sent through live SMTP
+  (probe user removed afterwards).
+- **Scheduler tick:** GitHub Actions secrets `APP_URL` and `CRON_SECRET` set; manually dispatched `tick.yml` ran
+  successfully against the live URL (tick returned zero-work summary).
+- **Not yet configured:** `HEPAID_WEBHOOK_SECRET` (HePaid console invite pending) — the live webhook endpoint returns
+  a configuration error until set; no resolvable HePaid test recipient for live transfers.
 
 ## Blockers (CLAUDE.md §6 — human action needed)
 
