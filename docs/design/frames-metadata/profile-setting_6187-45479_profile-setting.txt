@@ -1,0 +1,327 @@
+frame 6187:45480 'Navigation' 0,0 1440x63
+  frame 6187:45481 'Brand' 36,16.5 216x30
+    instance 6187:45482 'forbidden' 0,0 30x30
+    text 6187:45483 'Wordmark' 39,5.5 61x19
+  frame 6187:45484 'Dashboard navigation' 479,0.5 482x62
+    text 6187:45485 'Wordmark' 80,36 95x24
+    frame 6187:45486 'Primary navigation' 41.5,-1 399x63
+      frame 6187:45487 'Dashboard' 0,9 97x45
+        text 6187:45488 'Label' 12,14 73x17
+      frame 6187:45489 'Transactions' 97,9 109x45
+        text 6187:45490 'Label' 12,14 85x17
+      frame 6187:45491 'Nav link / State=Default' 238,0 62x45
+        text 6187:45492 'Label' 0,14 55x17
+      frame 6187:45493 'My Wallet' 206,9 99x45
+        text 6187:45494 'Label' 12,14 75x17
+      frame 6189:46247 'Split Rules' 305,9 94x45
+        text 6189:46248 'Label' 12,14 70x17
+      frame 6187:45497 'Nav link / State=Default' 397,0 53x45
+        text 6187:45498 'Label' 0,14 53x17
+  frame 6187:46221 'Utilities' 1188,11.5 216x40
+    frame 6187:46222 'Search' 28,0 40x40
+      frame 6187:46223 'search' 10,10 20x20
+    frame 6187:46225 'Notifications' 80,0 40x40
+      instance 6187:46226 'Notification icon' 10,10 20x20
+    frame 6187:46227 'Profile' 132,0 84x40
+      ellipse 6187:46228 'Avatar' 12,8.5 23x23
+      text 6187:46229 'Name' 43,11.5 29x17
+frame 6187:45508 'Overview' 0,63 1440x100
+  frame 6187:45509 'Welcome and actions' 36,20 1368x60
+    frame 6187:45510 'Greting' 0,0 826x60
+      text 6187:45511 'Profile & Setting' 0,0 826x32
+      frame 6187:45512 'Breadcrumbs' 0,40 204x20
+        text 6187:45513 'Dashboard' 0,0 74x20
+        text 6187:45514 '/' 82,0 6x20
+        text 6187:45515 'Manage Users' 94,0 96x20
+        text 6187:45516 '/' 198,0 6x20
+        text 6187:45517 'Profile & Setting' 96,0 108x20
+    frame 6187:45518 'Period and export' 1218,0 150x60
+      frame 6187:45519 'Control' 0,0 156x60
+        instance 6187:45520 'Export icon' 16,22 16x16
+        text 6187:45521 'Label' 40,21.5 100x17
+      frame 6187:45522 'Export action' 0,0 150x60
+        instance 6187:45523 'Export icon' 16,22 16x16
+        text 6187:45524 'Action label' 40,21 94x18
+frame 6211:50458 'Dashboard panels' 20,163 1400x1086
+  frame 6211:50459 'Transactions and account' 16,16 1368x1050
+    frame 6211:50460 'Account overview' 0,0 420x1050
+      frame 6211:50461 'Account identity' 0,0 420x300
+        frame 6211:50462 'Identity' 20,20 243x80
+          frame 6211:50463 'Avatar' 0,0 80x80
+          frame 6211:50464 'Account name' 98,9 145x62
+            text 6211:50465 'Label' 0,0 145x41
+            text 6211:50466 'Label' 0,42 39x20
+            instance 6211:50467 'Status' 0,63 63x22
+        rounded-rectangle 6211:50468 'Divider' 20,120 380x1
+        frame 6211:50469 'Frame 2147224309' 20,141 380x59
+          frame 6211:50470 'Detail' 0,0 380x24
+            text 6211:50471 'Label' 0,2 77x20
+            frame 6211:50472 'Frame 2147224308' 239,0 141x24
+              text 6211:50473 'Label' 0,0.5 110x23
+              instance 6211:50474 'copy' 117,0 24x24
+          frame 6211:50475 'Detail' 0,36 380x23
+            text 6211:50476 'Label' 0,1.5 98x20
+            text 6211:50477 'Label' 275,0 105x23
+        instance 6211:50478 'Button' 20,220 380x60
+      frame 6211:50479 'My card' 0,310 420x740
+        frame 6211:50480 'Heading' 8,8 404x34
+          text 6211:50481 'Title' 20,12 134x22
+          instance 6211:50482 'More options' 366,14 18x18
+        frame 6412:11455 'Frame 2147224324' 8,58 404x218
+          frame 6412:11459 'Frame 2147224310' 15,15 374x188
+            frame 6412:11460 'Detail' 0,0 374x78
+              frame 6412:11461 'Frame 2147224311' 0,0 232x78
+                text 6412:11462 'Label' 0,0 113x20
+                text 6412:11463 'Label' 0,20 232x58
+              instance 6412:11464 'copy' 350,0 24x24
+            frame 6412:11465 'Detail' 0,90 374x43
+              text 6412:11466 'Label' 0,0 99x20
+              text 6412:11467 'Label' 0,20 83x23
+            frame 6460:17446 'Detail' 0,145 374x43
+              text 6460:17447 'Label' 0,0 76x20
+              text 6460:17448 'Label' 0,20 181x23
+            frame 6412:11468 'Detail' 0,145 374x43
+              text 6412:11469 'Label' 0,0 70x20
+              text 6412:11470 'Label' 0,20 63x23
+        frame 6211:50514 'Heading' 8,292 404x34
+          text 6211:50515 'Title' 20,6 62x22
+          instance 6412:11307 'More options' 364,7 20x20
+        frame 6412:11350 'Frame 2147224323' 8,342 404x214
+          frame 6412:11351 'Card and balance' 0,0 404x115
+            frame 6412:11352 'Frame 2147224281' 16,16 124x39
+              frame 6412:11353 'Merchant logo' 0,0 39x39
+                instance 6412:11354 'More options' 5.84999942779541,5.84999942779541 27.30000114440918x27.30000114440918
+              frame 6412:11355 'Payment details' 48,1.5 93x36
+                text 6412:11356 'Network' 0,0 93x17
+                text 6412:11357 'Card number' 0,21 50x15
+            frame 6463:17449 'Frame 2147224328' 277,24.5 111x22
+              text 6412:11358 'Balance' 0,0 85x22
+              instance 6463:17451 'More options' 91,1 20x20
+          frame 6412:11359 'Card and balance' 0,71 404x115
+            frame 6412:11360 'Frame 2147224281' 16,16 124x39
+              frame 6412:11361 'Merchant logo' 0,0 39x39
+                instance 6412:11362 'More options' 5.84999942779541,5.84999942779541 27.30000114440918x27.30000114440918
+              frame 6412:11363 'Payment details' 48,1.5 121x36
+                text 6412:11364 'Network' 0,0 121x17
+                text 6412:11365 'Card number' 0,21 64x15
+            frame 6463:17457 'Frame 2147224328' 277,24.5 111x22
+              text 6463:17458 'Balance' 0,0 85x22
+              instance 6463:17459 'More options' 91,1 20x20
+          frame 6412:11367 'Card and balance' 0,142 404x115
+            frame 6412:11368 'Frame 2147224281' 16,16 124x39
+              frame 6412:11369 'Merchant logo' 0,0 39x39
+                instance 6412:11370 'More options' 5.84999942779541,5.84999942779541 27.30000114440918x27.30000114440918
+              frame 6412:11371 'Payment details' 48,1.5 97x36
+                text 6412:11372 'Network' 0,0 97x17
+                text 6412:11373 'Card number' 0,21 63x15
+            frame 6463:17465 'Frame 2147224328' 277,24.5 111x22
+              text 6463:17466 'Balance' 0,0 85x22
+              instance 6463:17467 'More options' 91,1 20x20
+        frame 6211:50508 'Heading' 8,572 404x34
+          text 6211:50509 'Title' 20,6 105x22
+          instance 6211:50510 'More options' 366,8 18x18
+        frame 6211:50511 'Frame 2147224319' 8,622 404x110
+          text 6211:50512 'Label' 15,15 374x40
+          text 6211:50513 'Label' 15,75 127x20
+      frame 6211:50520 'Wallet account' 0,574 367x144
+        text 6211:50521 'Label' 20,20 125x26
+        frame 6211:50522 'Frame 2147224310' 20,66 327x58
+          frame 6211:50523 'Detail' 0,0 327x23
+            text 6211:50524 'Label' 0,1.5 87x20
+            text 6211:50525 'Label' 220,0 107x23
+          frame 6211:50526 'Detail' 0,35 327x23
+            text 6211:50527 'Label' 0,1.5 44x20
+            text 6211:50528 'Label' 261,0 66x23
+          frame 6211:50529 'Detail' 0,70 327x23
+            text 6211:50530 'Label' 0,1.5 50x20
+            text 6211:50531 'Label' 112,0 215x23
+    frame 6211:50532 'Transaction history' 436,0 932x1014
+      frame 6211:50533 'Table tools' 8,8 916x41
+        text 6211:50534 'Title' 16,9.5 884x22
+        frame 6211:50535 'Search field' 577,0.5 146x40
+          instance 6211:50536 'More options' 14,10 20x20
+          instance 6211:50537 'Transaction search' 46,0 86x40
+        frame 6211:50538 'Filter' 735,0.5 165x40
+          frame 6211:50539 'Frame 2147224278' 2,2 33x36
+            text 6211:50540 'Label' 8,9.5 17x17
+          frame 6211:50541 'Frame 2147224279' 35,2 57x36
+            text 6211:50542 'Label' 8,9.5 41x17
+          frame 6211:50543 'Frame 2147224277' 92,2 71x36
+            text 6211:50544 'Label' 8,9.5 55x17
+      frame 6211:50545 'Frame 2147224319' 8,59 916x212
+        frame 6211:50546 'Frame 2147224266' 15,15 886x182
+          frame 6211:50547 'Frame 2147224314' 0,0 886x86
+            frame 6211:50548 'Input field' 0,0 433x86
+              frame 6211:50549 'Input with label' 0,0 433x86
+                text 6211:50550 'Label' 0,0 71x20
+                frame 6211:50551 'Input' 0,26 433x60
+                  frame 6211:50552 'Content' 14,18 405x24
+                    text 6211:50553 'Text' 0,0 405x24
+                  instance 6211:50554 'More options' 267,18 24x24
+              text 6211:50555 'Hint text' 0,76 320x20
+            frame 6211:50556 'Input field' 453,0 433x86
+              frame 6211:50557 'Input with label' 0,0 433x86
+                text 6211:50558 'Label' 0,0 70x20
+                frame 6211:50559 'Input' 0,26 433x60
+                  frame 6211:50560 'Content' 14,18 405x24
+                    text 6211:50561 'Text' 0,0 405x24
+                  instance 6211:50562 'More options' 267,18 24x24
+              text 6211:50563 'Hint text' 0,76 320x20
+          frame 6211:50564 'Frame 2147224315' 0,96 886x86
+            frame 6211:50565 'Input field' 0,0 433x86
+              frame 6211:50566 'Input with label' 0,0 433x86
+                text 6211:50567 'Label' 0,0 94x20
+                frame 6211:50568 'Input' 0,26 433x60
+                  frame 6211:50569 'Content' 14,18 405x24
+                    text 6211:50570 'Text' 0,0 405x24
+                  instance 6211:50571 'More options' 267,18 24x24
+              text 6211:50572 'Hint text' 0,76 320x20
+            frame 6211:50573 'Input field' 453,0 433x86
+              frame 6211:50574 'Input with label' 0,0 433x86
+                text 6211:50575 'Label' 0,0 100x20
+                frame 6211:50576 'Input' 0,26 433x60
+                  frame 6211:50577 'Add-on' 0,0 72x60
+                    text 6211:50578 'Text' 14,18 18x24
+                    instance 6211:50579 'arrow-down' 40,20 20x20
+                  frame 6211:50580 'Text input' 72,0 361x60
+                    text 6211:50581 'Text' 14,18 333x24
+              text 6211:50582 'Hint text' 0,76 320x20
+      frame 6412:10206 'Table tools' 8,281 916x41
+        text 6412:10207 'Title' 16,9.5 884x22
+        frame 6412:10208 'Search field' 577,0.5 146x40
+          instance 6412:10209 'More options' 14,10 20x20
+          instance 6412:10210 'Transaction search' 46,0 86x40
+        frame 6412:10211 'Filter' 735,0.5 165x40
+          frame 6412:10212 'Frame 2147224278' 2,2 33x36
+            text 6412:10213 'Label' 8,9.5 17x17
+          frame 6412:10214 'Frame 2147224279' 35,2 57x36
+            text 6412:10215 'Label' 8,9.5 41x17
+          frame 6412:10216 'Frame 2147224277' 92,2 71x36
+            text 6412:10217 'Label' 8,9.5 55x17
+      frame 6412:10218 'Frame 2147224323' 8,332 916x212
+        frame 6412:10219 'Frame 2147224266' 15,15 886x182
+          frame 6412:10220 'Frame 2147224314' 0,0 886x86
+            frame 6412:10221 'Input field' 0,0 886x86
+              frame 6412:10222 'Input with label' 0,0 886x86
+                text 6412:10223 'Label' 0,0 63x20
+                frame 6412:10224 'Input' 0,26 886x60
+                  frame 6412:10225 'Content' 14,18 858x24
+                    text 6412:10226 'Text' 0,0 858x24
+                  instance 6412:10227 'More options' 267,18 24x24
+              text 6412:10228 'Hint text' 0,76 320x20
+            frame 6412:10276 'Input field' 453,0 433x86
+              frame 6412:10277 'Input with label' 0,0 433x86
+                text 6412:10278 'Label' 0,0 210x20
+                frame 6412:10279 'Input' 0,26 433x60
+                  frame 6412:10280 'Content' 14,18 373x24
+                    text 6412:10281 'Text' 0,0 373x24
+                  instance 6412:10282 'More options' 395,18 24x24
+              text 6412:10283 'Hint text' 0,76 320x20
+          frame 6412:10237 'Frame 2147224315' 0,96 886x86
+            frame 6412:10246 'Input field' 0,0 433x86
+              frame 6412:10247 'Input with label' 0,0 433x86
+                text 6412:10248 'Label' 0,0 157x20
+                frame 6412:10249 'Input' 0,26 433x60
+                  frame 6412:10250 'Add-on' 0,0 90x60
+                    text 6412:10251 'Text' 14,18 36x24
+                    instance 6412:10252 'arrow-down' 58,20 20x20
+                  frame 6412:10253 'Text input' 90,0 343x60
+                    text 6412:10254 'Text' 14,18 315x24
+              text 6412:10255 'Hint text' 0,76 320x20
+            frame 6412:10238 'Input field' 453,0 433x86
+              frame 6412:10239 'Input with label' 0,0 433x86
+                text 6412:10240 'Label' 0,0 210x20
+                frame 6412:10241 'Input' 0,26 433x60
+                  frame 6412:10242 'Content' 14,18 373x24
+                    text 6412:10243 'Text' 0,0 373x24
+                  instance 6412:10244 'More options' 395,18 24x24
+              text 6412:10245 'Hint text' 0,76 320x20
+      frame 6211:50583 'Table tools' 8,554 916x41
+        text 6211:50584 'Title' 16,9.5 884x22
+        frame 6211:50585 'Search field' 577,0.5 146x40
+          instance 6211:50586 'More options' 14,10 20x20
+          instance 6211:50587 'Transaction search' 46,0 86x40
+        frame 6211:50588 'Filter' 735,0.5 165x40
+          frame 6211:50589 'Frame 2147224278' 2,2 33x36
+            text 6211:50590 'Label' 8,9.5 17x17
+          frame 6211:50591 'Frame 2147224279' 35,2 57x36
+            text 6211:50592 'Label' 8,9.5 41x17
+          frame 6211:50593 'Frame 2147224277' 92,2 71x36
+            text 6211:50594 'Label' 8,9.5 55x17
+      frame 6211:50595 'Frame 2147224320' 8,605 916x122
+        frame 6211:50596 'Frame 2147224274' 15,15 886x92
+          frame 6211:50597 'Frame 2147224236' 0,0 886x92
+            instance 6211:50598 'Input' 0,0 437x92
+            instance 6211:50599 'Input' 299.3333435058594,0 287.33331298828125x92
+            instance 6211:50600 'Input' 449,0 437x92
+      frame 6211:50601 'Table tools' 8,554 916x41
+        text 6211:50602 'Title' 16,9.5 884x22
+        frame 6211:50603 'Search field' 577,0.5 146x40
+          instance 6211:50604 'More options' 14,10 20x20
+          instance 6211:50605 'Transaction search' 46,0 86x40
+        frame 6211:50606 'Filter' 735,0.5 165x40
+          frame 6211:50607 'Frame 2147224278' 2,2 33x36
+            text 6211:50608 'Label' 8,9.5 17x17
+          frame 6211:50609 'Frame 2147224279' 35,2 57x36
+            text 6211:50610 'Label' 8,9.5 41x17
+          frame 6211:50611 'Frame 2147224277' 92,2 71x36
+            text 6211:50612 'Label' 8,9.5 55x17
+      frame 6211:50613 'Frame 2147224321' 8,605 916x255
+        frame 6211:50614 'Content' 15,15 389x43
+          instance 6211:50615 'Tab / Outline Menu' 3,3 144x37
+          instance 6211:50616 'Tab / Outline Menu' 147,3 94x37
+          instance 6211:50617 'Tab / Outline Menu' 241,3 145x37
+        frame 6211:50618 'Frame 2147224273' 15,78 886x162
+          frame 6211:50619 'Description' 0,0 886x33
+            frame 6211:50620 'Frame 2147224277' 0,5 841x23
+              text 6211:50621 'Label' 0,0 373x23
+              text 6211:50622 'Label' 0,27 696x20
+            instance 6211:50623 'Toggle Button' 845,5.461538314819336 41x22.076923370361328
+          frame 6211:50624 'Description' 0,43 886x33
+            frame 6211:50625 'Frame 2147224277' 0,5 841x23
+              text 6211:50626 'Label' 0,0 373x23
+              text 6211:50627 'Label' 0,27 696x20
+            instance 6211:50628 'Toggle Button' 845,5.461538314819336 41x22.076923370361328
+          frame 6211:50629 'Description' 0,86 886x33
+            frame 6211:50630 'Frame 2147224277' 0,5 841x23
+              text 6211:50631 'Label' 0,0 373x23
+              text 6211:50632 'Label' 0,27 696x20
+            instance 6211:50633 'Toggle Button' 845,5.461538314819336 41x22.076923370361328
+          frame 6211:50634 'Description' 0,129 886x33
+            frame 6211:50635 'Frame 2147224277' 0,5 842.2709350585938x23
+              text 6211:50636 'Label' 0,0 373x23
+              text 6211:50637 'Label' 0,27 696x20
+            instance 6211:50638 'Toggle Button' 846.2709350585938,5.8037109375 39.72907638549805x21.392578125
+      frame 6211:50639 'Table tools' 8,870 916x41
+        text 6211:50640 'Title' 16,9.5 884x22
+        frame 6211:50641 'Search field' 577,0.5 146x40
+          instance 6211:50642 'More options' 14,10 20x20
+          instance 6211:50643 'Transaction search' 46,0 86x40
+        frame 6211:50644 'Filter' 735,0.5 165x40
+          frame 6211:50645 'Frame 2147224278' 2,2 33x36
+            text 6211:50646 'Label' 8,9.5 17x17
+          frame 6211:50647 'Frame 2147224279' 35,2 57x36
+            text 6211:50648 'Label' 8,9.5 41x17
+          frame 6211:50649 'Frame 2147224277' 92,2 71x36
+            text 6211:50650 'Label' 8,9.5 55x17
+      frame 6211:50651 'Frame 2147224322' 8,921 916x85
+        frame 6211:50652 'Frame 2147224271' 15,15 886x55
+          frame 6211:50653 'Description' 0,0 886x55
+            frame 6211:50654 'Frame 2147224277' 0,4 718x47
+              text 6211:50655 'Label' 0,0 74x23
+              text 6211:50656 'Label' 0,27 718x20
+            instance 6211:50657 'Button' 722,7.5 164x40
+          frame 6412:10262 'Description' 0,65 886x55
+            frame 6412:10263 'Frame 2147224277' 0,4 759x47
+              text 6412:10264 'Label' 0,0 120x23
+              text 6412:10265 'Label' 0,27 759x20
+            instance 6412:10266 'Button' 763,7.5 123x40
+          frame 6211:50658 'Description' 0,65 886x55
+            frame 6211:50659 'Frame 2147224277' 0,4 841x47
+              text 6211:50660 'Label' 0,0 197x23
+              text 6211:50661 'Label' 0,27 841x20
+            instance 6211:50662 'Toggle Button' 845,16.461538314819336 41x22.076923370361328
+        rounded-rectangle 6211:50663 'Divider' 15,220 886x1
+        frame 6211:50664 'Session' 15,241 886x20
+          text 6211:50665 'Label' 0,0 336x20
+          text 6211:50666 'Label' 760,0 126x20

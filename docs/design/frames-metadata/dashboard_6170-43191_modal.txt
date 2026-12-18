@@ -1,0 +1,42 @@
+frame 6170:43192 '_Modal header' 0,0 400x90
+  frame 6170:43193 'Content' 0,0 400x69
+    instance 6170:43194 'Featured icon' 176,24 48x48
+    frame 6170:43195 'Text and supporting text' 24,24 352x45
+      frame 6170:43275 'Identity' 0,0 220x45
+        frame 6170:43276 'Avatar' 0,0 45x45
+        frame 6170:43277 'Account name' 57,0.5 163x44
+          text 6170:43278 'Label' 0,0 163x23
+          text 6170:43279 'Label' 0,24 33x20
+          instance 6170:43280 'Status' 0,63 63x22
+      frame 6170:43197 'Buttons' 223,0 129x41
+        text 6170:43198 'Switch Account' 0,10 105x21
+        instance 6170:43199 'arrow-down' 113,12.5 16x16
+        instance 6170:43200 'Icon/FunnelSimple' 124,10.5 16x16
+  frame 6170:43201 'Button close X' 340,16 44x44
+    instance 6170:43202 'x-close' 10,10 24x24
+  frame 6170:43203 'Padding bottom' 0,69 400x20
+  vector 6170:43204 'Divider' 0,89 400x1
+frame 6170:43216 'Frame 2147223788' 0,90 400x219
+  frame 6412:10188 'Frame 2147224312' 24,24 352x171
+    frame 6412:10189 'Detail' 0,0 352x61
+      frame 6412:10190 'Frame 2147224311' 0,0 162x61
+        text 6412:10191 'Label' 0,0 113x20
+        text 6412:10192 'Label' 0,20 162x41
+      instance 6412:10193 'copy' 328,0 24x24
+    frame 6412:10194 'Detail' 0,73 352x43
+      text 6412:10195 'Label' 0,0 99x20
+      text 6412:10196 'Label' 0,20 83x23
+    frame 6463:17767 'Detail' 0,128 352x43
+      text 6463:17768 'Label' 0,0 76x20
+      text 6463:17769 'Label' 0,20 181x23
+    frame 6412:10197 'Detail' 0,128 352x43
+      text 6412:10198 'Label' 0,0 70x20
+      text 6412:10199 'Label' 0,20 63x23
+frame 6170:43265 '_Modal actions' 0,309 400x109
+  frame 6170:43266 'Divider-wrap' 0,0 400x25
+    vector 6170:43267 'Divider' 0,0 400x1
+  frame 6170:43268 'Content' 0,25 400x84
+    frame 6170:43269 'Button' 24,0 170x60
+      text 6170:43270 'Text' 54.5,18 61x24
+    frame 6170:43271 'Button' 206,0 170x60
+      text 6170:43272 'Text' 39.5,18 91x24

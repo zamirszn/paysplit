@@ -1,3 +1,5 @@
+import "server-only";
+
 import pino, { type Logger } from "pino";
 
 import { env } from "@/server/config/env";

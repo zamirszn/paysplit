@@ -73,9 +73,14 @@ async function activeWalletRule(userId: string, percentBps = 5_000) {
 
 async function signInAs(role: "user" | "admin", email = `${role}-${randomUUID()}@example.com`) {
   const auth = getAuth();
-  await auth.api.signUpEmail({
-    body: { email, password: PASSWORD, name: "Test User", firstName: "Test", lastName: "User" },
-  });
+  const signUpBody = {
+    email,
+    password: PASSWORD,
+    name: "Test User",
+    firstName: "Test",
+    lastName: "User",
+  };
+  await auth.api.signUpEmail({ body: signUpBody });
   await db
     .update(users)
     .set({ emailVerified: true, role })

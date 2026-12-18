@@ -1,0 +1,24 @@
+frame 6189:47926 'Card and balance' 0,0 404x115
+  frame 6189:47927 'Frame 2147224281' 16,16 124x39
+    frame 6189:47928 'Merchant logo' 0,0 39x39
+      instance 6189:47929 'More options' 5.84999942779541,5.84999942779541 27.30000114440918x27.30000114440918
+    frame 6189:47930 'Payment details' 48,1.5 93x36
+      text 6189:47931 'Network' 0,0 93x17
+      text 6189:47932 'Card number' 0,21 50x15
+  text 6189:47933 'Balance' 303,24.5 85x22
+frame 6189:47934 'Card and balance' 0,71 404x115
+  frame 6189:47935 'Frame 2147224281' 16,16 124x39
+    frame 6189:47936 'Merchant logo' 0,0 39x39
+      instance 6189:47937 'More options' 5.84999942779541,5.84999942779541 27.30000114440918x27.30000114440918
+    frame 6189:47938 'Payment details' 48,1.5 121x36
+      text 6189:47939 'Network' 0,0 121x17
+      text 6189:47940 'Card number' 0,21 64x15
+  text 6189:47941 'Balance' 303,24.5 85x22
+frame 6189:47942 'Card and balance' 0,142 404x115
+  frame 6189:47943 'Frame 2147224281' 16,16 124x39
+    frame 6189:47944 'Merchant logo' 0,0 39x39
+      instance 6189:47945 'More options' 5.84999942779541,5.84999942779541 27.30000114440918x27.30000114440918
+    frame 6189:47946 'Payment details' 48,1.5 97x36
+      text 6189:47947 'Network' 0,0 97x17
+      text 6189:47948 'Card number' 0,21 63x15
+  text 6189:47949 'Balance' 303,24.5 85x22

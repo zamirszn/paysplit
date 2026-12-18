@@ -1,0 +1,63 @@
+frame 6245:55672 'Frame 2147224312' 0,0 678x96
+frame 6245:55684 'Content' 0,96 678x372
+  frame 6245:55685 'Frame 2147224240' 24,0 509x92
+    instance 6245:55686 'Input' 0,0 248.5x92
+    instance 6245:55687 'Input' 260.5,0 248.5x92
+  frame 6245:55688 'Frame 2147224315' 24,24 630x324
+    frame 6245:55689 'Input field' 0,0 630x86
+      frame 6245:55690 'Input with label' 0,0 630x86
+        text 6245:55691 'Label' 0,0 88x20
+        frame 6245:55692 'Input' 0,26 630x60
+          frame 6245:55693 'Content' 14,18 570x24
+            text 6245:55694 'Text' 0,0 570x24
+          instance 6245:55744 'More options' 592,18 24x24
+      text 6245:55695 'Hint text' 0,76 320x20
+    frame 6245:55696 'Frame 2147224318' 0,106 630x112
+      frame 6245:55697 'Input field' 0,0 305x112
+        frame 6245:55698 'Input with label' 0,0 305x86
+          text 6245:55699 'Label' 0,0 189x20
+          frame 6245:55700 'Input' 0,26 305x60
+            frame 6245:55701 'Content' 14,18 277x24
+              text 6245:55702 'Text' 0,0 277x24
+        frame 6437:12553 'Helper Text' 0,92 305x20
+          text 6437:12554 'Ali Dabbs' 0,0 71x20
+          instance 6437:12555 'tick-circle' 79,0 20x20
+      frame 6437:12561 'Input field' 325,0 305x86
+        frame 6437:12562 'Input with label' 0,0 305x86
+          text 6437:12563 'Label' 0,0 109x20
+          frame 6437:12564 'Input' 0,26 305x60
+            frame 6437:12565 'Content' 14,18 277x24
+              text 6437:12566 'Text' 0,0 245x24
+              instance 6437:12567 'More options' 253,0 24x24
+        text 6437:12568 'Hint text' 0,76 320x20
+    frame 6451:13359 'Input field' 0,238 630x86
+      frame 6451:13360 'Input with label' 0,0 630x86
+        text 6451:13361 'Label' 0,0 310x20
+        frame 6451:13362 'Input' 0,26 630x60
+          frame 6451:13363 'Content' 14,18 602x24
+            text 6451:13364 'Text' 0,0 602x24
+          instance 6451:13365 'More options' 592,18 24x24
+      text 6451:13366 'Hint text' 0,76 320x20
+  frame 6245:55713 'Buttons' 24,682 96x33
+    instance 6245:55714 'add' 6,8.5 16x16
+    text 6245:55715 'Add Rule' 30,6 60x21
+    instance 6245:55716 'Icon/Funnel' 124,10.5 16x16
+frame 6245:55717 'Pagination dot group' 295.5,574 88x10
+  frame 6245:55718 '_Pagination dot indicator' 0,0 10x10
+  frame 6245:55719 '_Pagination dot indicator' 26,0 10x10
+  frame 6245:55720 '_Pagination dot indicator' 52,0 10x10
+  frame 6245:55721 '_Pagination dot indicator' 78,0 10x10
+  frame 6245:55722 '_Pagination dot indicator' 68,8 10x10
+  frame 6245:55723 '_Pagination dot indicator' 28,8 10x10
+  frame 6245:55724 '_Pagination dot indicator' 28,8 10x10
+  frame 6245:55725 '_Pagination dot indicator' 28,8 10x10
+  frame 6245:55726 '_Pagination dot indicator' 28,8 10x10
+  frame 6245:55727 '_Pagination dot indicator' 28,8 10x10
+frame 6245:55728 '_Modal actions' 0,468 678x109
+  frame 6245:55729 'Divider-wrap' 0,0 678x25
+    vector 6245:55730 'Divider' 0,0 678x1
+  frame 6245:55731 'Content' 0,25 678x84
+    frame 6245:55732 'Button' 24,0 309x60
+      text 6245:55733 'Text' 136,18 37x24
+    frame 6245:55734 'Button' 345,0 309x60
+      text 6245:55735 'Text' 110,18 89x24

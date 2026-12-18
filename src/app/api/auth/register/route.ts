@@ -52,14 +52,18 @@ export async function POST(request: Request): Promise<Response> {
     if (!limited.allowed) throw new RateLimitError(limited.retryAfterSeconds);
 
     try {
+      // firstName/lastName are input:false on Better Auth's user model so
+      // /api/auth/update-user cannot mutate them; the user.create.before hook
+      // reads these validated values from the sign-up request body.
+      const signUpBody = {
+        email: body.email,
+        password: body.password,
+        name: `${body.firstName} ${body.lastName}`,
+        firstName: body.firstName,
+        lastName: body.lastName,
+      };
       const response = await getAuth().api.signUpEmail({
-        body: {
-          email: body.email,
-          password: body.password,
-          name: `${body.firstName} ${body.lastName}`,
-          firstName: body.firstName,
-          lastName: body.lastName,
-        },
+        body: signUpBody,
         headers: request.headers,
         asResponse: true,
       });

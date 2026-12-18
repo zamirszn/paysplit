@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 
-import { apiFetch, errorMessage, firstFieldError } from "@/lib/api";
+import { ApiError, apiFetch, errorMessage } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { BENEFICIARY_CATEGORIES, categoryLabel } from "@/components/app/category";
 import type { BeneficiaryView } from "@/server/services/beneficiaries";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,31 @@ export interface BankOption {
   name: string;
 }
 
-export function BeneficiaryForm({ banks }: { banks: BankOption[] }) {
+interface FieldErrors {
+  name?: string;
+  category?: string;
+  bank?: string;
+  account?: string;
+  narration?: string;
+  form?: string;
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} role="alert" className="mt-1.5 text-xs font-medium text-destructive">
+      {message}
+    </p>
+  );
+}
+
+export function BeneficiaryForm({
+  banks,
+  onSuccess,
+}: {
+  banks: BankOption[];
+  onSuccess?: () => void;
+}) {
   const router = useRouter();
   const ids = {
     name: useId(),
@@ -32,22 +57,51 @@ export function BeneficiaryForm({ banks }: { banks: BankOption[] }) {
   const [accountNumber, setAccountNumber] = useState("");
   const [narration, setNarration] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [success, setSuccess] = useState<string | null>(null);
+
+  function clearError(field: keyof FieldErrors) {
+    setErrors((current) => {
+      if (!current[field]) return current;
+      return { ...current, [field]: undefined };
+    });
+    if (success) setSuccess(null);
+  }
 
   return (
     <form
+      noValidate
       className="space-y-4"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
+        setErrors({});
+        setSuccess(null);
+
+        const nextErrors: FieldErrors = {};
+        if (!name.trim()) nextErrors.name = "Enter a beneficiary name.";
+        else if (name.trim().length > 80) nextErrors.name = "Keep the name under 80 characters.";
+        if (!/^\d{3,6}$/.test(bankCode.trim())) {
+          nextErrors.bank =
+            banks.length > 0 ? "Choose a bank." : "Enter a valid bank code (3–6 digits).";
+        }
+        if (!/^\d{10}$/.test(accountNumber)) {
+          nextErrors.account = "Enter the 10-digit account number.";
+        }
+        if (narration.length > 100) nextErrors.narration = "Keep the narration under 100 characters.";
+
+        if (Object.keys(nextErrors).length > 0) {
+          setErrors(nextErrors);
+          return;
+        }
+
         setPending(true);
         try {
           await apiFetch<{ beneficiary: BeneficiaryView }>("/api/beneficiaries", {
             method: "POST",
             body: JSON.stringify({
-              name,
+              name: name.trim(),
               category,
-              bankCode,
+              bankCode: bankCode.trim(),
               accountNumber,
               ...(narration.trim() ? { narration: narration.trim() } : {}),
             }),
@@ -55,106 +109,185 @@ export function BeneficiaryForm({ banks }: { banks: BankOption[] }) {
           setName("");
           setAccountNumber("");
           setNarration("");
+          setSuccess("Beneficiary added. You can now create a split rule for them.");
           router.refresh();
+          onSuccess?.();
         } catch (cause) {
-          setError(
-            firstFieldError(cause, "accountNumber") ??
-              firstFieldError(cause, "bankCode") ??
-              errorMessage(cause),
-          );
+          if (cause instanceof ApiError) {
+            const next: FieldErrors = {
+              name: cause.fieldErrors.name?.[0],
+              category: cause.fieldErrors.category?.[0],
+              bank: cause.fieldErrors.bankCode?.[0],
+              account: cause.fieldErrors.accountNumber?.[0],
+              narration: cause.fieldErrors.narration?.[0],
+              form: cause.fieldErrors._?.[0],
+            };
+            if (next.name || next.category || next.bank || next.account || next.narration || next.form) {
+              setErrors(next);
+            } else {
+              setErrors({ form: cause.message });
+            }
+          } else {
+            setErrors({ form: errorMessage(cause) });
+          }
         } finally {
           setPending(false);
         }
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <Label htmlFor={ids.name} className="mb-1.5 block">Beneficiary name</Label>
+        <div className="sm:col-span-2">
+          <Label htmlFor={ids.name} className="mb-1.5 block text-sm font-medium">
+            Beneficiary Name <span aria-hidden className="text-destructive">*</span>
+          </Label>
           <Input
             id={ids.name}
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              setName(event.target.value);
+              clearError("name");
+            }}
             maxLength={80}
-            required
             placeholder="e.g. Funke Adebayo"
+            aria-required="true"
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? `${ids.name}-error` : undefined}
+            className={cn("h-11 rounded-lg", errors.name && "border-destructive")}
           />
+          <FieldError id={`${ids.name}-error`} message={errors.name} />
         </div>
-        <div>
-          <Label htmlFor={ids.category} className="mb-1.5 block">Category</Label>
-          <Select id={ids.category} value={category} onChange={(event) => setCategory(event.target.value)}>
-            {BENEFICIARY_CATEGORIES.map((value) => (
-              <option key={value} value={value}>{categoryLabel(value)}</option>
-            ))}
-          </Select>
-        </div>
-      </div>
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_1fr]">
         <div>
-          <Label htmlFor={ids.bank} className="mb-1.5 block">Bank</Label>
+          <Label htmlFor={ids.bank} className="mb-1.5 block text-sm font-medium">
+            Bank Name <span aria-hidden className="text-destructive">*</span>
+          </Label>
           {banks.length > 0 ? (
-            <Select id={ids.bank} value={bankCode} onChange={(event) => setBankCode(event.target.value)} required>
+            <Select
+              id={ids.bank}
+              value={bankCode}
+              onChange={(event) => {
+                setBankCode(event.target.value);
+                clearError("bank");
+              }}
+              required
+              aria-invalid={Boolean(errors.bank)}
+              aria-describedby={`${ids.bank}-help${errors.bank ? ` ${ids.bank}-error` : ""}`}
+              className={cn("h-11 rounded-lg", errors.bank && "border-destructive")}
+            >
               {banks.map((bank) => (
-                <option key={bank.code} value={bank.code}>{bank.name}</option>
+                <option key={bank.code} value={bank.code}>
+                  {bank.name}
+                </option>
               ))}
             </Select>
           ) : (
             <Input
               id={ids.bank}
               value={bankCode}
-              onChange={(event) => setBankCode(event.target.value)}
-              placeholder="Bank code, e.g. 058"
+              onChange={(event) => {
+                setBankCode(event.target.value);
+                clearError("bank");
+              }}
+              placeholder="e.g. 058"
               maxLength={10}
+              inputMode="numeric"
               required
-              aria-describedby={`${ids.bank}-help`}
+              aria-invalid={Boolean(errors.bank)}
+              aria-describedby={`${ids.bank}-help${errors.bank ? ` ${ids.bank}-error` : ""}`}
+              className={cn("h-11 rounded-lg", errors.bank && "border-destructive")}
             />
           )}
-          <p id={`${ids.bank}-help`} className="mt-1 text-xs text-muted-foreground">
+          <p id={`${ids.bank}-help`} className="mt-1.5 text-xs text-[#555653]">
             {banks.length > 0
               ? "We verify the account name with the bank before saving."
-              : "The live bank list needs provider credentials; enter the bank code for now."}
+              : "The bank list is unavailable right now; enter the bank code. We still verify the account name before saving."}
           </p>
+          <FieldError id={`${ids.bank}-error`} message={errors.bank} />
         </div>
+
         <div>
-          <Label htmlFor={ids.account} className="mb-1.5 block">Account number</Label>
+          <Label htmlFor={ids.account} className="mb-1.5 block text-sm font-medium">
+            Account Number (10 Digits) <span aria-hidden className="text-destructive">*</span>
+          </Label>
           <Input
             id={ids.account}
             value={accountNumber}
-            onChange={(event) => setAccountNumber(event.target.value.replace(/\D/g, ""))}
+            onChange={(event) => {
+              setAccountNumber(event.target.value.replace(/\D/g, ""));
+              clearError("account");
+            }}
             inputMode="numeric"
             pattern="\d{10}"
             maxLength={10}
             required
-            placeholder="0123456789"
+            placeholder="e.g. 1234567898"
+            aria-invalid={Boolean(errors.account)}
+            aria-describedby={errors.account ? `${ids.account}-error` : undefined}
+            className={cn("h-11 rounded-lg font-mono", errors.account && "border-destructive")}
           />
+          <FieldError id={`${ids.account}-error`} message={errors.account} />
+        </div>
+
+        <div>
+          <Label htmlFor={ids.category} className="mb-1.5 block text-sm font-medium">
+            Select Category
+          </Label>
+          <Select
+            id={ids.category}
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            className="h-11 rounded-lg"
+          >
+            {BENEFICIARY_CATEGORIES.map((value) => (
+              <option key={value} value={value}>
+                {categoryLabel(value)}
+              </option>
+            ))}
+          </Select>
+          <FieldError id={`${ids.category}-error`} message={errors.category} />
+        </div>
+
+        <div className="sm:col-span-2">
+          <Label htmlFor={ids.narration} className="mb-1.5 block text-sm font-medium">
+            Payment Narration / Reference Note{" "}
+            <span className="font-normal text-[#555653]">(optional)</span>
+          </Label>
+          <Input
+            id={ids.narration}
+            value={narration}
+            onChange={(event) => {
+              setNarration(event.target.value);
+              clearError("narration");
+            }}
+            maxLength={100}
+            placeholder="e.g. Monthly support"
+            aria-invalid={Boolean(errors.narration)}
+            aria-describedby={errors.narration ? `${ids.narration}-error` : undefined}
+            className={cn("h-11 rounded-lg", errors.narration && "border-destructive")}
+          />
+          <FieldError id={`${ids.narration}-error`} message={errors.narration} />
         </div>
       </div>
 
-      <div>
-        <Label htmlFor={ids.narration} className="mb-1.5 block">
-          Narration <span className="font-normal text-muted-foreground">(optional)</span>
-        </Label>
-        <Input
-          id={ids.narration}
-          value={narration}
-          onChange={(event) => setNarration(event.target.value)}
-          maxLength={100}
-          placeholder="e.g. Monthly support"
-        />
-      </div>
-
-      {error ? (
-        <p role="alert" className="rounded-lg bg-[#fdecea] px-3 py-2 text-sm text-destructive">
-          {error}
+      {errors.form ? (
+        <p role="alert" className="rounded-lg bg-[#fdecea] px-3.5 py-3 text-sm text-destructive">
+          {errors.form}
+        </p>
+      ) : null}
+      {success ? (
+        <p
+          role="status"
+          className="flex items-start gap-2 rounded-lg bg-[#e9f8ec] px-3.5 py-3 text-sm text-[#0f7a1c]"
+        >
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {success}
         </p>
       ) : null}
 
-      <div className="flex justify-end">
-        <Button type="submit" disabled={pending}>
-          {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-          Add beneficiary
-        </Button>
-      </div>
+      <Button type="submit" className="h-11 w-full rounded-lg text-sm" disabled={pending}>
+        {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+        {pending ? "Adding…" : "Add Beneficiary"}
+      </Button>
     </form>
   );
 }

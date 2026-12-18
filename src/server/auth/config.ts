@@ -1,10 +1,16 @@
+import "server-only";
+
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 
+import { resolveSignupNames } from "@/core/auth/profile-names";
 import { env } from "@/server/config/env";
 import { getLogger } from "@/server/logging/logger";
 import { zeptoMailAdapterFromEnv } from "@/server/adapters/zeptomail-smtp";
+import { authPasswordPolicyViolation } from "@/server/auth/password-hook";
+import { createPostgresAuthRateLimitStorage } from "@/server/auth/rate-limit-storage";
 import { writeAuditLog } from "@/server/audit/log";
 import { getDb } from "@/server/db/client";
 import {
@@ -100,11 +106,14 @@ export function createAuth(options: CreateAuthOptions = {}) {
 
     user: {
       additionalFields: {
-        firstName: { type: "string", required: true, input: true },
-        lastName: { type: "string", required: true, input: true },
+        // input: false keeps these out of /api/auth/update-user; profile edits go
+        // through the validated, audited /api/me/profile service instead. Names
+        // are required by the DB, so the create hook below fills them in.
+        firstName: { type: "string", required: true, input: false, defaultValue: "" },
+        lastName: { type: "string", required: true, input: false, defaultValue: "" },
         role: { type: "string", required: false, input: false, defaultValue: "user" },
-        country: { type: "string", required: false, input: true },
-        phone: { type: "string", required: false, input: true },
+        country: { type: "string", required: false, input: false },
+        phone: { type: "string", required: false, input: false },
         timezone: { type: "string", required: false, input: false, defaultValue: "Africa/Lagos" },
         expectedSalaryDay: { type: "number", required: false, input: false },
         status: { type: "string", required: false, input: false, defaultValue: "active" },
@@ -118,7 +127,6 @@ export function createAuth(options: CreateAuthOptions = {}) {
 
     rateLimit: {
       enabled: true,
-      storage: "memory",
       window: 60,
       max: 100,
       customRules: {
@@ -127,11 +135,35 @@ export function createAuth(options: CreateAuthOptions = {}) {
         "/request-password-reset": { window: 60, max: 3 },
         "/send-verification-email": { window: 60, max: 3 },
       },
+      // Postgres-backed so limits are shared across serverless instances and
+      // survive process restarts.
+      customStorage: createPostgresAuthRateLimitStorage(db),
+    },
+
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        const violation = authPasswordPolicyViolation(ctx.path, ctx.body);
+        if (violation) {
+          throw APIError.from("BAD_REQUEST", { code: "PASSWORD_POLICY", message: violation });
+        }
+      }),
     },
 
     databaseHooks: {
       user: {
         create: {
+          before: async (user, context) => {
+            const responseBody =
+              context && typeof context.body === "object" && context.body !== null
+                ? (context.body as Record<string, unknown>)
+                : {};
+            const names = resolveSignupNames({
+              name: user.name ?? responseBody.name,
+              firstName: responseBody.firstName,
+              lastName: responseBody.lastName,
+            });
+            return { data: { ...user, firstName: names.firstName, lastName: names.lastName } };
+          },
           after: async (user) => {
             try {
               await writeAuditLog(db, {

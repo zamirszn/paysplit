@@ -1,0 +1,105 @@
+frame 6170:42537 'Frame 2147224312' 0,0 678x120
+frame 6170:42549 'Content' 0,120 678x507
+  frame 6170:42550 'Frame 2147224240' 24,0 509x92
+    instance 6170:42551 'Input' 0,0 248.5x92
+    instance 6170:42552 'Input' 260.5,0 248.5x92
+  frame 6170:42583 'Frame 2147224315' 24,24 630x459
+    frame 6517:12757 'Frame 2147224318' 0,0 630x86
+      frame 6517:12758 'Input field' 0,0 305x86
+        frame 6517:12759 'Input with label' 0,0 305x86
+          text 6517:12760 'Label' 0,0 83x20
+          frame 6517:12761 'Input' 0,26 305x60
+            frame 6517:12762 'Content' 14,18 277x24
+              text 6517:12763 'Text' 0,0 277x24
+        text 6517:12764 'Hint text' 0,76 320x20
+      frame 6517:12765 'Input field' 325,0 305x86
+        frame 6517:12766 'Input with label' 0,0 305x86
+          text 6517:12767 'Label' 0,0 49x20
+          frame 6517:12768 'Input' 0,26 305x60
+            frame 6517:12769 'Content' 14,18 277x24
+              text 6517:12770 'Text' 0,0 245x24
+              instance 6517:12771 'More options' 253,0 24x24
+        text 6517:12772 'Hint text' 0,76 320x20
+    frame 6170:42591 'Input field' 0,106 630x92
+      frame 6170:42592 'Input with label' 0,0 630x92
+        text 6170:42593 'Label' 0,0 125x20
+        frame 6170:42594 'Recipients' 0,26 630x66
+          frame 6170:42595 'Avatar and file upload' 0,0 310x66
+            frame 6170:42596 'Title' 12,12 242x42
+              instance 6170:42597 'Icon with Text' 0,0 42x42
+              frame 6170:42598 'Frame 2147224278' 50,0 192x42
+                text 6170:42599 'Move to Wallet' 0,0 192x22
+                text 6170:42600 'Screen description' 0,22 192x20
+            instance 6170:42601 'Radio' 274,12 24x24
+          frame 6170:42602 'Avatar and file upload' 320,0 310x66
+            frame 6170:42603 'Title' 12,12 242x42
+              instance 6170:42604 'Icon with Text' 0,0 42x42
+              frame 6170:42605 'Frame 2147224278' 50,0 192x42
+                text 6170:42606 'Send to Beneficiary' 0,0 192x22
+                text 6170:42607 'Screen description' 0,22 192x20
+            instance 6170:42608 'Radio' 274,12 24x24
+      text 6170:42609 'Hint text' 0,76 320x20
+    frame 6170:42610 'Input field' 0,218 630x86
+      frame 6170:42611 'Input with label' 0,0 630x86
+        text 6170:42612 'Label' 0,0 99x20
+        frame 6170:42613 'Input' 0,26 630x60
+          frame 6170:42614 'Content' 14,18 570x24
+            text 6170:42615 'Text' 0,0 570x24
+          instance 6170:42616 'More options' 592,18 24x24
+      text 6170:42617 'Hint text' 0,76 320x20
+    frame 6170:42618 'Input field' 0,324 630x135
+      frame 6170:42619 'Input with label' 0,0 630x135
+        text 6170:42620 'Label' 0,0 187x20
+        frame 6170:42621 'Content' 0,26 257x43
+          instance 6170:42622 'Tab / Outline Menu' 3,3 125x37
+          instance 6170:42623 'Tab / Outline Menu' 128,3 126x37
+        frame 6170:42624 'Input' 0,75 630x60
+          frame 6170:42625 'Content' 14,18 602x24
+            text 6170:42626 'Text' 0,0 602x24
+      text 6170:42627 'Hint text' 0,76 320x20
+    frame 6170:42628 'Frame 2147224316' 0,479 630x69
+      frame 6170:42629 'Input field' 0,0 305x69
+        frame 6170:42630 'Input with label' 0,0 305x69
+          text 6170:42631 'Label' 0,0 195x20
+          frame 6170:42632 'Input' 0,26 305x43
+            frame 6170:42633 'Content' 14,9.5 245x24
+              text 6170:42634 'Text' 0,0 245x24
+            instance 6170:42635 'More options' 267,9.5 24x24
+          frame 6170:42636 'Input' 0,75 630x60
+            frame 6170:42637 'Content' 14,18 602x24
+              text 6170:42638 'Text' 0,0 602x24
+        text 6170:42639 'Hint text' 0,76 320x20
+      frame 6170:42640 'Input field' 325,0 305x69
+        frame 6170:42641 'Input with label' 0,0 305x69
+          text 6170:42642 'Label' 0,0 119x20
+          frame 6170:42643 'Input' 0,26 305x43
+            frame 6170:42644 'Content' 14,9.5 245x24
+              text 6170:42645 'Text' 0,0 245x24
+            instance 6170:42646 'More options' 267,9.5 24x24
+          frame 6170:42647 'Input' 0,75 630x60
+            frame 6170:42648 'Content' 14,18 602x24
+              text 6170:42649 'Text' 0,0 602x24
+        text 6170:42650 'Hint text' 0,76 320x20
+  frame 6170:42651 'Buttons' 24,682 96x33
+    instance 6170:42652 'add' 6,8.5 16x16
+    text 6170:42653 'Add Rule' 30,6 60x21
+    instance 6170:42654 'Icon/Funnel' 124,10.5 16x16
+frame 6170:42655 'Pagination dot group' 295.5,574 88x10
+  frame 6170:42656 '_Pagination dot indicator' 0,0 10x10
+  frame 6170:42657 '_Pagination dot indicator' 26,0 10x10
+  frame 6170:42658 '_Pagination dot indicator' 52,0 10x10
+  frame 6170:42659 '_Pagination dot indicator' 78,0 10x10
+  frame 6170:42660 '_Pagination dot indicator' 68,8 10x10
+  frame 6170:42661 '_Pagination dot indicator' 28,8 10x10
+  frame 6170:42662 '_Pagination dot indicator' 28,8 10x10
+  frame 6170:42663 '_Pagination dot indicator' 28,8 10x10
+  frame 6170:42664 '_Pagination dot indicator' 28,8 10x10
+  frame 6170:42665 '_Pagination dot indicator' 28,8 10x10
+frame 6170:42666 '_Modal actions' 0,627 678x109
+  frame 6170:42667 'Divider-wrap' 0,0 678x25
+    vector 6170:42668 'Divider' 0,0 678x1
+  frame 6170:42669 'Content' 0,25 678x84
+    frame 6170:42670 'Button' 24,0 309x60
+      text 6170:42671 'Text' 138,18 33x24
+    frame 6170:42672 'Button' 24,0 630x60
+      text 6170:42673 'Text' 245,18 140x24

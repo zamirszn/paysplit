@@ -1,0 +1,81 @@
+frame 6640:7834 'content' 20,20 690x807
+  frame 6640:7835 'text' 148,467.7919921875 394x289.2080078125
+    frame 6640:7836 'Frame 2147223489' 145.39599609375,0 103.2080078125x103.2080078125
+      frame 6640:7837 'Group 1707478071' 20,20 63.2080078125x63.2080078125
+    frame 6640:7842 'Frame 2147223483' 0,127.2080078125 394x126
+      text 6640:7843 'Build products, scale your business with Paasa.' 0,0 394x66
+      text 6640:7844 'Select your role to continue. Select your role to continue. Select your role to continue.' 0,78 394x48
+    frame 6640:7845 'Frame 2147223488' 165,277.2080078125 64x12
+      ellipse 6640:7846 'Ellipse 2' 0,0 12x12
+      ellipse 6640:7847 'Ellipse 3' 26,0 12x12
+      ellipse 6640:7848 'Ellipse 4' 52,0 12x12
+frame 6640:7849 'Frame 2147223486' 20,20 1400x909
+  frame 6640:7850 'Header / Top Header' 0,0 1400x72
+    frame 6640:8054 'Brand' 32,21 240x30
+      instance 6640:8055 'forbidden' 0,0 30x30
+      text 6640:8056 'Wordmark' 39,5.5 61x19
+    frame 6640:7855 'Frame 47667' 1068,27 300x18
+      instance 6640:7856 'facebook' 206,0 18x18
+      instance 6640:7857 'instagram' 244,0 18x18
+      instance 6640:7858 'xrp-(xrp)' 282,0 18x18
+  frame 6640:7859 'content' 0,172 1400x565
+    frame 6640:7989 'Modal' 430,50 540x465
+      frame 6640:7990 '_Modal header' 0,0 540x96
+        frame 6640:7991 'Content' 0,0 540x76
+          instance 6640:7992 'Featured icon' 246,24 48x48
+          instance 6640:7993 'forbidden' 246,24 48x48
+          frame 6640:7994 'Text and supporting text' 24,24 492x52
+            text 6640:7995 'Text' 0,0 492x28
+            text 6640:7996 'Supporting text' 0,32 492x20
+        frame 6640:7997 'Button close X' 480,16 44x44
+          instance 6640:7998 'x-close' 10,10 24x24
+        frame 6640:7999 'Padding bottom' 0,76 540x20
+        vector 6640:8000 'Divider' 0,180 400x1
+      frame 6640:8001 'Content' 0,96 540x228
+        frame 6640:8002 'Form' 24,0 492x228
+          frame 6640:8003 'Form' 0,0 492x188
+            frame 6640:8004 'Input field' 0,0 492x86
+              frame 6640:8005 'Input with label' 0,0 492x86
+                text 6640:8006 'Label' 0,0 36x20
+                frame 6640:8007 'Input' 0,26 492x60
+                  frame 6640:8008 'Content' 14,18 464x24
+                    text 6640:8009 'Text' 0,0 464x24
+              text 6640:8010 'Hint text' 0,76 320x20
+            frame 6640:8011 'Input field' 0,102 492x86
+              frame 6640:8012 'Input with label' 0,0 492x86
+                text 6640:8013 'Label' 0,0 66x20
+                frame 6640:8014 'Input' 0,26 492x60
+                  frame 6640:8015 'Content' 14,18 432x24
+                    text 6640:8016 'Text' 0,0 432x24
+                  instance 6640:8017 'More options' 454,18 24x24
+              text 6640:8018 'Hint text' 0,76 320x20
+          frame 6640:8019 'Row' 0,208 492x20
+            frame 6640:8020 'Checkbox' 0,0 379x20
+              frame 6640:8021 'Input' 0,0 16x18
+                frame 6640:8022 '_Checkbox base' 0,2 16x16
+              frame 6640:8023 'Text and supporting text' 24,0 355x20
+                text 6640:8024 'Text' 0,0 355x20
+                text 6640:8025 'Supporting text' 0,20 320x20
+            frame 6640:8026 'Button' 379,0 113x20
+              text 6640:8027 'Text' 0,0 113x20
+      frame 6640:8028 '_Modal actions' 0,324 540x141
+        frame 6640:8029 'Divider-wrap' 0,32 540x25
+          vector 6640:8030 'Divider' 0,0 540x1
+        frame 6640:8031 'Content' 0,57 540x84
+          frame 6640:8032 'Button' 24,0 492x60
+            text 6640:8033 'Text' 215,18 62x24
+          text 6640:8034 'Don’t have an account? Create One' 135.5,72 269x24
+  frame 6640:7928 'Header / Top Header' 0,837 1400x72
+    frame 6640:7929 'Frame 47678' 32,25.5 300x21
+      text 6640:7930 'Paysplit 2026' 0,0 85x21
+      text 6640:7931 'Terms of Use' 95,0 83x21
+      text 6640:7932 'Privacy Policy' 188,0 88x21
+    frame 6640:7933 'Frame 47667' 185,26 300x20
+      instance 6640:7934 'facebook' 96,0 20x20
+      instance 6640:7935 'instagram' 140,0 20x20
+      instance 6640:7936 'xrp-(xrp)' 184,0 20x20
+    frame 6640:7937 'Frame 47677' 1068,25.5 300x21
+      frame 6640:7938 'Frame 47678' 136,0 70x21
+        instance 6640:7939 'global' 0,3.5 14x14
+        text 6640:7940 'English' 24,0 46x21
+      text 6640:7941 'United States' 216,0 84x21

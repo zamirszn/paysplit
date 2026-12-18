@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 
 import { writeAuditLog } from "@/server/audit/log";
 import { getDb } from "@/server/db/client";
@@ -10,7 +10,7 @@ import {
   type SplitRule,
   type SplitRuleStatus,
 } from "@/server/db/schema/destinations";
-import type { AppDb } from "@/server/db/types";
+import type { AppDb, DbExecutor, DbTransaction } from "@/server/db/types";
 import { isUniqueViolation } from "@/server/db/types";
 import {
   ConflictError,
@@ -120,8 +120,12 @@ function validateValue(
 }
 
 export function createRuleService({ db }: RuleServiceDeps) {
-  async function findOwned(userId: string, id: string): Promise<SplitRule> {
-    const [row] = await db
+  async function findOwnedWith(
+    executor: DbExecutor,
+    userId: string,
+    id: string,
+  ): Promise<SplitRule> {
+    const [row] = await executor
       .select()
       .from(splitRules)
       .where(
@@ -134,6 +138,18 @@ export function createRuleService({ db }: RuleServiceDeps) {
       .limit(1);
     if (!row) throw new NotFoundError("Split rule not found.");
     return row;
+  }
+
+  async function findOwned(userId: string, id: string): Promise<SplitRule> {
+    return findOwnedWith(db, userId, id);
+  }
+
+  /**
+   * Serialise capacity-sensitive mutations (activate/resume/update) per user
+   * so two concurrent activations cannot both pass the 100% guard.
+   */
+  async function lockUserRuleMutations(tx: DbTransaction, userId: string): Promise<void> {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`);
   }
 
   async function destinationFor(
@@ -228,11 +244,12 @@ export function createRuleService({ db }: RuleServiceDeps) {
 
   /** Active percentage rules may not exceed 100% in total (save-time guard). */
   async function assertPercentCapacity(
+    executor: DbExecutor,
     userId: string,
     excludeRuleId: string,
     percentBps: number,
   ): Promise<void> {
-    const rows = await db
+    const rows = await executor
       .select({ percentBps: splitRules.percentBps })
       .from(splitRules)
       .where(
@@ -251,26 +268,43 @@ export function createRuleService({ db }: RuleServiceDeps) {
     }
   }
 
-  async function setStatus(
+  async function transitionStatus(
     userId: string,
     id: string,
     from: SplitRuleStatus[],
     to: SplitRuleStatus,
     action: string,
+    options: { checkPercentCapacity?: boolean } = {},
   ): Promise<SplitRuleView> {
-    const existing = await findOwned(userId, id);
-
-    if (existing.status === to) {
-      return (await toViews([existing]))[0]!;
-    }
-    if (!from.includes(existing.status)) {
-      throw new ConflictError(
-        "INVALID_RULE_TRANSITION",
-        `A ${existing.status} rule cannot become ${to}.`,
-      );
-    }
-
     const updated = await db.transaction(async (tx) => {
+      await lockUserRuleMutations(tx, userId);
+
+      const [existing] = await tx
+        .select()
+        .from(splitRules)
+        .where(
+          and(
+            eq(splitRules.id, id),
+            eq(splitRules.userId, userId),
+            isNull(splitRules.deletedAt),
+          ),
+        )
+        .for("update")
+        .limit(1);
+      if (!existing) throw new NotFoundError("Split rule not found.");
+
+      if (existing.status === to) return existing;
+      if (!from.includes(existing.status)) {
+        throw new ConflictError(
+          "INVALID_RULE_TRANSITION",
+          `A ${existing.status} rule cannot become ${to}.`,
+        );
+      }
+
+      if (to === "active" && options.checkPercentCapacity && existing.method === "PERCENT") {
+        await assertPercentCapacity(tx, userId, id, existing.percentBps ?? 0);
+      }
+
       const [row] = await tx
         .update(splitRules)
         .set({ status: to, updatedAt: new Date() })
@@ -389,51 +423,56 @@ export function createRuleService({ db }: RuleServiceDeps) {
     },
 
     async update(userId: string, id: string, input: UpdateRuleInput): Promise<SplitRuleView> {
-      const existing = await findOwned(userId, id);
+      const updated = await db.transaction(async (tx) => {
+        await lockUserRuleMutations(tx, userId);
+        const existing = await findOwnedWith(tx, userId, id);
 
-      const patch: Partial<typeof splitRules.$inferInsert> = { updatedAt: new Date() };
-      if (input.name !== undefined) patch.name = normaliseName(input.name);
-      if (input.priority !== undefined) patch.priority = validatePriority(input.priority);
+        const patch: Partial<typeof splitRules.$inferInsert> = { updatedAt: new Date() };
+        if (input.name !== undefined) patch.name = normaliseName(input.name);
+        if (input.priority !== undefined) patch.priority = validatePriority(input.priority);
 
-      if (input.method !== undefined || input.fixedMinor !== undefined || input.percentBps !== undefined) {
-        const method = input.method ?? existing.method;
-        const value = validateValue(
-          method,
-          input.fixedMinor !== undefined ? input.fixedMinor : existing.fixedMinor,
-          input.percentBps !== undefined ? input.percentBps : existing.percentBps,
-        );
-        patch.method = method;
-        patch.fixedMinor = value.fixedMinor;
-        patch.percentBps = value.percentBps;
-      }
+        if (input.method !== undefined || input.fixedMinor !== undefined || input.percentBps !== undefined) {
+          const method = input.method ?? existing.method;
+          const value = validateValue(
+            method,
+            input.fixedMinor !== undefined ? input.fixedMinor : existing.fixedMinor,
+            input.percentBps !== undefined ? input.percentBps : existing.percentBps,
+          );
+          patch.method = method;
+          patch.fixedMinor = value.fixedMinor;
+          patch.percentBps = value.percentBps;
+        }
 
-      const nextMethod = (patch.method ?? existing.method) as SplitMethod;
-      const nextBps =
-        patch.percentBps !== undefined ? patch.percentBps : existing.percentBps;
-      if (existing.status === "active" && nextMethod === "PERCENT") {
-        await assertPercentCapacity(userId, id, nextBps ?? 0);
-      }
+        const nextMethod = (patch.method ?? existing.method) as SplitMethod;
+        const nextBps =
+          patch.percentBps !== undefined ? patch.percentBps : existing.percentBps;
+        if (existing.status === "active" && nextMethod === "PERCENT") {
+          await assertPercentCapacity(tx, userId, id, nextBps ?? 0);
+        }
 
-      const [updated] = await db
-        .update(splitRules)
-        .set(patch)
-        .where(
-          and(
-            eq(splitRules.id, id),
-            eq(splitRules.userId, userId),
-            isNull(splitRules.deletedAt),
-          ),
-        )
-        .returning();
-      if (!updated) throw new NotFoundError("Split rule not found.");
+        const [row] = await tx
+          .update(splitRules)
+          .set(patch)
+          .where(
+            and(
+              eq(splitRules.id, id),
+              eq(splitRules.userId, userId),
+              isNull(splitRules.deletedAt),
+            ),
+          )
+          .returning();
+        if (!row) throw new NotFoundError("Split rule not found.");
 
-      await writeAuditLog(db, {
-        action: "split_rule.updated",
-        actorUserId: userId,
-        actorRole: "user",
-        entityType: "split_rule",
-        entityId: id,
-        metadata: { fields: Object.keys(patch).filter((key) => key !== "updatedAt") },
+        await writeAuditLog(tx, {
+          action: "split_rule.updated",
+          actorUserId: userId,
+          actorRole: "user",
+          entityType: "split_rule",
+          entityId: id,
+          metadata: { fields: Object.keys(patch).filter((key) => key !== "updatedAt") },
+        });
+
+        return row;
       });
 
       return (await toViews([updated]))[0]!;
@@ -441,24 +480,20 @@ export function createRuleService({ db }: RuleServiceDeps) {
 
     async activate(userId: string, id: string): Promise<SplitRuleView> {
       await requireEligibleForActivation(userId);
-      const existing = await findOwned(userId, id);
-      if (existing.method === "PERCENT") {
-        await assertPercentCapacity(userId, id, existing.percentBps ?? 0);
-      }
-      return setStatus(userId, id, ["draft", "paused"], "active", "split_rule.activated");
+      return transitionStatus(userId, id, ["draft", "paused"], "active", "split_rule.activated", {
+        checkPercentCapacity: true,
+      });
     },
 
     async pause(userId: string, id: string): Promise<SplitRuleView> {
-      return setStatus(userId, id, ["active"], "paused", "split_rule.paused");
+      return transitionStatus(userId, id, ["active"], "paused", "split_rule.paused");
     },
 
     async resume(userId: string, id: string): Promise<SplitRuleView> {
       await requireEligibleForActivation(userId);
-      const existing = await findOwned(userId, id);
-      if (existing.method === "PERCENT") {
-        await assertPercentCapacity(userId, id, existing.percentBps ?? 0);
-      }
-      return setStatus(userId, id, ["paused"], "active", "split_rule.resumed");
+      return transitionStatus(userId, id, ["paused"], "active", "split_rule.resumed", {
+        checkPercentCapacity: true,
+      });
     },
 
     async remove(userId: string, id: string): Promise<{ id: string }> {

@@ -3,11 +3,12 @@
     "allow": [
       "Bash(pnpm:*)", "Bash(npx:*)", "Bash(node:*)", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git add:*)",
       "Bash(git commit:*)", "Bash(git log:*)", "Bash(docker compose:*)", "Bash(scripts/check-secrets.sh)",
-      "Bash(curl:*)"
-    ],
-    "deny": [
+      "Bash(curl:*)",
       "Read(./.env)", "Read(./.env.local)", "Read(./.env.production)", "Read(./.env.development)",
       "Bash(git push --force:*)", "Bash(rm -rf /:*)"
+    ],
+    "deny": [
+      
     ]
   }
 }

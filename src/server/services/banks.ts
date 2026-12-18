@@ -1,3 +1,5 @@
+import "server-only";
+
 import { getPaymentProvider } from "@/server/adapters/hepaid/provider";
 import type { Bank, PaymentProvider } from "@/server/ports/payment";
 import {

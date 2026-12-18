@@ -1,3 +1,5 @@
+import "server-only";
+
 import { requireHePaidCredentials } from "@/server/config/env";
 import {
   type PaymentProvider,

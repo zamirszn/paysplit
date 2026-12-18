@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import type { WalletView } from "@/server/services/wallets";
 import { dateLabel, naira, bpsToPercentNumber } from "@/lib/format";
-import { CategoryChip, categoryStyle } from "./category";
+import { CategoryChip, CategoryIcon, categoryStyle } from "./category";
 import { ProgressBar } from "./progress-bar";
 
 export function WalletCard({ wallet }: { wallet: WalletView }) {
@@ -18,10 +18,10 @@ export function WalletCard({ wallet }: { wallet: WalletView }) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <span
-            className={`grid size-11 place-items-center rounded-lg bg-white/80 text-sm font-semibold ${style.fg}`}
+            className={`grid size-11 shrink-0 place-items-center rounded-lg text-white ${style.iconBg}`}
             aria-hidden
           >
-            {style.label.slice(0, 1)}
+            <CategoryIcon category={wallet.category} className="size-5" />
           </span>
           <div>
             <h3 id={`wallet-${wallet.id}-name`} className="text-[15px] font-semibold">
@@ -49,7 +49,7 @@ export function WalletCard({ wallet }: { wallet: WalletView }) {
         <span className="text-[#555653]">Created: {dateLabel(wallet.createdAt)}</span>
         <Link
           href={`/destinations/wallets/${wallet.id}`}
-          className="inline-flex items-center gap-1 font-medium text-foreground hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 rounded-md px-1 font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           View wallet <ArrowRight className="size-3.5" aria-hidden />
         </Link>
@@ -63,21 +63,23 @@ export function WalletMiniRow({ wallet }: { wallet: WalletView }) {
   return (
     <Link
       href={`/destinations/wallets/${wallet.id}`}
-      className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 ${style.bg} transition-opacity hover:opacity-90`}
+      className={`flex min-h-[60px] items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${style.bg}`}
     >
-      <span className="flex min-w-0 items-center gap-2.5">
+      <span className="flex min-w-0 items-center gap-3">
         <span
-          className={`grid size-9 shrink-0 place-items-center rounded-lg bg-white/80 text-xs font-semibold ${style.fg}`}
+          className={`grid size-10 shrink-0 place-items-center rounded-lg text-white ${style.iconBg}`}
           aria-hidden
         >
-          {style.label.slice(0, 1)}
+          <CategoryIcon category={wallet.category} className="size-5" />
         </span>
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium">{wallet.name}</span>
           <span className="block text-xs text-[#555653]">{style.label}</span>
         </span>
       </span>
-      <span className="shrink-0 text-sm font-semibold">{naira(wallet.balanceMinor)}</span>
+      <span className="shrink-0 text-[15px] font-semibold tracking-[-0.02em]">
+        {naira(wallet.balanceMinor)}
+      </span>
     </Link>
   );
 }

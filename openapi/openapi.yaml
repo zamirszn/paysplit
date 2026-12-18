@@ -2053,8 +2053,9 @@ paths:
       operationId: schedulerTick
       summary: Scheduler tick (GitHub Action, bearer CRON_SECRET)
       description: >-
-        Auto-splits eligible unexecuted credits, submits held transfers, then
-        reconciles pending/uncertain transfers before any retry.
+        Auto-splits eligible unexecuted credits, submits held transfers,
+        reconciles pending/uncertain transfers before any retry, and purges
+        stale unprovisioned KYC identity ciphertext.
       security:
         - cronBearer: []
       responses:
@@ -2079,6 +2080,9 @@ paths:
                         type: integer
                       reconciled:
                         type: integer
+                      kycPurged:
+                        type: integer
+                        description: Stale unprovisioned KYC ciphertexts purged this tick.
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":

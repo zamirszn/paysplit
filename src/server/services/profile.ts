@@ -1,3 +1,5 @@
+import "server-only";
+
 import { eq } from "drizzle-orm";
 
 import { writeAuditLog } from "@/server/audit/log";

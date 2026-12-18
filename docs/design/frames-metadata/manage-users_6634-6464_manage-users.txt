@@ -1,0 +1,201 @@
+frame 6634:6465 'Navigation' 0,0 1440x63
+  frame 6634:6466 'Brand' 36,16.5 216x30
+    instance 6634:6467 'forbidden' 0,0 30x30
+    text 6634:6468 'Wordmark' 39,5.5 61x19
+  frame 6634:6469 'Dashboard navigation' 479,0.5 482x62
+    text 6634:6470 'Wordmark' 80,36 95x24
+    frame 6634:6471 'Primary navigation' 97,-1 288x63
+      frame 6634:6472 'Transactions' 0,9 87x45
+        text 6634:6473 'Label' 12,14 63x17
+      frame 6634:6474 'Dashboard' 87,0 122x63
+        text 6634:6475 'Label' 12,23 98x17
+      frame 6634:6476 'My Wallet' 152,9 61x45
+        text 6634:6477 'Label' 12,14 37x17
+      frame 6634:6478 'Nav link / State=Default' 238,0 62x45
+        text 6634:6479 'Label' 0,14 55x17
+      frame 6634:6480 'Split Rules' 209,9 79x45
+        text 6634:6481 'Label' 12,14 55x17
+      frame 6634:6482 'Nav link / State=Default' 397,0 53x45
+        text 6634:6483 'Label' 0,14 53x17
+  frame 6634:6484 'Utilities' 1188,11.5 216x40
+    frame 6634:6485 'Search' 8,0 40x40
+      frame 6634:6486 'search' 10,10 20x20
+    frame 6634:6488 'Notifications' 60,0 40x40
+      instance 6634:6489 'Notification icon' 10,10 20x20
+    frame 6634:6490 'Profile' 112,0 104x40
+      ellipse 6634:6491 'Avatar' 12,8.5 23x23
+      text 6634:6492 'Name' 43,11.5 49x17
+frame 6634:6493 'Overview' 0,63 1440x100
+  frame 6634:6494 'Welcome and actions' 36,20 1368x60
+    frame 6634:6495 'Greting' 0,0 826x60
+      text 6634:6496 'Users' 0,0 826x32
+      frame 6634:6497 'Breadcrumbs' 0,40 299x20
+        text 6634:6498 'Dashboard' 0,0 74x20
+        text 6634:6499 '/' 82,0 6x20
+        text 6634:6500 'Manage Users' 96,0 98x20
+        text 6634:6501 '/' 202,0 6x20
+        text 6634:6502 'Manage Users' 94,0 96x20
+        text 6634:6503 '/' 198,0 6x20
+        text 6634:6504 'Samuel Osie' 216,0 83x20
+    frame 6634:6505 'Period and export' 1223,0 145x60
+      frame 6634:6506 'Control' 0,0 156x40
+        instance 6634:6507 'Export icon' 16,12 16x16
+        text 6634:6508 'Label' 40,11.5 100x17
+      frame 6634:6509 'Export action' 0,0 145x60
+        instance 6634:6510 'Export icon' 16,22 16x16
+        text 6634:6511 'Action label' 40,21 89x18
+frame 6634:6512 'Overview' 0,163 1440x438
+  frame 6640:8582 'Frame 1707478189' 36,20 1368x149
+    frame 6640:8583 'Frame 2147223985' 24,24 577x101
+      frame 6640:8584 'Display Picture' 0,11 79x79
+      frame 6640:8585 'Frame 1707478194' 91,0 486x101
+        frame 6640:8586 'Frame 2147224171' 0,20 241x25
+          frame 6640:8587 'Frame 2147223986' 0,0.5 174x24
+            text 6640:8588 'Text' 0,0 174x24
+            frame 6640:8589 'Auto Layout Horizontal' 163,0 63.00083923339844x26.25015640258789
+              instance 6640:8590 'star' 5.500612735748291,0 26.25015640258789x26.25015640258789
+              text 6640:8591 '1.2 km' -1.8189894035458565e-12,0.00021579604072030634 44x22
+              text 6640:8592 '|' -1.8189894035458565e-12,0.00021579604072030634 4x22
+              text 6640:8593 '4.9' 37.00083923339844,0.1250782012939453 26x26
+              text 6640:8594 '(2.3k)' 38.06214141845703,0.00021579604072030634 52x26
+          instance 6640:8595 'Badge' 186,0 55x25
+        frame 6640:8596 'Frame 2147224172' 0,57 486x24
+          text 6640:8597 'Text' 0,0 233x24
+          text 6640:8598 'Text' 245,0 103x24
+          text 6640:8599 'Text' 360,0 126x24
+    frame 6640:8600 'Frame 1707478193' 1227,24 117x24
+      instance 6640:8601 'edit' 93,0 24x24
+      instance 6640:8602 'pause' -3,4.5 24x24
+      frame 6640:8603 'Buttons' 39,0 78x33
+        text 6640:8604 'Close Job' 12,8 54x17
+        instance 6640:8605 'arrow-right' 70,9.5 14x14
+  frame 6634:6537 'Financial metrics' 36,189 1368x168
+    frame 6634:6538 'Metric' 0,0 327x168
+      frame 6634:6539 'Heading' 20,20 287x19
+        text 6634:6540 'Title' 0,0 98x19
+        instance 6634:6541 'More options' 269,0.5 18x18
+      instance 6634:6542 'Metric amount' 20,43 287x80
+      frame 6634:6543 'Growth' 20,127 287x17
+        text 6634:6544 'Growth label' 0,0 261x17
+        text 6634:6545 'Growth' 297.6666564941406,0 105x17
+    frame 6634:6546 'Metric' 347,0 327x168
+      frame 6634:6547 'Heading' 20,20 287x19
+        text 6634:6548 'Title' 0,0 149x19
+        instance 6634:6549 'More options' 269,0.5 18x18
+      instance 6634:6550 'Metric amount' 20,43 287x80
+      frame 6634:6551 'Growth' 20,127 287x17
+        text 6634:6552 'Growth label' 0,0 132x17
+        frame 6634:6553 'Growth amount' 177,0 110x17
+          frame 6634:6554 'arrow-up' 0,1 15x15
+          text 6634:6556 'Percentage' 19,0 91x17
+    frame 6634:6557 'Metric' 694,0 327x168
+      frame 6634:6558 'Heading' 20,20 287x19
+        text 6634:6559 'Title' 0,0 123x19
+        instance 6634:6560 'More options' 269,0.5 18x18
+      instance 6634:6561 'Metric amount' 20,43 287x80
+      frame 6634:6562 'Growth' 20,127 287x17
+        text 6634:6563 'Growth label' 0,0 128x17
+        frame 6634:6564 'Growth amount' 177,0 110x17
+          frame 6634:6565 'arrow-up' 0,1 15x15
+          text 6634:6567 'Percentage' 19,0 91x17
+    frame 6634:6568 'Metric' 1041,0 327x168
+      frame 6634:6569 'Heading' 20,20 287x19
+        text 6634:6570 'Title' 0,0 163x19
+        instance 6634:6571 'More options' 269,0.5 18x18
+      instance 6634:6572 'Metric amount' 20,43 287x80
+      frame 6634:6573 'Growth' 20,127 287x17
+        text 6634:6574 'Growth label' 0,0 199x17
+        frame 6634:6575 'Growth amount' 199,0 106x17
+          frame 6634:6576 'arrow-up' 0,1 15x15
+          text 6634:6578 'Percentage' 0,0 106x17
+  frame 6634:6579 'Table tools' 36,377 1368x41
+    frame 6634:6580 'Content' 16,-1 500x43
+      instance 6634:6581 'Tab / Outline Menu' 3,3 109x37
+      instance 6634:6582 'Tab / Outline Menu' 112,3 54x37
+      instance 6634:6583 'Tab / Outline Menu' 166,3 72x37
+      instance 6638:6889 'Tab / Outline Menu' 238,3 99x37
+      instance 6634:6584 'Tab / Outline Menu' 337,3 160x37
+    frame 6634:6586 'Export action' 1211,2 141x37
+      instance 6634:6587 'Export icon' 14,10.5 16x16
+      text 6634:6588 'Action label' 38,9.5 89x18
+frame 6640:6929 'Dashboard panels' 20,601 1400x569
+  frame 6640:6930 'Transactions and account' 16,16 1368x533
+    frame 6640:6931 'Account overview' 0,0 420x533
+      frame 6640:6950 'My card' 0,0 420x533
+        frame 6640:6951 'Heading' 8,8 404x34
+          text 6640:6952 'Title' 20,12 134x22
+          instance 6640:6953 'More options' 366,14 18x18
+        frame 6640:6954 'Frame 2147224324' 8,58 404x218
+          frame 6640:6955 'Frame 2147224310' 15,15 374x188
+            frame 6640:6956 'Detail' 0,0 374x78
+              frame 6640:6957 'Frame 2147224311' 0,0 232x78
+                text 6640:6958 'Label' 0,0 113x20
+                text 6640:6959 'Label' 0,20 232x58
+              instance 6640:6960 'copy' 350,0 24x24
+            frame 6640:6961 'Detail' 0,90 374x43
+              text 6640:6962 'Label' 0,0 99x20
+              text 6640:6963 'Label' 0,20 83x23
+            frame 6640:6964 'Detail' 0,145 374x43
+              text 6640:6965 'Label' 0,0 76x20
+              text 6640:6966 'Label' 0,20 181x23
+            frame 6640:6967 'Detail' 0,145 374x43
+              text 6640:6968 'Label' 0,0 70x20
+              text 6640:6969 'Label' 0,20 63x23
+        frame 6640:6970 'Heading' 8,292 404x34
+          text 6640:6971 'Title' 20,6 112x22
+          instance 6640:6972 'More options' 364,7 20x20
+        frame 6640:7365 'Frame 2147224325' 8,342 404x183
+          frame 6640:7366 'Frame 2147224310' 15,15 374x153
+            frame 6640:7372 'Detail' 0,0 374x43
+              text 6640:7373 'Label' 0,0 94x20
+              text 6640:7374 'Label' 0,20 132x23
+            frame 6640:8490 'Detail' 0,55 374x43
+              text 6640:8491 'Label' 0,0 100x20
+              text 6640:8492 'Label' 0,20 132x23
+            frame 6640:7375 'Detail' 0,110 374x43
+              text 6640:7376 'Label' 0,0 171x20
+              text 6640:7377 'Label' 0,20 80x23
+            frame 6640:7378 'Detail' 0,145 374x43
+              text 6640:7379 'Label' 0,0 70x20
+              text 6640:7380 'Label' 0,20 63x23
+      frame 6640:7010 'Wallet account' 0,574 367x144
+        text 6640:7011 'Label' 20,20 125x26
+        frame 6640:7012 'Frame 2147224310' 20,66 327x58
+          frame 6640:7013 'Detail' 0,0 327x23
+            text 6640:7014 'Label' 0,1.5 87x20
+            text 6640:7015 'Label' 220,0 107x23
+          frame 6640:7016 'Detail' 0,35 327x23
+            text 6640:7017 'Label' 0,1.5 44x20
+            text 6640:7018 'Label' 261,0 66x23
+          frame 6640:7019 'Detail' 0,70 327x23
+            text 6640:7020 'Label' 0,1.5 50x20
+            text 6640:7021 'Label' 112,0 215x23
+    frame 6640:7022 'Transaction history' 436,0 932x219
+      frame 6640:7073 'Table tools' 8,8 916x41
+        text 6640:7074 'Title' 16,9.5 884x22
+        text 6640:7401 'Title' 737,9.5 163x22
+        frame 6640:7078 'Filter' 735,0.5 165x40
+          frame 6640:7079 'Frame 2147224278' 2,2 33x36
+            text 6640:7080 'Label' 8,9.5 17x17
+          frame 6640:7081 'Frame 2147224279' 35,2 57x36
+            text 6640:7082 'Label' 8,9.5 41x17
+          frame 6640:7083 'Frame 2147224277' 92,2 71x36
+            text 6640:7084 'Label' 8,9.5 55x17
+      frame 6640:7191 'Frame 2147224322' 8,59 916x152
+        frame 6640:7192 'Frame 2147224271' 15,15 886x122
+          frame 6640:7193 'Description' 0,0 886x57
+            frame 6640:7194 'Frame 2147224277' 0,5 706x47
+              text 6640:7195 'Label' 0,0 119x23
+              text 6640:7196 'Label' 0,27 706x20
+            frame 6640:7412 'Frame 2147224278' 710,4 176x49
+              instance 6640:7415 'Badge' 110,0 66x25
+              text 6640:7414 'Label' 0,29 176x20
+          frame 6640:7198 'Description' 0,67 886x55
+            frame 6640:7199 'Frame 2147224277' 0,4 816x47
+              text 6640:7200 'Label' 0,0 34x23
+              text 6640:7201 'Label' 0,27 816x20
+            instance 6640:7407 'Badge' 820,15 66x25
+        rounded-rectangle 6640:7208 'Divider' 15,155 886x1
+        frame 6640:7209 'Session' 15,176 886x20
+          text 6640:7210 'Label' 0,0 336x20
+          text 6640:7211 'Label' 760,0 126x20

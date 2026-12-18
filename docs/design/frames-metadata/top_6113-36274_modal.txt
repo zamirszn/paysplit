@@ -1,0 +1,51 @@
+frame 6113:36398 'Frame 2147224312' 0,0 678x120
+frame 6113:36348 'Content' 0,120 678x264
+  frame 6113:36349 'Frame 2147224240' 24,0 509x92
+    instance 6113:36350 'Input' 0,0 248.5x92
+    instance 6113:36351 'Input' 260.5,0 248.5x92
+  frame 6113:36352 'Text and supporting text' 24,0 630x28
+    text 6113:36353 'Text' 0,0 630x28
+    text 6113:36354 'Supporting text' 0,32 630x20
+  frame 6113:36425 'Input field' 24,48 630x86
+    frame 6113:36426 'Input with label' 0,0 630x86
+      text 6113:36427 'Label' 0,0 63x20
+      frame 6113:36428 'Input' 0,26 630x60
+        frame 6113:36429 'Content' 14,18 602x24
+          text 6113:36430 'Text' 0,0 602x24
+    text 6113:36431 'Hint text' 0,76 320x20
+  frame 6113:36460 'Frame 2147224313' 24,154 630x86
+    frame 6113:36433 'Input field' 0,0 305x86
+      frame 6113:36434 'Input with label' 0,0 305x86
+        text 6113:36435 'Label' 0,0 157x20
+        frame 6113:36436 'Input' 0,26 305x60
+          frame 6113:36437 'Content' 14,18 277x24
+            text 6113:36438 'Text' 0,0 277x24
+          instance 6113:36439 'More options' 267,18 24x24
+      text 6113:36440 'Hint text' 0,76 320x20
+    frame 6113:36447 'Input field' 325,0 305x86
+      frame 6113:36448 'Input with label' 0,0 305x86
+        text 6113:36449 'Label' 0,0 143x20
+        frame 6113:36450 'Input' 0,26 305x60
+          frame 6113:36451 'Content' 14,18 245x24
+            text 6113:36452 'Text' 0,0 245x24
+          instance 6113:36453 'More options' 267,18 24x24
+      text 6113:36454 'Hint text' 0,76 320x20
+frame 6113:36366 'Pagination dot group' 295.5,574 88x10
+  frame 6113:36367 '_Pagination dot indicator' 0,0 10x10
+  frame 6113:36368 '_Pagination dot indicator' 26,0 10x10
+  frame 6113:36369 '_Pagination dot indicator' 52,0 10x10
+  frame 6113:36370 '_Pagination dot indicator' 78,0 10x10
+  frame 6113:36371 '_Pagination dot indicator' 68,8 10x10
+  frame 6113:36372 '_Pagination dot indicator' 28,8 10x10
+  frame 6113:36373 '_Pagination dot indicator' 28,8 10x10
+  frame 6113:36374 '_Pagination dot indicator' 28,8 10x10
+  frame 6113:36375 '_Pagination dot indicator' 28,8 10x10
+  frame 6113:36376 '_Pagination dot indicator' 28,8 10x10
+frame 6113:36403 '_Modal actions' 0,384 678x109
+  frame 6113:36404 'Divider-wrap' 0,0 678x25
+    vector 6113:36405 'Divider' 0,0 678x1
+  frame 6113:36406 'Content' 0,25 678x84
+    frame 6113:36407 'Button' 24,0 177.5x60
+      text 6113:36408 'Text' 67.25,18 43x24
+    frame 6113:36409 'Button' 24,0 630x60
+      text 6113:36410 'Text' 208,18 214x24

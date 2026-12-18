@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/server/auth/session";
 import { walletCategoryEnum } from "@/server/db/schema/destinations";
 import { assertSameOrigin, handle, parseJson } from "@/server/http/handler";
+import { parseQuery } from "@/server/http/query";
 import { getWalletService } from "@/server/services/wallets";
 
 const minorString = z
@@ -17,12 +18,19 @@ const createWalletSchema = z.object({
   description: z.string().trim().max(500).nullable().optional(),
 });
 
+const listWalletsQuerySchema = z.object({
+  includeArchived: z.enum(["true", "false"]).optional(),
+});
+
 export async function GET(request: Request): Promise<Response> {
   return handle(request, async () => {
     const user = await requireUser(request);
-    const includeArchived =
-      new URL(request.url).searchParams.get("includeArchived") === "true";
-    return { wallets: await getWalletService().list(user.id, { includeArchived }) };
+    const query = parseQuery(request, listWalletsQuerySchema);
+    return {
+      wallets: await getWalletService().list(user.id, {
+        includeArchived: query.includeArchived === "true",
+      }),
+    };
   });
 }
 

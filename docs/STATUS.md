@@ -298,7 +298,9 @@ confirmed `@talentnation.ai` sender address.
 - The ledger refuses negative balances, but Phase 5 must still compute `available = min(credit, salary balance)` under lock so
   underfunded rules are skipped (`SKIP_INSUFFICIENT`) rather than failing the whole run.
 - Approved users keep the AES-256-GCM BVN/NIN ciphertext until their salary account is reserved (HePaid requires the raw
-  number). A purge/re-verification policy for never-provisioned users is Phase 8 hardening (ADR-014).
+  number). The scheduler tick purges the ciphertext for APPROVED users with no virtual account 30 days after their last KYC
+  update (`src/server/jobs/kyc-purge.ts`), keeping HMAC/last4/status and appending a KYC event + audit log. A purged user who
+  later provisions gets a re-verification error; re-submitting the same identity via `POST /api/kyc/identity` restores it (ADR-014).
 - HePaid flows (VA reservation, webhook delivery, transfer) are implemented from docs and unit/integration-tested with port
   fakes only; live sandbox verification awaits `HEPAID_SECRET_KEY` and `HEPAID_WEBHOOK_SECRET`.
 - Salary credits use `amountPaid` when the provider reports less than `amount`; split allocation budgets only from

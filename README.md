@@ -43,7 +43,7 @@ GitHub Actions (5 min) ─► /api/internal/tick ─► catch-up splits · submi
 ```
 
 Deeper design notes: [`docs/01-ARCHITECTURE.md`](docs/01-ARCHITECTURE.md),
-[`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs 001–018).
+[`docs/DECISIONS.md`](docs/DECISIONS.md) (ADRs 001–019).
 
 ## Quick start
 
@@ -66,6 +66,8 @@ silently pretending they were sent. Set `SMTP_PASSWORD` and `DEV_EMAIL_SINK` to 
 | Name | Purpose | Where to get it |
 |---|---|---|
 | `APP_URL` | Public app URL (links, origin checks) | your deployment |
+| `NODE_ENV` | Runtime mode (`development`, `test` or `production`; default `development`) | platform / local |
+| `LOG_LEVEL` | pino log level (`fatal`…`silent`; default `info`) | optional |
 | `BETTER_AUTH_SECRET` | Session/auth signing secret | `openssl rand -base64 32` |
 | `BETTER_AUTH_URL` | Auth base URL (usually same as `APP_URL`) | your deployment |
 | `DATABASE_URL` | Postgres connection (Neon pooled `-pooler` for the app) | Neon / local Docker |
@@ -74,10 +76,10 @@ silently pretending they were sent. Set `SMTP_PASSWORD` and `DEV_EMAIL_SINK` to 
 | `HMAC_KEY` | 32-byte base64 key for BVN/NIN hashing | `openssl rand -base64 32` |
 | `CRON_SECRET` | Bearer token for `POST /api/internal/tick` | `openssl rand -hex 32` |
 | `HEPAID_SECRET_KEY` / `HEPAID_BASE_URL` / `HEPAID_WEBHOOK_SECRET` | Payments sandbox | HePaid docs / assessment brief |
-| `DOJAH_APP_ID` / `DOJAH_PUBLIC_KEY` / `DOJAH_SECRET_KEY` / `DOJAH_WEBHOOK_SECRET` / `DOJAH_BASE_URL` | KYC sandbox | Dojah dashboard |
+| `DOJAH_APP_ID` / `DOJAH_SECRET_KEY` / `DOJAH_WEBHOOK_SECRET` / `DOJAH_BASE_URL` | KYC sandbox (webhook secret not required for the direct REST path) | Dojah dashboard |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Transactional email (ZeptoMail) | assessment brief |
 | `DEV_EMAIL_SINK` | Non-prod: redirect all outbound email here | local dev |
-| `ADMIN_EMAIL` / `ADMIN_INITIAL_PASSWORD` | Seeded admin account | you choose (password ≥ 12 chars) |
+| `ADMIN_EMAIL` / `ADMIN_INITIAL_PASSWORD` / `ADMIN_FIRST_NAME` / `ADMIN_LAST_NAME` | Seeded admin account (names optional; default `PaySplit` / `Admin`) | you choose (password ≥ 12 chars) |
 
 Never commit `.env.local`. `scripts/check-secrets.sh` runs pre-commit and in CI.
 
@@ -164,9 +166,9 @@ E2E_EMAIL=demo@paysplit.local E2E_PASSWORD='<same>' pnpm test:e2e
 ## Known limitations & assumptions
 
 - **Salary identification:** all credits to the dedicated virtual account are treated as salary (ADR-005).
-- **HePaid sandbox:** test environment only. The test key is configured and **live-verified** for product identity,
-  balances, the bank list (374 banks) and virtual-account create/get — a live VA reserved `Active` on Monnify. The
-  gateway truncates the per-account `accountName` to `"PAY"`, so the UI prefers the VA-level name. Name enquiry
+- **HePaid sandbox:** test environment only. The test key is configured and **live-verified** (2026-12-16) for product
+  identity, balances, the bank list (374 banks) and virtual-account create/get — a live VA reserved `Active` on Monnify.
+  The gateway truncates the per-account `accountName` to `"PAY"`, so the UI prefers the VA-level name. Name enquiry
   rejects the reserved numbers (`422 invalid_recipient`), so **transfers and transfer webhooks are not yet
   live-verified**; they need a resolvable test recipient. Fees/timing/reversal remain unverified.
 - **HePaid webhooks:** HePaid's self-sign-up is closed; console access to the `TN Build` organisation (which owns the
@@ -179,11 +181,14 @@ E2E_EMAIL=demo@paysplit.local E2E_PASSWORD='<same>' pnpm test:e2e
   planner. It is excluded from "salary paid", emits no user notification and is labelled test activity (ADR-018). It
   does **not** exercise the provider confirmation flow.
 - **KYC:** direct Dojah REST lookups + liveness rather than the hosted widget (no dashboard flow setup required).
-  Dojah sandbox lookups and liveness are live-verified (`scripts/live-verify-dojah.ts`); sandbox liveness always passes
-  for the test identities, so real liveness quality awaits production credentials.
-- **Email:** ZeptoMail SMTP is implemented and unit-tested; a live auth send awaits `SMTP_PASSWORD`.
-- **Ledger DB role separation** and a purge policy for never-provisioned KYC ciphertext are hardening items
-  (ADR-012/014).
+  Dojah sandbox lookups and liveness/selfie verification are live-verified (`scripts/live-verify-dojah.ts`, 2026-12-18);
+  the sandbox accepts a placeholder image and always passes liveness for the test identities, so real liveness quality
+  awaits production credentials (see `docs/provider-notes/dojah.md` §9).
+- **Email:** ZeptoMail SMTP is live-verified (2026-12-18): STARTTLS on 587 and a live authenticated send through the
+  adapter (`scripts/live-verify-zeptomail.ts`; see `docs/provider-notes/zeptomail.md` §4). SMTP has no delivery
+  webhooks, so the outbox only tracks local attempts/errors.
+- **Ledger DB role separation** remains a hardening item (ADR-012). Never-provisioned KYC ciphertext is purged by the
+  scheduler tick 30 days after approval; a purged user must re-verify before reserving a salary account (ADR-014).
 - Figma was accessed via a duplicated, MCP-readable copy; a few secondary states (empty/error) are composed from
   the same tokens rather than captured frames.
 - **HePaid webhook secret not configured on the live deployment** (`HEPAID_WEBHOOK_SECRET` is empty), so live

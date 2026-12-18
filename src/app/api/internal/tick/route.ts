@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { env } from "@/server/config/env";
 import { getDb } from "@/server/db/client";
 import { handle } from "@/server/http/handler";
+import { purgeUnprovisionedKycCiphertexts } from "@/server/jobs/kyc-purge";
 import { getSplitService } from "@/server/services/splits";
 import { getNotificationService } from "@/server/services/notifications";
 import { getTransferService } from "@/server/services/transfers";
@@ -25,7 +26,9 @@ function bearerMatches(header: string | null, secret: string): boolean {
  * 2. auto-split confirmed credits that had no rules/KYC at credit time;
  * 3. submit held beneficiary transfers;
  * 4. reconcile in-flight/uncertain transfers before any retry;
- * 5. emit the previous month's split summaries and send queued notification
+ * 5. purge encrypted BVN/NIN ciphertext for stale approved users who never
+ *    provisioned a salary account;
+ * 6. emit the previous month's split summaries and send queued notification
  *    emails (skipped until SMTP is configured, so nothing is lost).
  */
 export async function POST(request: Request): Promise<Response> {
@@ -39,6 +42,10 @@ export async function POST(request: Request): Promise<Response> {
     const events = await reprocessPendingEvents(getDb(), 20);
     const executed = await getSplitService().runEligibleAutoSplits(20);
     const transfers = await getTransferService().processPending(10);
+    const kycPurged = await purgeUnprovisionedKycCiphertexts(getDb(), {
+      now: new Date(),
+      limit: 100,
+    });
 
     const notificationService = getNotificationService();
     const summaries = await notificationService.runMonthlySummaries(new Date(), 20);
@@ -46,6 +53,13 @@ export async function POST(request: Request): Promise<Response> {
       ? await notificationService.processEmails(20)
       : { sent: 0, failed: 0, skipped: true as const };
 
-    return { events, executed, ...transfers, summaries, notifications };
+    return {
+      events,
+      executed,
+      ...transfers,
+      kycPurged: kycPurged.purged,
+      summaries,
+      notifications,
+    };
   });
 }

@@ -1,0 +1,68 @@
+frame 6170:45280 'Frame 2147224312' 0,0 678x96
+frame 6170:45292 'Content' 0,96 678x266
+  frame 6170:45293 'Frame 2147224240' 24,0 509x92
+    instance 6170:45294 'Input' 0,0 248.5x92
+    instance 6170:45295 'Input' 260.5,0 248.5x92
+  frame 6170:45296 'Frame 2147224315' 24,24 630x218
+    frame 6170:45460 'Frame 2147224318' 0,0 630x86
+      frame 6437:12508 'Input field' 0,0 305x86
+        frame 6437:12509 'Input with label' 0,0 305x86
+          text 6437:12510 'Label' 0,0 96x20
+          frame 6437:12511 'Input' 0,26 305x60
+            frame 6437:12512 'Content' 14,18 277x24
+              text 6437:12513 'Text' 0,0 277x24
+        text 6437:12514 'Hint text' 0,76 320x20
+      frame 6170:45453 'Input field' 325,0 305x86
+        frame 6170:45454 'Input with label' 0,0 305x86
+          text 6170:45455 'Label' 0,0 109x20
+          frame 6170:45456 'Input' 0,26 305x60
+            frame 6170:45457 'Content' 14,18 277x24
+              text 6170:45461 'Text' 0,0 245x24
+              instance 6170:45472 'More options' 253,0 24x24
+        text 6170:45459 'Hint text' 0,76 320x20
+    frame 6437:12487 'Frame 2147224319' 0,106 630x112
+      frame 6437:12488 'Input field' 0,0 305x112
+        frame 6437:12489 'Input with label' 0,0 305x86
+          text 6437:12490 'Label' 0,0 177x20
+          frame 6437:12491 'Input' 0,26 305x60
+            frame 6437:12492 'Content' 14,18 277x24
+              text 6437:12493 'Text' 0,0 277x24
+        frame 6455:16458 'Row' 0,92 305x20
+          frame 6455:16459 'Checkbox' 0,0 305x20
+            frame 6455:16460 'Input' 0,0 16x18
+              frame 6455:16461 '_Checkbox base' 0,2 16x16
+            frame 6455:16462 'Text and supporting text' 24,0 281x20
+              text 6455:16463 'Text' 0,0 281x20
+              text 6455:16464 'Supporting text' 0,20 320x20
+      frame 6437:12495 'Input field' 325,0 305x86
+        frame 6437:12496 'Input with label' 0,0 305x86
+          text 6437:12497 'Label' 0,0 88x20
+          frame 6437:12498 'Input' 0,26 305x60
+            frame 6437:12499 'Content' 14,14.5 277x31
+              ellipse 6437:12500 'Ellipse 3257' 0,0 31x31
+              text 6437:12501 'Text' 39,3.5 206x24
+              instance 6437:12502 'More options' 253,3.5 24x24
+        text 6437:12503 'Hint text' 0,76 320x20
+  frame 6170:45364 'Buttons' 24,682 96x33
+    instance 6170:45365 'add' 6,8.5 16x16
+    text 6170:45366 'Add Rule' 30,6 60x21
+    instance 6170:45367 'Icon/Funnel' 124,10.5 16x16
+frame 6170:45368 'Pagination dot group' 295.5,574 88x10
+  frame 6170:45369 '_Pagination dot indicator' 0,0 10x10
+  frame 6170:45370 '_Pagination dot indicator' 26,0 10x10
+  frame 6170:45371 '_Pagination dot indicator' 52,0 10x10
+  frame 6170:45372 '_Pagination dot indicator' 78,0 10x10
+  frame 6170:45373 '_Pagination dot indicator' 68,8 10x10
+  frame 6170:45374 '_Pagination dot indicator' 28,8 10x10
+  frame 6170:45375 '_Pagination dot indicator' 28,8 10x10
+  frame 6170:45376 '_Pagination dot indicator' 28,8 10x10
+  frame 6170:45377 '_Pagination dot indicator' 28,8 10x10
+  frame 6170:45378 '_Pagination dot indicator' 28,8 10x10
+frame 6170:45379 '_Modal actions' 0,362 678x109
+  frame 6170:45380 'Divider-wrap' 0,0 678x25
+    vector 6170:45381 'Divider' 0,0 678x1
+  frame 6170:45382 'Content' 0,25 678x84
+    frame 6170:45383 'Button' 24,0 309x60
+      text 6170:45384 'Text' 136,18 37x24
+    frame 6170:45385 'Button' 345,0 309x60
+      text 6170:45386 'Text' 110,18 89x24

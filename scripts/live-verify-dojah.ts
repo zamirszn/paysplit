@@ -5,10 +5,13 @@
  * Never prints credentials, BVN/NIN values, or raw selfie data.
  *
  * Usage (from the repo root, with DOJAH_APP_ID + DOJAH_SECRET_KEY in .env.local):
- *   pnpm exec tsx scripts/live-verify-dojah.ts
- *   pnpm exec tsx scripts/live-verify-dojah.ts --nin 70123456789
- *   pnpm exec tsx scripts/live-verify-dojah.ts --bvn 22222222222 --selfie path/to/selfie.jpg
- *   pnpm exec tsx scripts/live-verify-dojah.ts --lookup-only
+ *   pnpm exec tsx --conditions=react-server scripts/live-verify-dojah.ts
+ *   pnpm exec tsx --conditions=react-server scripts/live-verify-dojah.ts --nin 70123456789
+ *   pnpm exec tsx --conditions=react-server scripts/live-verify-dojah.ts --bvn 22222222222 --selfie path/to/selfie.jpg
+ *   pnpm exec tsx --conditions=react-server scripts/live-verify-dojah.ts --lookup-only
+ *
+ * (`--conditions=react-server` lets the `server-only` guard resolve to the
+ * server entry outside Next.js; never import these server modules from a client.)
  */
 import { readFileSync } from "node:fs";
 import { config } from "dotenv";

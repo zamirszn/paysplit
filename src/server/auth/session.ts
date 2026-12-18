@@ -1,3 +1,5 @@
+import "server-only";
+
 import { getSessionUser, type SessionUser } from "@/server/auth";
 import { ForbiddenError, UnauthorizedError } from "@/server/services/errors";
 

@@ -1,0 +1,66 @@
+frame 6016:25790 '_Modal header' 0,0 540x160
+  frame 6016:25791 'Content' 0,0 540x140
+    instance 6016:25792 'Featured icon' 246,24 48x48
+    instance 6016:25793 'forbidden' 246,24 48x48
+    frame 6016:25794 'Text and supporting text' 24,88 492x52
+      text 6016:25795 'Text' 0,0 492x28
+      text 6016:25796 'Supporting text' 0,32 492x20
+  frame 6016:25797 'Button close X' 480,16 44x44
+    instance 6016:25798 'x-close' 10,10 24x24
+  frame 6016:25799 'Padding bottom' 0,140 540x20
+  vector 6016:25800 'Divider' 0,180 400x1
+frame 6016:25801 'Content' 0,160 540x188
+  frame 6016:25802 'Form' 24,0 492x188
+    frame 6016:25803 'Form' 0,0 492x188
+      frame 6098:31805 'Frame 2147224303' 0,0 492x86
+        frame 6016:25804 'Input field' 0,0 238x86
+          frame 6016:25805 'Input with label' 0,0 238x86
+            text 6016:25806 'Label' 0,0 73x20
+            frame 6016:25807 'Input' 0,26 238x60
+              frame 6016:25808 'Content' 14,18 210x24
+                text 6016:25809 'Text' 0,0 210x24
+          text 6016:25810 'Hint text' 0,92 492x20
+        frame 6098:31798 'Input field' 254,0 238x86
+          frame 6098:31799 'Input with label' 0,0 238x86
+            text 6098:31800 'Label' 0,0 72x20
+            frame 6098:31801 'Input' 0,26 238x60
+              frame 6098:31802 'Content' 14,18 210x24
+                text 6098:31803 'Text' 0,0 210x24
+          text 6098:31804 'Hint text' 0,92 492x20
+      frame 6098:31791 'Input field' 0,102 492x86
+        frame 6098:31792 'Input with label' 0,0 492x86
+          text 6098:31793 'Label' 0,0 155x20
+          frame 6098:31794 'Input' 0,26 492x60
+            frame 6098:31795 'Content' 14,18 464x24
+              text 6098:31796 'Text' 0,0 464x24
+        text 6098:31797 'Hint text' 0,92 492x20
+      frame 6016:25855 'Content divider' 0,280 492x20
+        rounded-rectangle 6016:25856 'Divider' 0,9.5 228x1
+        text 6016:25857 'Text' 236,0 20x20
+        rounded-rectangle 6016:25858 'Divider' 264,9.5 228x1
+      frame 6016:25860 'Social button groups' 0,316 492x60
+        frame 6016:25861 'Social button' 0,0 492x60
+          frame 6016:25862 'Social icon' 152,18 24x24
+          text 6016:25867 'Text' 188,18 152x24
+        frame 6016:25868 'Social button' 168,8 156x44
+          frame 6016:25869 'Social icon' -28,10 24x24
+          text 6016:25872 'Text' 8,10 176x24
+        frame 6016:25873 'Social button' 336,8 156x44
+          frame 6016:25874 'Social icon' -12.5,10 24x24
+          text 6016:25876 'Text' 23.5,10 145x24
+    frame 6016:25819 'Row' 0,294 492x20
+      frame 6016:25820 'Checkbox' 0,0 379x20
+        frame 6016:25821 'Input' 0,0 16x18
+          frame 6016:25822 '_Checkbox base' 0,2 16x16
+        frame 6016:25823 'Text and supporting text' 24,0 355x20
+          text 6016:25824 'Text' 0,0 355x20
+          text 6016:25825 'Supporting text' 0,20 320x20
+      frame 6016:25826 'Button' 379,0 113x20
+        text 6016:25827 'Text' 0,0 113x20
+frame 6016:25828 '_Modal actions' 0,348 540x177
+  frame 6016:25829 'Divider-wrap' 0,32 540x25
+    vector 6016:25830 'Divider' 0,0 540x1
+  frame 6016:25831 'Content' 0,57 540x120
+    frame 6016:25834 'Button' 24,0 492x60
+      text 6016:25835 'Text' 215,18 62x24
+    text 6412:11481 'Already have an account? Sign in' 24,72 492x24

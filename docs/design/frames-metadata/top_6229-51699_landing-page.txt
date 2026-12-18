@@ -1,0 +1,28 @@
+frame 6229:51700 'Top bar' 0,0 1440x102
+  frame 6229:51701 'Brand' 50,36 133x30
+    instance 6229:51702 'forbidden' 0,0 30x30
+    text 6229:51703 'Wordmark' 39,5.5 61x19
+  frame 6229:51704 'Frame 1618872257' 576.5,39 287x24
+    text 6229:51705 'Home' 0,0.5 46x24
+    text 6229:51706 'About PaySplit' 0,0 112x24
+    text 6229:51707 'Blog' 152,0 34x24
+    text 6229:51708 'Contact' 226,0 61x24
+    frame 6229:51709 'div' 413,0 67x25
+      text 6229:51710 'Pages' 0,0.5 47x24
+      frame 6229:51711 'arrow-down-01' 51,4.5 16x16
+  frame 6229:51713 'Export action' 1257,21 133x60
+    text 6229:51714 'Action label' 16,21 77x18
+    instance 6229:51715 'Export icon' 101,22 16x16
+frame 6229:51716 'Header' 0,102 1440x837
+  rounded-rectangle 6229:51718 'div.circle-pink' 620,497 720x720
+  frame 6229:51719 'Frame 1618872240' 230,128 980x221
+    text 6229:51720 'Manage Your Finances Easier Than Ever' 0,0 980x155
+    text 6229:51721 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare' 146,173 688x48
+  frame 6229:51722 'div.home-1-hero-actions' 400,407 641x60
+    frame 6229:51723 'div.button-row' 400,407 641x60
+      frame 6229:51724 'Export action' 199.5,0 133x60
+        text 6229:51725 'Action label' 16,21 77x18
+        instance 6229:51726 'Export icon' 101,22 16x16
+      frame 6229:51727 'Control' 348.5,0 93x60
+        text 6229:51728 'Label' 16,21.5 37x17
+        instance 6229:51729 'Export icon' 61,22 16x16

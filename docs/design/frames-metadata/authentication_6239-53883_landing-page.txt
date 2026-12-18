@@ -1,0 +1,43 @@
+frame 6239:53884 'Top bar' 0,0 1440x102
+  frame 6239:53885 'Brand' 50,36 240x30
+    instance 6239:53886 'forbidden' 0,0 30x30
+    text 6239:53887 'Wordmark' 39,5.5 61x19
+  frame 6239:53888 'Frame 1618872257' 576.5,39 287x24
+    text 6239:53889 'Home' 0,0.5 46x24
+    text 6239:53890 'About PaySplit' 0,0 112x24
+    text 6239:53891 'Blog' 152,0 34x24
+    text 6239:53892 'Contact' 226,0 61x24
+    frame 6239:53893 'div' 413,0 67x25
+      text 6239:53894 'Pages' 0,0.5 47x24
+      frame 6239:53895 'arrow-down-01' 51,4.5 16x16
+  frame 6239:53897 'Frame 2147224323' 1150,21 240x60
+    frame 6239:53898 'Control' 0,0 93x60
+      text 6239:53899 'Label' 16,21.5 37x17
+      instance 6239:53900 'Export icon' 61,22 16x16
+    frame 6239:53901 'Export action' 107,0 133x60
+      text 6239:53902 'Action label' 16,21 77x18
+      instance 6239:53903 'Export icon' 101,22 16x16
+frame 6239:53904 'Header' 0,102 1440x801
+  frame 6239:53905 'MacBook #13' 80,-155 1597x1197.75
+    frame 6239:53906 'MacBook-#13' 0,0 1597x1197.75
+      rounded-rectangle 6239:53907 'Background' 0,0 1597x1197.75
+      frame 6239:53908 'Mockup' 0,324.1875 1597x873.5625
+        rounded-rectangle 6239:53909 'MacBook-16-Pro' 190.30859375,324.1875 1009.3040771484375x612.9817504882812
+        frame 6239:53910 'Group 1' 534.19140625,335.90234375 651.043701171875x560.2808227539062
+          rounded-rectangle 6239:53911 'Change-This' 534.19140625,335.90234375 651.043701171875x560.2808227539062
+        rounded-rectangle 6239:53912 'Platform' 0,825.3828125 1597x372.3671569824219
+  rounded-rectangle 6239:53913 'div.circle-pink' 620,497 720x720
+  frame 6239:53914 'Frame 2147224277' 56,170 493x322.48980712890625
+    text 6239:53915 'We automate salary partitions that ignite financial clarity.' 0,0 493x231
+    frame 6239:53916 'Download our Mobile App' 0,264 360x58.48979568481445
+      frame 6239:53917 'App Store' 0,0 178x58.48979568481445
+        frame 6239:53918 'Apple---Negative 1' 22,15.244897842407227 28x28
+        frame 6239:53922 'Frame 145' 56,10 100x38.48979568481445
+          text 6239:53923 'Download on the' 0,0 100x14
+          text 6239:53924 'App Store' 0,14 100x24.489795684814453
+      frame 6239:53925 'Google Play' 186,0 173x58.48979568481445
+        frame 6239:53926 'Icon=google-play 1' 21.5,17.244897842407227 24x24
+        frame 6239:53929 'Frame 145' 51.5,10 100x38.48979568481445
+          text 6239:53930 'Download on the' 0,0 100x14
+          text 6239:53931 'Google play' 0,14 100x24.489795684814453
+rounded-rectangle 6239:53954 'Rectangle 1071' 0,0 1440x903

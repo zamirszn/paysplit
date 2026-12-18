@@ -13,3 +13,8 @@ process.env.BETTER_AUTH_URL ??= "http://localhost:3000";
 process.env.APP_URL ??= "http://localhost:3000";
 process.env.HMAC_KEY ??= Buffer.alloc(32, 1).toString("base64");
 process.env.ENCRYPTION_KEY ??= Buffer.alloc(32, 2).toString("base64");
+
+// Integration tests run against local Postgres only and must never reach a
+// real payment provider. Webhook/provider tests inject fakes through
+// setPaymentProviderForTests; everything else must fail closed as unconfigured.
+delete process.env.HEPAID_SECRET_KEY;

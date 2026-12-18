@@ -1,0 +1,44 @@
+frame 6510:10396 'Heading' 8,8 404x34
+  text 6510:10397 'Title' 20,12 187x22
+  frame 6510:10398 'Heading' 289,13.5 95x19
+    text 6510:10399 'Title' 0,0 71x19
+    instance 6510:10400 'More options' 77,0.5 18x18
+frame 6510:10401 'Finance insight' 8,58 404x515
+  frame 6510:10573 'Frame 2147224331' 0,20 404x118
+    frame 6510:10574 'Frame 2147224330' 20,1.5 210x115
+      text 6510:10575 'Amount' 0,0 210x58
+      text 6510:10640 'Amount' 0,0 210x58
+      text 6510:10576 'Amount' 0,70 210x45
+    frame 6510:10577 'Pie Chart' 266,0 118x118
+      ellipse 6510:10578 'Ellipse 19' 0,0 118x118
+      ellipse 6510:10579 'Ellipse 18' 0,0 118x118
+      text 6510:10580 '34%' 40.790122985839844,48.802467346191406 40x21
+  rounded-rectangle 6510:10595 'Divider' 0,158 404x1
+  frame 6510:10594 'Frame 2147224332' 0,179 404x84
+    frame 6510:10582 'Frame 2147223631' 20,0 364x84
+      frame 6510:10583 'Frame 2147223629' 16,16 209x160
+        rounded-rectangle 6510:10584 '7xm692035b48559b 1' 32.5,8 144x144
+      frame 6510:10590 'Frame 59' 16,17 217x50
+        text 6510:10591 'Signup Account' 0,0 141x20
+        text 6510:10592 'Create your Paysplit account' 0,26 217x24
+      frame 6510:10587 'Frame 2147223626' 265,26 83x32
+        instance 6510:10617 'More options' 12,7 18x18
+        text 6510:10589 'Done' 40,4 31x24
+  frame 6510:10597 'Frame 2147224333' 0,283 404x84
+    frame 6510:10598 'Frame 2147223631' 20,0 364x84
+      frame 6510:10599 'Frame 2147223629' 16,16 209x160
+        rounded-rectangle 6510:10600 '7xm692035b48559b 1' 32.5,8 144x144
+      frame 6510:10601 'Frame 59' 16,17 243x50
+        text 6510:10602 'Complete KYC' 0,0 129x20
+        text 6510:10603 'Verify using a government-issued ID' 0,26 243x24
+      frame 6510:10632 'Frame 2147224329' 294,27.5 54x29
+        text 6510:10633 'Growth' 10,6 34x17
+  frame 6510:10607 'Frame 2147224334' 0,387 404x108
+    frame 6510:10608 'Frame 2147223631' 20,0 364x108
+      frame 6510:10609 'Frame 2147223629' 16,16 209x160
+        rounded-rectangle 6510:10610 '7xm692035b48559b 1' 32.5,8 144x144
+      frame 6510:10611 'Frame 59' 16,16 217x76
+        text 6510:10612 'Setup Checklist' 0,0 140x20
+        text 6510:10613 'Add salary source and set your first rule.' 0,28 217x48
+      frame 6510:10636 'Frame 2147224329' 294,39.5 54x29
+        text 6510:10637 'Growth' 10,6 34x17

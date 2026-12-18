@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/server/auth/session";
 import { splitMethodEnum } from "@/server/db/schema/destinations";
 import { assertSameOrigin, handle, parseJson } from "@/server/http/handler";
+import { parseRouteId } from "@/server/http/params";
 import { getRuleService } from "@/server/services/rules";
 
 const minorString = z
@@ -23,7 +24,7 @@ type Context = { params: Promise<{ id: string }> };
 export async function GET(request: Request, context: Context): Promise<Response> {
   return handle(request, async () => {
     const user = await requireUser(request);
-    const { id } = await context.params;
+    const id = await parseRouteId(context);
     return { rule: await getRuleService().get(user.id, id) };
   });
 }
@@ -32,7 +33,7 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
   return handle(request, async () => {
     assertSameOrigin(request);
     const user = await requireUser(request);
-    const { id } = await context.params;
+    const id = await parseRouteId(context);
     const body = await parseJson(request, updateRuleSchema);
     return { rule: await getRuleService().update(user.id, id, body) };
   });
@@ -42,7 +43,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
   return handle(request, async () => {
     assertSameOrigin(request);
     const user = await requireUser(request);
-    const { id } = await context.params;
+    const id = await parseRouteId(context);
     return { rule: await getRuleService().remove(user.id, id) };
   });
 }

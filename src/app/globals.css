@@ -186,3 +186,9 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* The dashboard hero and its overlapping content sheet span the full width. */
+#main-content:has([data-full-bleed]) {
+  max-width: none;
+  padding: 0;
+}

@@ -20,7 +20,7 @@ test.describe("authenticated app", () => {
     for (const [label, path] of [
       ["Dashboard", "/dashboard"],
       ["Transactions", "/transactions"],
-      ["Destinations", "/destinations"],
+      ["Destination", "/destinations"],
       ["Rules", "/rules"],
     ] as const) {
       const link = page.getByRole("link", { name: label }).first();

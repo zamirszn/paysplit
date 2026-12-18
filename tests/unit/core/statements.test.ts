@@ -89,6 +89,21 @@ describe("CSV rendering", () => {
     expect(escapeCsvCell("two\nlines")).toBe('"two\nlines"');
   });
 
+  it("neutralises spreadsheet formula prefixes before RFC quoting", () => {
+    expect(escapeCsvCell("=SUM(A1:A2)")).toBe("'=SUM(A1:A2)");
+    expect(escapeCsvCell("+1+1")).toBe("'+1+1");
+    expect(escapeCsvCell("-2+3")).toBe("'-2+3");
+    expect(escapeCsvCell("@SUM(A1)")).toBe("'@SUM(A1)");
+    expect(escapeCsvCell("\tcmd")).toBe("'\tcmd");
+    expect(escapeCsvCell("\rcmd")).toBe("\"'\rcmd\"");
+    expect(escapeCsvCell('=HYPERLINK("http://evil","x")')).toBe(
+      '"\'=HYPERLINK(""http://evil"",""x"")"',
+    );
+    // Safe values are untouched; currency-formatted amounts never start with a formula char.
+    expect(escapeCsvCell("NGN 1,234.56")).toBe('"NGN 1,234.56"');
+    expect(escapeCsvCell("plain")).toBe("plain");
+  });
+
   it("renders a header plus rows with CRLF endings", () => {
     expect(renderCsv(["A", "B"], [["1", "x,y"]])).toBe('A,B\r\n1,"x,y"\r\n');
   });

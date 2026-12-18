@@ -1,3 +1,5 @@
+import "server-only";
+
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { allocate, type AllocationDecision } from "@/core/allocation";

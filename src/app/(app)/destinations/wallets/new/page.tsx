@@ -4,25 +4,22 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { requirePageUser } from "@/server/auth/page-session";
-import { PageHeader } from "@/components/app/page-header";
 import { WalletForm } from "@/components/features/wallet-form";
-
 
 export default async function NewWalletPage() {
   await requirePageUser("/destinations/wallets/new");
 
   return (
-    <div className="mx-auto max-w-xl">
-      <Link href="/destinations" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" aria-hidden /> Back to destinations
-      </Link>
-      <PageHeader
-        title="Create wallet"
-        description="Give this slice of your salary a name and, optionally, a savings target."
-      />
-      <section className="rounded-2xl border border-border bg-white p-6">
-        <WalletForm />
-      </section>
+    <div className="mx-auto w-full max-w-[678px]">
+      <nav aria-label="Breadcrumb" className="mb-4">
+        <Link
+          href="/destinations"
+          className="inline-flex min-h-11 items-center gap-1 text-sm text-[#555653] transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        >
+          <ArrowLeft className="size-4" aria-hidden /> Back to destinations
+        </Link>
+      </nav>
+      <WalletForm />
     </div>
   );
 }

@@ -1,0 +1,16 @@
+instance 6229:51885 'Component 16' 558,98 469x415
+frame 6229:51886 'Welcome and actions' 36,246 1368x75
+  frame 6229:51887 'Welcome' 0,0 375x75
+    text 6229:51888 'Greeting' 0,0 375x44
+    text 6229:51889 'Today' 0,56 243x19
+  frame 6229:51890 'Frame 2147224302' 659,71 50x4
+    rounded-rectangle 6229:51891 'Rectangle 1073' 0,0 30x4
+    rounded-rectangle 6229:51892 'Rectangle 1074' 32,0 8x4
+    rounded-rectangle 6229:51893 'Rectangle 1075' 42,0 8x4
+  frame 6229:51894 'Period and export' 993,15 375x60
+    frame 6229:51895 'Control' 102,0 108x60
+      text 6229:51896 'Label' 20,21.5 44x17
+      instance 6229:51897 'Export icon' 72,22 16x16
+    frame 6229:51898 'Export action' 222,0 153x60
+      instance 6229:51899 'Export icon' 20,22 16x16
+      text 6229:51900 'Action label' 44,21 89x18

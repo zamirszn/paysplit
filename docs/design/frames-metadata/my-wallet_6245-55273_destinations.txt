@@ -1,0 +1,232 @@
+rounded-rectangle 6245:55669 'Rectangle 1071' 0,0 1440x906
+frame 6245:55274 'Navigation' 0,0 1440x63
+  frame 6245:55275 'Brand' 36,16.5 216x30
+    instance 6245:55276 'forbidden' 0,0 30x30
+    text 6245:55277 'Wordmark' 39,5.5 61x19
+  frame 6245:55278 'Dashboard navigation' 479,0.5 482x62
+    text 6245:55279 'Wordmark' 80,36 95x24
+    frame 6245:55280 'Primary navigation' -4,-1 490x63
+      frame 6245:55281 'Dashboard' 0,9 97x45
+        text 6245:55282 'Label' 12,14 73x17
+      frame 6245:55283 'Transactions' 97,9 109x45
+        text 6245:55284 'Label' 12,14 85x17
+      frame 6245:55285 'Transactions' 206,9 89x45
+        text 6245:55286 'Label' 12,14 65x17
+      frame 6245:55287 'My Wallet' 295,0 101x63
+        text 6245:55288 'Label' 12,23 77x17
+      frame 6245:55289 'Nav link / State=Default' 238,0 62x45
+        text 6245:55290 'Label' 0,14 55x17
+      frame 6245:55291 'Split Rules' 396,9 94x45
+        text 6245:55292 'Label' 12,14 70x17
+      frame 6245:55293 'Nav link / State=Default' 397,0 53x45
+        text 6245:55294 'Label' 0,14 53x17
+  frame 6245:55295 'Utilities' 1188,11.5 216x40
+    frame 6245:55296 'Search' 28,0 40x40
+      frame 6245:55297 'search' 10,10 20x20
+    frame 6245:55299 'Notifications' 80,0 40x40
+      instance 6245:55300 'Notification icon' 10,10 20x20
+    frame 6245:55301 'Profile' 132,0 84x40
+      ellipse 6245:55302 'Avatar' 12,8.5 23x23
+      text 6245:55303 'Name' 43,11.5 29x17
+frame 6245:55304 'Overview' 0,63 1440x100
+  frame 6245:55305 'Welcome and actions' 36,20 1368x60
+    frame 6245:55306 'Greting' 0,0 826x60
+      text 6245:55307 'Destinations' 0,0 826x32
+      frame 6245:55308 'Breadcrumbs' 0,40 180x20
+        text 6245:55309 'Dashboard' 0,0 74x20
+        text 6245:55310 '/' 82,0 6x20
+        text 6245:55311 'Manage Users' 94,0 96x20
+        text 6245:55312 '/' 198,0 6x20
+        text 6245:55313 'Destinations' 96,0 84x20
+    frame 6245:55314 'Period and export' 1223,0 145x60
+      frame 6245:55315 'Control' 0,0 156x40
+        instance 6245:55316 'Export icon' 16,12 16x16
+        text 6245:55317 'Label' 40,11.5 100x17
+      frame 6245:55318 'Export action' 0,0 145x60
+        instance 6245:55319 'Export icon' 16,22 16x16
+        text 6245:55320 'Action label' 40,21 89x18
+frame 6245:55321 'Dashboard panels' 20,163 1400x782
+  frame 6245:55322 'Table tools' 16,16 1368x41
+    frame 6245:55323 'Filter' 16,0.5 152x40
+      frame 6245:55324 'Frame 2147224278' 2,2 57x36
+        text 6245:55325 'Label' 8,9.5 41x17
+      frame 6245:55326 'Frame 2147224277' 59,2 91x36
+        text 6245:55327 'Label' 8,9.5 75x17
+    frame 6245:55328 'Control' 180,13 156x20
+      instance 6245:55329 'Export icon' 16,12 16x16
+      text 6245:55330 'Label' 40,11.5 100x17
+    frame 6245:55331 'Export action' 1195,2 157x37
+      instance 6245:55332 'Export icon' 14,10.5 16x16
+      text 6245:55333 'Action label' 38,9.5 105x18
+  frame 6245:55334 'Transactions and account' 16,73 1368x352
+    frame 6245:55335 'Transaction history' 0,0 1368x352
+      frame 6245:55336 'Table tools' 8,8 1352x41
+        text 6245:55337 'Title' 16,9.5 989x22
+        frame 6245:55338 'Search field' 1017,0.5 146x40
+          instance 6245:55339 'More options' 14,10 20x20
+          instance 6245:55340 'Transaction search' 46,0 86x40
+        frame 6245:55341 'Filter' 1175,0.5 161x40
+          frame 6245:55342 'Frame 2147224277' 2,2 33x36
+            text 6245:55343 'Label' 8,9.5 17x17
+          frame 6245:55344 'Frame 2147224278' 35,2 58x36
+            text 6245:55345 'Label' 8,9.5 42x17
+          frame 6245:55346 'Frame 2147224279' 93,2 66x36
+            text 6245:55347 'Label' 8,9.5 50x17
+      frame 6245:55348 'Transactions table' 8,59 1352x246
+        frame 6245:55349 'Table headings' 0,0 1352x46
+          rounded-rectangle 6245:55350 'Select transaction' 14,16 14x14
+          text 6245:55351 'Transaction heading' 56,13.5 222x19
+          text 6245:55352 'Category heading' 306,15.5 203x15
+          text 6245:55353 'Date heading' 537,15.5 178x15
+          text 6245:55354 'Date heading' 743,15.5 175x15
+          text 6245:55355 'Amount heading' 946,15.5 137x15
+          text 6245:55356 'Amount heading' 1111,15.5 227x15
+        frame 6245:55357 'Transaction' 0,46 1352x50
+          rounded-rectangle 6245:55358 'Select transaction' 14,18 14x14
+          frame 6245:55359 'Merchant' 56,16.5 222x17
+            frame 6245:55360 'Merchant logo' 0,0 20x20
+              instance 6245:55361 'More options' 3,3 14x14
+            text 6245:55362 'Name' 0,0 102x17
+          text 6245:55363 'Date' 306,16.5 203x17
+          text 6245:55364 'Date' 537,16.5 178x17
+          frame 6245:55365 'Category cell' 743,11.5 175x27
+            frame 6245:55366 'Category' 0,0 116x27
+              text 6245:55367 'Category label' 12,5 92x17
+          text 6245:55368 'Amount' 946,16.5 137x17
+          frame 6245:55369 'Frame 2147224317' 1111,16 227x18
+            instance 6245:55370 'More options' 178,0 18x18
+            instance 6245:55371 'More options' 208,0 18x18
+        frame 6245:55372 'Transaction' 0,96 1352x50
+          rounded-rectangle 6245:55373 'Select transaction' 14,18 14x14
+          frame 6245:55374 'Merchant' 56,16.5 222x17
+            frame 6245:55375 'Merchant logo' 0,0 20x20
+              instance 6245:55376 'More options' 3,3 14x14
+            text 6245:55377 'Name' 0,0 102x17
+          text 6245:55378 'Date' 306,16.5 203x17
+          text 6245:55379 'Date' 537,16.5 178x17
+          frame 6245:55380 'Category cell' 743,11.5 175x27
+            frame 6245:55381 'Category' 0,0 116x27
+              text 6245:55382 'Category label' 12,5 92x17
+          text 6245:55383 'Amount' 946,16.5 137x17
+          frame 6245:55384 'Frame 2147224317' 1111,16 227x18
+            instance 6245:55385 'More options' 178,0 18x18
+            instance 6245:55386 'More options' 208,0 18x18
+        frame 6245:55387 'Transaction' 0,146 1352x50
+          rounded-rectangle 6245:55388 'Select transaction' 14,18 14x14
+          frame 6245:55389 'Merchant' 56,16.5 222x17
+            frame 6245:55390 'Merchant logo' 0,0 20x20
+              instance 6245:55391 'More options' 3,3 14x14
+            text 6245:55392 'Name' 0,0 102x17
+          text 6245:55393 'Date' 306,16.5 203x17
+          text 6245:55394 'Date' 537,16.5 178x17
+          frame 6245:55395 'Category cell' 743,11.5 175x27
+            frame 6245:55396 'Category' 0,0 116x27
+              text 6245:55397 'Category label' 12,5 92x17
+          text 6245:55398 'Amount' 946,16.5 137x17
+          frame 6245:55399 'Frame 2147224317' 1111,16 227x18
+            instance 6245:55400 'More options' 178,0 18x18
+            instance 6245:55401 'More options' 208,0 18x18
+        frame 6245:55402 'Transaction' 0,196 1352x50
+          rounded-rectangle 6245:55403 'Select transaction' 14,18 14x14
+          frame 6245:55404 'Merchant' 56,16.5 222x17
+            frame 6245:55405 'Merchant logo' 0,0 20x20
+              instance 6245:55406 'More options' 3,3 14x14
+            text 6245:55407 'Name' 0,0 102x17
+          text 6245:55408 'Date' 306,16.5 203x17
+          text 6245:55409 'Date' 537,16.5 178x17
+          frame 6245:55410 'Category cell' 743,11.5 175x27
+            frame 6245:55411 'Category' 0,0 116x27
+              text 6245:55412 'Category label' 12,5 92x17
+          text 6245:55413 'Amount' 946,16.5 137x17
+          frame 6245:55414 'Frame 2147224317' 1111,16 227x18
+            instance 6245:55415 'More options' 178,0 18x18
+            instance 6245:55416 'More options' 208,0 18x18
+      frame 6245:55417 'Heading' 8,315 1352x29
+        text 6245:55418 'Title' 10,6 200x17
+        frame 6245:55419 'Heading' 1214,6 128x18
+          text 6245:55420 'Title' 0,0.5 110x17
+          instance 6245:55421 'More options' 110,0 18x18
+  frame 6245:55422 'Transactions and account' 16,441 1368x255
+    frame 6245:55423 'Transaction history' 0,0 932x255
+      frame 6245:55424 'Table tools' 8,8 916x41
+        text 6245:55425 'Title' 16,9.5 549x22
+        frame 6245:55426 'Search field' 577,0.5 146x40
+          instance 6245:55427 'More options' 14,10 20x20
+          instance 6245:55428 'Transaction search' 46,0 86x40
+        frame 6245:55429 'Filter' 735,0.5 165x40
+          frame 6245:55430 'Frame 2147224278' 2,2 33x36
+            text 6245:55431 'Label' 8,9.5 17x17
+          frame 6245:55432 'Frame 2147224279' 35,2 57x36
+            text 6245:55433 'Label' 8,9.5 41x17
+          frame 6245:55434 'Frame 2147224277' 92,2 71x36
+            text 6245:55435 'Label' 8,9.5 55x17
+      frame 6245:55436 'Transactions table' 8,59 916x146
+        frame 6245:55437 'Table headings' 0,0 916x46
+          rounded-rectangle 6245:55438 'Select transaction' 14,16 14x14
+          text 6245:55439 'Transaction heading' 56,13.5 253x19
+          text 6245:55440 'Category heading' 337,15.5 117x15
+          text 6245:55441 'Date heading' 482,15.5 94x15
+          text 6245:55442 'Date heading' 604,15.5 95x15
+          text 6245:55443 'Amount heading' 727,15.5 175x15
+        frame 6245:55444 'Transaction' 0,46 916x50
+          rounded-rectangle 6245:55445 'Select transaction' 14,18 14x14
+          frame 6245:55446 'Merchant' 56,15 253x20
+            frame 6245:55447 'Merchant logo' 0,0 20x20
+              instance 6245:55448 'More options' 3,3 14x14
+            text 6245:55449 'Name' 34,1.5 156x17
+          frame 6245:55450 'Category cell' 337,11.5 117x27
+            frame 6245:55451 'Category' 0,0 114x27
+              text 6245:55452 'Category label' 12,5 90x17
+          text 6245:55453 'Date' 482,16.5 94x17
+          frame 6245:55454 'Frame 2147224280' 604,12.5 95x25
+            instance 6245:55455 'Badge' 0,0 59x25
+          text 6245:55456 'Amount' 727,16.5 129x17
+          instance 6245:55457 'More options' 884,16 18x18
+        frame 6245:55458 'Transaction' 0,96 916x50
+          rounded-rectangle 6245:55459 'Select transaction' 14,18 14x14
+          frame 6245:55460 'Merchant' 56,15 253x20
+            frame 6245:55461 'Merchant logo' 0,0 20x20
+              instance 6245:55462 'More options' 3,3 14x14
+            text 6245:55463 'Name' 34,1.5 119x17
+          frame 6245:55464 'Category cell' 337,11.5 117x27
+            frame 6245:55465 'Category' 0,0 76x27
+              text 6245:55466 'Category label' 12,5 52x17
+          text 6245:55467 'Date' 482,16.5 94x17
+          frame 6245:55468 'Frame 2147224280' 604,12.5 95x25
+            instance 6245:55469 'Badge' 0,0 46x25
+          text 6245:55470 'Amount' 727,16.5 129x17
+          instance 6245:55471 'More options' 884,16 18x18
+      frame 6245:55472 'Heading' 8,215 916x30
+        text 6245:55473 'Title' 10,6.5 200x17
+        frame 6245:55474 'Heading' 778,6 128x18
+          text 6245:55475 'Title' 0,0.5 110x17
+          instance 6245:55476 'More options' 110,0 18x18
+    frame 6245:55477 'My card' 948,0 420x255
+      frame 6245:55478 'Heading' 8,8 404x34
+        text 6245:55479 'Title' 20,12 62x22
+        instance 6245:55480 'More options' 366,14 18x18
+      frame 6245:55481 'Frame 2147224282' 8,58 404x257
+        frame 6245:55482 'Card and balance' 0,0 404x115
+          frame 6245:55483 'Frame 2147224281' 16,16 124x39
+            frame 6245:55484 'Merchant logo' 0,0 39x39
+              instance 6245:55485 'More options' 5.84999942779541,5.84999942779541 27.30000114440918x27.30000114440918
+            frame 6245:55486 'Payment details' 48,4 76x31
+              text 6245:55487 'Network' 0,0 76x15
+              text 6245:55488 'Card number' 0,19 41x12
+          text 6245:55489 'Balance' 320,27 68x17
+        frame 6245:55490 'Card and balance' 0,71 404x115
+          frame 6245:55491 'Frame 2147224281' 16,16 124x39
+            frame 6245:55492 'Merchant logo' 0,0 39x39
+              instance 6245:55493 'More options' 5.84999942779541,5.84999942779541 27.30000114440918x27.30000114440918
+            frame 6245:55494 'Payment details' 48,4 76x31
+              text 6245:55495 'Network' 0,0 76x15
+              text 6245:55496 'Card number' 0,19 53x12
+          text 6245:55497 'Balance' 320,27 68x17
+        frame 6245:55498 'Card and balance' 0,142 404x115
+          frame 6245:55499 'Frame 2147224281' 16,16 124x39
+            frame 6245:55500 'Merchant logo' 0,0 39x39
+              instance 6245:55501 'More options' 5.84999942779541,5.84999942779541 27.30000114440918x27.30000114440918
+            frame 6245:55502 'Payment details' 48,4 76x31
+              text 6245:55503 'Network' 0,0 76x15
+              text 6245:55504 'Card number' 0,19 53x12
+          text 6245:55505 'Balance' 320,27 68x17

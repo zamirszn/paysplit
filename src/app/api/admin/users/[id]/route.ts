@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/server/auth/session";
 import { handle } from "@/server/http/handler";
+import { parseRouteId } from "@/server/http/params";
 import { getAdminService } from "@/server/services/admin";
 
 type Context = { params: Promise<{ id: string }> };
@@ -8,7 +9,7 @@ type Context = { params: Promise<{ id: string }> };
 export async function GET(request: Request, context: Context): Promise<Response> {
   return handle(request, async () => {
     await requireAdmin(request);
-    const { id } = await context.params;
+    const id = await parseRouteId(context);
     return { user: await getAdminService().getUserDetail(id) };
   });
 }

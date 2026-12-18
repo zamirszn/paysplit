@@ -5,7 +5,7 @@
  * the production adapter. Never prints credentials or the SMTP password.
  *
  * Usage (from the repo root, with SMTP_PASSWORD in .env.local):
- *   pnpm exec tsx scripts/live-verify-zeptomail.ts --to you@example.com
+ *   pnpm exec tsx --conditions=react-server scripts/live-verify-zeptomail.ts --to you@example.com
  */
 import { config } from "dotenv";
 

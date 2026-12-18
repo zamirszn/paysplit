@@ -1,0 +1,56 @@
+frame 6016:26065 '_Modal header' 0,0 540x160
+  frame 6016:26066 'Content' 0,0 540x140
+    instance 6016:26067 'Featured icon' 246,24 48x48
+    instance 6016:26068 'forbidden' 246,24 48x48
+    frame 6016:26069 'Text and supporting text' 24,88 492x52
+      text 6016:26070 'Text' 0,0 492x28
+      text 6016:26071 'Supporting text' 0,32 492x20
+  frame 6016:26072 'Button close X' 480,16 44x44
+    instance 6016:26073 'x-close' 10,10 24x24
+  frame 6016:26074 'Padding bottom' 0,140 540x20
+  vector 6016:26075 'Divider' 0,180 400x1
+frame 6016:26076 'Content' 0,160 540x216
+  frame 6016:26077 'Form' 24,24 492x168
+    frame 6016:26078 'Form' 0,0 492x168
+      frame 6016:26178 'Verification code input field' 0,0 492x92
+        frame 6016:26211 'Segmented code field' 0,0 492x60
+          instance 6016:26212 'Code segment' 42,0 59.66666793823242x60
+          instance 6016:26213 'Code segment' 111.66667175292969,0 59.66666793823242x60
+          instance 6016:26214 'Code segment' 181.33334350585938,0 59.66666793823242x60
+          instance 6016:26215 'Code segment' 251.00001525878906,0 59.66666793823242x60
+          instance 6016:26216 'Code segment' 320.66668701171875,0 59.666664123535156x60
+          instance 6016:26217 'Code segment' 390.3333435058594,0 59.666664123535156x60
+        text 6016:26190 'Hint text' 0,72 492x20
+      frame 6016:26086 'Button' 0,108 492x60
+        text 6016:26087 'Text' 201,18 90x24
+      frame 6016:26088 'Content divider' 0,184 492x20
+        rounded-rectangle 6016:26089 'Divider' 0,9.5 228x1
+        text 6016:26090 'Text' 236,0 20x20
+        rounded-rectangle 6016:26091 'Divider' 264,9.5 228x1
+      frame 6016:26092 'Social button groups' 0,220 492x60
+        frame 6016:26093 'Social button' 0,0 492x60
+          frame 6016:26094 'Social icon' 152,18 24x24
+          text 6016:26099 'Text' 188,18 152x24
+        frame 6016:26100 'Social button' 168,8 156x44
+          frame 6016:26101 'Social icon' -28,10 24x24
+          text 6016:26104 'Text' 8,10 176x24
+        frame 6016:26105 'Social button' 336,8 156x44
+          frame 6016:26106 'Social icon' -12.5,10 24x24
+          text 6016:26108 'Text' 23.5,10 145x24
+    frame 6016:26109 'Row' 0,294 492x20
+      frame 6016:26110 'Checkbox' 0,0 379x20
+        frame 6016:26111 'Input' 0,0 16x18
+          frame 6016:26112 '_Checkbox base' 0,2 16x16
+        frame 6016:26113 'Text and supporting text' 24,0 355x20
+          text 6016:26114 'Text' 0,0 355x20
+          text 6016:26115 'Supporting text' 0,20 320x20
+      frame 6016:26116 'Button' 379,0 113x20
+        text 6016:26117 'Text' 0,0 113x20
+frame 6016:26118 '_Modal actions' 0,434 540x141
+  frame 6016:26119 'Divider-wrap' 0,32 540x25
+    vector 6016:26120 'Divider' 0,0 540x1
+  frame 6016:26121 'Content' 0,57 540x84
+    frame 6016:26122 'Button' 24,0 240x60
+      text 6016:26123 'Text' 93.5,18 53x24
+    frame 6016:26124 'Button' 276,0 240x60
+      text 6016:26125 'Text' 89,18 62x24

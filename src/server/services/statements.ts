@@ -1,3 +1,5 @@
+import "server-only";
+
 import { formatMinorAscii } from "@/core/money";
 import {
   lagosDateKey,

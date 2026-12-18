@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 
 import { assertCurrency, DEFAULT_CURRENCY, type Currency } from "@/core/money";
+import { lagosMonthKey } from "@/core/time";
 import type { DbExecutor, DbTransaction } from "@/server/db/types";
 import { getOrCreateSalaryAccount, ensureSystemAccounts } from "@/server/ledger/accounts";
 import { postWithinTransaction } from "@/server/ledger/post";
@@ -34,7 +35,8 @@ export interface SalaryCreditResult {
 }
 
 function cycleKeyFor(date: Date): string {
-  return date.toISOString().slice(0, 7);
+  // Cycle boundaries are Lagos calendar months (ADR-004), not UTC months.
+  return lagosMonthKey(date);
 }
 
 /**

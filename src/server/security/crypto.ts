@@ -1,3 +1,5 @@
+import "server-only";
+
 import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
 
 const KEY_BYTES = 32;

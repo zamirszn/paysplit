@@ -1,3 +1,5 @@
+import "server-only";
+
 import { and, eq } from "drizzle-orm";
 
 import { env } from "@/server/config/env";
@@ -234,10 +236,19 @@ export function createSalaryAccountService(deps: SalaryAccountServiceDeps) {
         .where(eq(kycVerifications.userId, userId))
         .limit(1);
 
-      if (!kyc || kyc.identityStatus !== "PASSED" || !kyc.idType || !kyc.idEnc) {
+      if (!kyc || kyc.identityStatus !== "PASSED" || !kyc.idType) {
         throw new KycFlowError(
           "IDENTITY_REQUIRED",
           "Verify your identity before reserving your salary account.",
+        );
+      }
+      if (!kyc.idEnc) {
+        // The ciphertext is purged after the retention window or cleared once
+        // provisioning succeeds; the approved status/hash/last4 remain, so a
+        // fresh identity submission restores the encrypted copy.
+        throw new KycFlowError(
+          "IDENTITY_REVERIFICATION_REQUIRED",
+          "For your security, your saved identity details are no longer available. Re-verify your identity to reserve your salary account.",
         );
       }
 

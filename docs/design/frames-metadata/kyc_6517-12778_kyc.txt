@@ -1,0 +1,124 @@
+frame 6517:12779 'Navigation' 0,0 1440x63
+  frame 6517:12780 'Brand' 36,16.5 216x30
+    instance 6517:12781 'forbidden' 0,0 30x30
+    text 6517:12782 'Wordmark' 39,5.5 61x19
+  frame 6517:12783 'Dashboard navigation' 479,0.5 482x62
+    text 6517:12784 'Wordmark' 80,36 95x24
+    frame 6517:12785 'Primary navigation' 46,-1 390x63
+      frame 6517:12786 'Dashboard' 0,0 98x63
+        text 6517:12787 'Label' 12,23 74x17
+      frame 6517:12788 'Transactions' 98,9 109x45
+        text 6517:12789 'Label' 12,14 85x17
+      frame 6517:12790 'My Wallet' 207,9 89x45
+        text 6517:12791 'Label' 12,14 65x17
+      frame 6517:12792 'Nav link / State=Default' 238,0 62x45
+        text 6517:12793 'Label' 0,14 55x17
+      frame 6517:12794 'Split Rules' 296,9 94x45
+        text 6517:12795 'Label' 12,14 70x17
+      frame 6517:12796 'Nav link / State=Default' 397,0 53x45
+        text 6517:12797 'Label' 0,14 53x17
+  frame 6517:12798 'Utilities' 1188,11.5 216x40
+    frame 6517:12799 'Notifications' 28,0 40x40
+      instance 6517:12800 'Notification icon' 10,10 20x20
+    frame 6517:12801 'Search' 80,0 40x40
+      frame 6517:12802 'search' 10,10 20x20
+    frame 6517:12804 'Profile' 132,0 84x40
+      ellipse 6517:12805 'Avatar' 12,8.5 23x23
+      text 6517:12806 'Name' 43,11.5 29x17
+frame 6517:12807 'Overview' 0,63 1440x100
+  frame 6517:12808 'Welcome and actions' 36,20 1368x60
+    frame 6517:12809 'Greting' 0,0 826x60
+      text 6517:12810 'Complete KYC' 0,0 826x32
+      frame 6517:12811 'Breadcrumbs' 0,40 175x20
+        text 6517:12812 'Dashboard' 0,0 74x20
+        text 6517:12813 '/' 82,0 6x20
+        text 6517:12814 'Manage Users' 94,0 96x20
+        text 6517:12815 '/' 198,0 6x20
+        text 6517:12816 'Onboarding' 96,0 79x20
+    frame 6517:12817 'Period and export' 1223,0 145x60
+      frame 6517:12818 'Control' 0,0 156x40
+        instance 6517:12819 'Export icon' 16,12 16x16
+        text 6517:12820 'Label' 40,11.5 100x17
+      frame 6517:12821 'Export action' 0,0 145x60
+        instance 6517:12822 'Export icon' 16,22 16x16
+        text 6517:12823 'Action label' 40,21 89x18
+frame 6517:12824 'Dashboard panels' 20,163 1400x788
+  frame 6517:12825 'Cash flow and finance' 16,16 1368x752
+    frame 6517:12826 'Frame 2147224308' 0,0 492x752
+      frame 6517:12827 'Frame 2147223629' 10,10 472x160
+        rounded-rectangle 6517:12828 '7xm692033068119c 1' 164,8 144x144
+      frame 6517:12829 'Frame 2147224304' 10,220 472x225.90000915527344
+        frame 6517:12830 'Payment details' 40,0 392x59.30000305175781
+          instance 6517:12831 'More options' 182.35000610351562,0 27.30000114440918x27.30000114440918
+          text 6517:12832 'Network' 131.5,35.30000305175781 129x24
+        frame 6517:12833 'Payment details' 85.5,83.30000305175781 301x59.30000305175781
+          instance 6517:12834 'More options' 136.85000610351562,0 27.30000114440918x27.30000114440918
+          text 6517:12835 'Network' 0,35.30000305175781 301x24
+        frame 6517:12836 'Payment details' 40,166.60000610351562 392x59.30000305175781
+          instance 6517:12837 'More options' 182.35000610351562,0 27.30000114440918x27.30000114440918
+          text 6517:12838 'Network' 101.5,35.30000305175781 189x24
+        frame 6517:12839 'Payment details' 40,249.90000915527344 392x59.30000305175781
+          instance 6517:12840 'More options' 182.35000610351562,0 27.30000114440918x27.30000114440918
+          text 6517:12841 'Network' 110.5,35.30000305175781 171x24
+      frame 6517:12842 'Frame 2147224311' 10,495.9000244140625 472x38
+        text 6517:12843 'Title' 46.5,0 379x38
+    frame 6517:12844 'Financial' 508,0 860x752
+      frame 6517:12845 'Heading' 8,8 844x30
+        frame 6517:12846 'Heading' 20,12 89x18
+          instance 6517:12847 'More options' 0,0 18x18
+          text 6517:12848 'Title' 24,3 65x12
+        frame 6517:12849 'Heading' 729,12 95x18
+          text 6517:12850 'Title' 0,3 71x12
+          instance 6517:12851 'More options' 77,0 18x18
+      frame 6517:12852 'Finance insight' 8,54 844x690
+        frame 6517:12853 'Frame 2147224307' 70,70 704x410
+          frame 6517:12854 'Text and supporting text' 0,0 704x63
+            text 6517:12855 'Title' 0,0 704x34
+            text 6517:12856 'Supporting text' 0,38 653x25
+          frame 6517:12857 'Form' 0,106 704x304
+            frame 6517:12858 'Recipients' 0,0 704x66
+              frame 6517:12865 'Avatar and file upload' 0,0 347x66
+                frame 6517:12866 'Title' 12,12 279x42
+                  frame 6517:12867 'Frame 2147224278' 0,0 279x42
+                    text 6517:12868 'Nigeria Identity' 0,0 101x22
+                    text 6517:12869 'Screen description' 0,22 279x20
+                instance 6517:12870 'Radio' 311,12 24x24
+              frame 6517:12859 'Avatar and file upload' 357,0 347x66
+                frame 6517:12860 'Title' 12,12 279x42
+                  frame 6517:12861 'Frame 2147224278' 0,0 279x42
+                    text 6517:12862 'International ID' 0,0 101x22
+                    text 6517:12863 'Screen description' 0,22 279x20
+                instance 6517:12864 'Radio' 311,12 24x24
+            frame 6517:12871 'Input field' 0,90 704x201
+              frame 6517:12872 'Input with label' 0,0 704x201
+                text 6517:12873 'Label' 0,0 244x20
+                frame 6517:12874 'Content' 0,26 218x43
+                  instance 6517:12875 'Tab / Outline Menu' 3,3 84x37
+                  instance 6517:12876 'Tab / Outline Menu' 87,3 128x37
+                frame 6517:12968 '_File upload base' 0,75 704x126
+                  frame 6517:12969 'Content' 24,16 656x94
+                    frame 6517:12970 'Featured icon' 308,0 40x40
+                      frame 6517:12971 'upload-cloud-02' 10,10 20x20
+                    frame 6517:12973 'Text and supporting text' 0,52 656x42
+                      frame 6517:12974 'Action' 0,0 656x20
+                        frame 6517:12975 'Button' 219.5,0 101x20
+                          text 6517:12976 'Text' 0,0 101x20
+                        text 6517:12977 'Text' 324.5,0 112x20
+                      text 6517:12978 'Supporting text' 0,24 656x18
+              text 6517:12880 'Hint text' 0,207 704x40
+            frame 6517:12881 'Content divider' 0,280 492x20
+              rounded-rectangle 6517:12882 'Divider' 0,9.5 228x1
+              text 6517:12883 'Text' 236,0 20x20
+              rounded-rectangle 6517:12884 'Divider' 264,9.5 228x1
+            frame 6517:12885 'Social button groups' 0,316 492x60
+              frame 6517:12886 'Social button' 0,0 492x60
+                frame 6517:12887 'Social icon' 152,18 24x24
+                text 6517:12892 'Text' 188,18 152x24
+              frame 6517:12893 'Social button' 168,8 156x44
+                frame 6517:12894 'Social icon' -28,10 24x24
+                text 6517:12897 'Text' 8,10 176x24
+              frame 6517:12898 'Social button' 336,8 156x44
+                frame 6517:12899 'Social icon' -12.5,10 24x24
+                text 6517:12901 'Text' 23.5,10 145x24
+        frame 6517:12902 'Button' 70,560 704x60
+          text 6517:12903 'Text' 267,18 170x24

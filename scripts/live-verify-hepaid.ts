@@ -5,10 +5,10 @@
  * money and is opt-in.
  *
  * Usage (from the repo root, with HEPAID_SECRET_KEY in .env.local):
- *   pnpm exec tsx scripts/live-verify-hepaid.ts
- *   pnpm exec tsx scripts/live-verify-hepaid.ts --va <reference>
- *   pnpm exec tsx scripts/live-verify-hepaid.ts --resolve <bankCode> <accountNumber>
- *   pnpm exec tsx scripts/live-verify-hepaid.ts --transfer <bankCode> <accountNumber> <amountMinor> <reference>
+ *   pnpm exec tsx --conditions=react-server scripts/live-verify-hepaid.ts
+ *   pnpm exec tsx --conditions=react-server scripts/live-verify-hepaid.ts --va <reference>
+ *   pnpm exec tsx --conditions=react-server scripts/live-verify-hepaid.ts --resolve <bankCode> <accountNumber>
+ *   pnpm exec tsx --conditions=react-server scripts/live-verify-hepaid.ts --transfer <bankCode> <accountNumber> <amountMinor> <reference>
  */
 import { config } from "dotenv";
 

@@ -1,0 +1,68 @@
+frame 6026:26836 'Content' 0,0 803x269
+  frame 6101:33294 'Badge 2' 24,24 755x221
+    frame 6101:33295 'Frame 2147224109' -53,-297 861.1968994140625x861.1968994140625
+      ellipse 6101:33296 'Ellipse 3250' 126.1015625,126.09765625 609x609
+      ellipse 6101:33297 'Ellipse 3251' 487.642578125,3.765625 853.6667109131813x853.6667109131813
+      ellipse 6101:33298 'Ellipse 3252' 804.37109375,216.7421875 747.5458251535892x747.5458251535892
+      ellipse 6101:33299 'Ellipse 3253' 827.474609375,597.71875 793.7522204518318x793.7522204518318
+      ellipse 6101:33300 'Ellipse 3254' 538.802734375,847.41015625 833.6252896785736x833.6252896785736
+      ellipse 6101:33301 'Ellipse 3255' 165.126953125,769.6640625 678.1283645108342x678.1283645108342
+      ellipse 6101:33302 'Ellipse 3256' 0,425.5546875 861.1968770027161x861.1968770027161
+      frame 6101:33303 'Badge 2' 359,359 143.18569946289062x143.18569946289062
+        frame 6101:33304 'Tag' 74.85713958740234,0 56.142852783203125x44.914283752441406
+          vector 6101:33305 'Color' 9.357421875,12.1640625 39.29999923706055x23.39285659790039
+          vector 6101:33306 'Lighten' 9.357421875,12.1640625 39.29999923706055x23.39285659790039
+          text 6101:33307 'X2' 9.28515625,13.578125 39.29999923706055x21
+        vector 6101:33308 'Stroke-3' 42,52 59.52018737792969x39.68012619018555
+frame 6026:26884 '_Modal header' 0,269 803x260
+  frame 6026:26885 'Content' 0,0 803x240
+    instance 6026:26886 'Featured icon' 176,24 48x48
+    frame 6026:26887 'Text and supporting text' 24,24 755x72
+      text 6026:26888 'Text' 0,0 755x28
+      text 6026:26889 'Supporting text' 122,32 511x40
+    frame 6026:27124 'Frame 2147223631' 24,112 755x128
+      frame 6026:27148 'Frame 2147223629' 0,0 369.5x128
+        frame 6026:27149 'Frame 2147223629' 16,16 209x160
+          rounded-rectangle 6026:27150 '7xm692970f8cf84c 1' 37,7.4193572998046875 135x145.16128540039062
+        frame 6026:27151 'Frame 2147223630' 16,16 337.5x96
+          frame 6026:27152 'Frame 2147223628' 8,0 321.5x96
+            frame 6026:27153 'Frame 2147223626' 0,0 85x32
+              star 6026:27154 'Star 1' 12,9 14x14
+              text 6026:27155 'Step 1' 36,4 37x24
+            frame 6026:27156 'Frame 59' 0,44 321.5x52
+              text 6026:27157 'Profile & Identity Verification' 0,0 258x20
+              text 6026:27158 'Biometric liveness' 0,28 321.5x24
+      frame 6026:27171 'Frame 2147223631' 385.5,0 369.5x128
+        frame 6026:27172 'Frame 2147223629' 16,16 209x160
+          rounded-rectangle 6026:27173 '7xm692035b48559b 1' 32.5,8 144x144
+        frame 6026:27174 'Frame 2147223630' 16,16 337.5x96
+          frame 6026:27175 'Frame 2147223628' 8,0 321.5x96
+            frame 6026:27176 'Frame 2147223626' 0,0 87x32
+              star 6026:27177 'Star 1' 12,9 14x14
+              text 6026:27178 'Step 2' 36,4 39x24
+            frame 6026:27179 'Frame 59' 0,44 321.5x52
+              text 6026:27180 'Setup Checklist' 0,0 142x20
+              text 6026:27181 'Income, vaults & rules' 0,28 321.5x24
+  frame 6026:26890 'Button close X' 743,16 44x44
+    instance 6026:26891 'x-close' 10,10 24x24
+  frame 6026:26892 'Padding bottom' 0,240 803x20
+  vector 6026:26893 'Divider' 0,180 400x1
+frame 6026:26847 'Pagination dot group' 357.5,437.5 88x10
+  frame 6026:26848 '_Pagination dot indicator' 0,0 10x10
+  frame 6026:26849 '_Pagination dot indicator' 26,0 10x10
+  frame 6026:26850 '_Pagination dot indicator' 52,0 10x10
+  frame 6026:26851 '_Pagination dot indicator' 78,0 10x10
+  frame 6026:26852 '_Pagination dot indicator' 68,8 10x10
+  frame 6026:26853 '_Pagination dot indicator' 28,8 10x10
+  frame 6026:26854 '_Pagination dot indicator' 28,8 10x10
+  frame 6026:26855 '_Pagination dot indicator' 28,8 10x10
+  frame 6026:26856 '_Pagination dot indicator' 28,8 10x10
+  frame 6026:26857 '_Pagination dot indicator' 28,8 10x10
+frame 6026:26874 '_Modal actions' 0,529 803x109
+  frame 6026:26875 'Divider-wrap' 0,0 803x25
+    vector 6026:26876 'Divider' 0,0 803x1
+  frame 6026:26877 'Content' 0,25 803x84
+    frame 6026:26878 'Button' 24,0 371.5x60
+      text 6026:26879 'Text' 121.25,18 129x24
+    frame 6026:26880 'Button' 407.5,0 371.5x60
+      text 6026:26881 'Text' 122.25,18 127x24

@@ -1,5 +1,8 @@
+import "server-only";
+
 import { eq } from "drizzle-orm";
 
+import { isActiveUserStatus } from "@/core/auth/status";
 import { deriveKycStatus, nextKycStep, type KycStatus } from "@/core/kyc/status";
 import type { AppDb } from "@/server/db/types";
 import { kycVerifications } from "@/server/db/schema/kyc";
@@ -35,6 +38,7 @@ export async function getEligibility(db: AppDb, userId: string): Promise<Eligibi
       emailVerified: users.emailVerified,
       country: users.country,
       phone: users.phone,
+      status: users.status,
     })
     .from(users)
     .where(eq(users.id, userId))
@@ -52,6 +56,7 @@ export async function getEligibility(db: AppDb, userId: string): Promise<Eligibi
     .limit(1);
 
   const emailVerified = user?.emailVerified ?? false;
+  const active = isActiveUserStatus(user?.status);
   const profileComplete = Boolean(user?.country && user?.phone);
 
   const progress = {
@@ -63,11 +68,13 @@ export async function getEligibility(db: AppDb, userId: string): Promise<Eligibi
   const kycStatus: KycStatus = kyc?.status ?? deriveKycStatus(progress);
   const kycNext = nextKycStep(progress);
 
-  const nextStep: Eligibility["nextStep"] = !emailVerified
-    ? "VERIFY_EMAIL"
-    : !profileComplete
-      ? "COMPLETE_PROFILE"
-      : kycNext;
+  const nextStep: Eligibility["nextStep"] = !active
+    ? "CONTACT_SUPPORT"
+    : !emailVerified
+      ? "VERIFY_EMAIL"
+      : !profileComplete
+        ? "COMPLETE_PROFILE"
+        : kycNext;
 
   return {
     emailVerified,
@@ -75,7 +82,7 @@ export async function getEligibility(db: AppDb, userId: string): Promise<Eligibi
     kycStatus,
     identityVerified: progress.identity === "PASSED",
     livenessVerified: progress.liveness === "PASSED",
-    canUseFinancialFeatures: emailVerified && kycStatus === "APPROVED",
+    canUseFinancialFeatures: active && emailVerified && kycStatus === "APPROVED",
     nextStep,
   };
 }

@@ -128,8 +128,19 @@ Webhooks must be safe against duplicates, retries and out-of-order delivery with
 - Salary credits are keyed by the provider transaction id (unique), posted through the single ledger path with a
   deterministic idempotency key, and use `amountPaid` when it differs from `amount` (only funds actually received are
   allocated). Phase 5 will enqueue the split after this posting.
-**Consequences:** approved-but-unprovisioned users retain an encrypted identifier (purge/re-provision policy is a Phase 8
-hardening item). Webhooks can be replayed safely; unknown/transfer events are acknowledged and ignored until Phase 5.
+**Consequences:** webhooks can be replayed safely; unknown/transfer events are acknowledged and ignored until Phase 5.
+**Update — 2026-12-18 (Phase 8 hardening): purge policy.** The scheduler tick now calls
+`purgeUnprovisionedKycCiphertexts` (`src/server/jobs/kyc-purge.ts`). In one DB transaction it selects up to 100
+`kyc_verifications` rows with `status = APPROVED`, a non-null `id_enc`, `updated_at` at least **30 days** before the
+tick time, and **no related `virtual_accounts` row of any status**, locking them `FOR UPDATE SKIP LOCKED`; it then
+nulls `id_enc` and sets `updated_at`, appending one `kyc_events` row (`identity_ciphertext_purged`, status `PURGED`)
+and one `audit_logs` row (`kyc.ciphertext.purged`, `system` actor) per user. `id_hash`, `id_last4`, `id_type`,
+`status` and prior history are preserved. The clock is the last KYC update (`updated_at`), i.e. approval unless the
+user re-verified. The job is idempotent: only rows with `id_enc IS NOT NULL` are updated, so a repeat run returns 0
+and writes no duplicate events. If a purged user later provisions, provisioning returns `409
+IDENTITY_REVERIFICATION_REQUIRED` ("Re-verify your identity…") instead of crashing; POST `/api/kyc/identity` with the
+same BVN/NIN re-populates `id_enc` while keeping `APPROVED` (same identity hash and prior liveness pass), after which
+provisioning succeeds and clears it. No schema migration was needed (columns are already nullable).
 
 ## ADR-015 Destinations and split-rule configuration (Phase 4)
 **Context:** Wallets, beneficiaries and rules must be safe to configure before KYC, enforce one rule per destination,

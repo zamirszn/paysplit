@@ -88,13 +88,22 @@ export function summariseStatement(lines: readonly StatementLine[]): StatementSu
   };
 }
 
-/** RFC-4180-style cell escaping: quotes doubled, cells quoted when needed. */
+/**
+ * RFC-4180-style cell escaping: quotes doubled, cells quoted when needed.
+ *
+ * Also neutralises spreadsheet formula injection (OWASP CSV injection): any
+ * text cell whose first character is `=`, `+`, `-`, `@`, TAB or CR is prefixed
+ * with a single quote before RFC quoting. Numeric columns that can legitimately
+ * start with `-` should be formatted with a non-formula prefix/currency (as the
+ * statement CSV does via `formatMinorAscii`, e.g. `NGN 1,234.56`).
+ */
 export function escapeCsvCell(value: string): string {
   if (typeof value !== "string") throw new TypeError("CSV values must be strings");
-  if (/[",\r\n]/.test(value)) {
-    return `"${value.replaceAll('"', '""')}"`;
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  if (/[",\r\n]/.test(safe)) {
+    return `"${safe.replaceAll('"', '""')}"`;
   }
-  return value;
+  return safe;
 }
 
 /** Renders a header row plus data rows. Always ends with a newline. */

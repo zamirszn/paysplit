@@ -89,3 +89,6 @@ all MVP requirements in `docs/REQUIREMENTS.md` checked, CI green, `scripts/check
 ## 8. Slash commands & agents available
 `/status` `/phase <n>` `/verify` `/money-audit` `/security-audit` `/provider-discovery <name>` `/deliverables` ·
 agents: `money-auditor`, `security-auditor`.
+
+## 9. Figma tooling
+For anything involving Figma, use the Figwright MCP tools (figwright), not the official Figma MCP. Use the figma-codegen skill to turn designs into code and figma-build to build designs in Figma.

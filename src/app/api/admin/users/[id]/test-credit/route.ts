@@ -8,6 +8,7 @@ import {
   parseJson,
   requestUserAgent,
 } from "@/server/http/handler";
+import { parseRouteId } from "@/server/http/params";
 import { getAdminService } from "@/server/services/admin";
 
 const bodySchema = z.object({
@@ -27,7 +28,7 @@ export async function POST(request: Request, context: Context): Promise<Response
   return handle(request, async () => {
     assertSameOrigin(request);
     const admin = await requireAdmin(request);
-    const { id } = await context.params;
+    const id = await parseRouteId(context);
     const body = await parseJson(request, bodySchema);
 
     const result = await getAdminService().recordTestCredit({

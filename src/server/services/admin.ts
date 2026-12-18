@@ -15,6 +15,7 @@ import { recordSalaryCredit } from "@/server/services/salary-credits";
 import {
   getSplitService,
   planSplitForCredit,
+  prelockSalaryCreditAccounts,
   type SplitExecutionView,
 } from "@/server/services/splits";
 import { getTransactionService, type TransactionView } from "@/server/services/transactions";
@@ -512,6 +513,11 @@ export function createAdminService({ db }: AdminServiceDeps) {
       const providerReference = `admin_test:${runId}`;
 
       const result = await db.transaction(async (tx) => {
+        // Pre-lock the same ordered account set as the provider webhook path
+        // (salary, system accounts, every active rule wallet) BEFORE posting
+        // SALARY_IN, so admin test credits cannot deadlock with wallet moves.
+        await prelockSalaryCreditAccounts(tx, input.userId);
+
         const credit = await recordSalaryCredit(tx, {
           userId: input.userId,
           virtualAccountId: va.id,

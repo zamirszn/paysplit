@@ -1,0 +1,13 @@
+instance 6170:44338 '_Modal header' 0,0 400x116
+frame 6170:44339 'Frame 2147223787' 0,116 400x95
+  frame 6170:44340 'Frame 2147223485' 24,0 352x95
+    instance 6170:44341 'square' 16,35.5 24x24
+    text 6170:44342 'I agree to the Terms of Use , acknowledge the Privacy Policy and confirm i’m at least 18 years old.' 50,16 286x63
+frame 6170:44376 '_Modal actions' 0,116 400x109
+  frame 6170:44377 'Divider-wrap' 0,0 400x25
+    vector 6170:44378 'Divider' 0,0 400x1
+  frame 6170:44379 'Content' 0,25 400x84
+    frame 6170:44380 'Button' 24,0 170x60
+      text 6170:44381 'Text' 58.5,18 53x24
+    frame 6170:44382 'Button' 206,0 170x60
+      text 6170:44383 'Text' 53,18 64x24

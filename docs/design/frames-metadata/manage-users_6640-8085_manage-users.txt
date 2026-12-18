@@ -1,0 +1,266 @@
+rounded-rectangle 6640:8493 'Rectangle 1071' 0,0 1440x1226
+frame 6640:8086 'Navigation' 0,0 1440x63
+  frame 6640:8087 'Brand' 36,16.5 216x30
+    instance 6640:8088 'forbidden' 0,0 30x30
+    text 6640:8089 'Wordmark' 39,5.5 61x19
+  frame 6640:8090 'Dashboard navigation' 479,0.5 482x62
+    text 6640:8091 'Wordmark' 80,36 95x24
+    frame 6640:8092 'Primary navigation' 97,-1 288x63
+      frame 6640:8093 'Transactions' 0,9 87x45
+        text 6640:8094 'Label' 12,14 63x17
+      frame 6640:8095 'Dashboard' 87,0 122x63
+        text 6640:8096 'Label' 12,23 98x17
+      frame 6640:8097 'My Wallet' 152,9 61x45
+        text 6640:8098 'Label' 12,14 37x17
+      frame 6640:8099 'Nav link / State=Default' 238,0 62x45
+        text 6640:8100 'Label' 0,14 55x17
+      frame 6640:8101 'Split Rules' 209,9 79x45
+        text 6640:8102 'Label' 12,14 55x17
+      frame 6640:8103 'Nav link / State=Default' 397,0 53x45
+        text 6640:8104 'Label' 0,14 53x17
+  frame 6640:8105 'Utilities' 1188,11.5 216x40
+    frame 6640:8106 'Search' 8,0 40x40
+      frame 6640:8107 'search' 10,10 20x20
+    frame 6640:8109 'Notifications' 60,0 40x40
+      instance 6640:8110 'Notification icon' 10,10 20x20
+    frame 6640:8111 'Profile' 112,0 104x40
+      ellipse 6640:8112 'Avatar' 12,8.5 23x23
+      text 6640:8113 'Name' 43,11.5 49x17
+frame 6640:8114 'Overview' 0,63 1440x100
+  frame 6640:8115 'Welcome and actions' 36,20 1368x60
+    frame 6640:8116 'Greting' 0,0 826x60
+      text 6640:8117 'Users' 0,0 826x32
+      frame 6640:8118 'Breadcrumbs' 0,40 193x20
+        text 6640:8119 'Dashboard' 0,0 74x20
+        text 6640:8120 '/' 82,0 6x20
+        text 6640:8121 'Manage Users' 94,0 96x20
+        text 6640:8122 '/' 198,0 6x20
+        text 6640:8123 'Manage Users' 96,0 97x20
+    frame 6640:8124 'Period and export' 1223,0 145x60
+      frame 6640:8125 'Control' 0,0 156x40
+        instance 6640:8126 'Export icon' 16,12 16x16
+        text 6640:8127 'Label' 40,11.5 100x17
+      frame 6640:8128 'Export action' 0,0 145x60
+        instance 6640:8129 'Export icon' 16,22 16x16
+        text 6640:8130 'Action label' 40,21 89x18
+frame 6640:8131 'Overview' 0,163 1440x208
+  frame 6640:8132 'Financial metrics' 36,20 1368x168
+    frame 6640:8133 'Metric' 0,0 442.6666564941406x168
+      frame 6640:8134 'Heading' 20,20 402.6666564941406x19
+        text 6640:8135 'Title' 0,0 86x19
+        instance 6640:8136 'More options' 384.6666564941406,0.5 18x18
+      instance 6640:8137 'Metric amount' 20,43 402.6666564941406x80
+      frame 6640:8138 'Growth' 20,127 402.6666564941406x17
+        text 6640:8139 'Growth label' 0,0 129x17
+        text 6640:8140 'Growth' 297.6666564941406,0 105x17
+    frame 6640:8141 'Metric' 462.6666564941406,0 442.66668701171875x168
+      frame 6640:8142 'Heading' 20,20 402.66668701171875x19
+        text 6640:8143 'Title' 0,0 107x19
+        instance 6640:8144 'More options' 384.66668701171875,0.5 18x18
+      instance 6640:8145 'Metric amount' 20,43 402.66668701171875x80
+      frame 6640:8146 'Growth' 20,127 402.66668701171875x17
+        text 6640:8147 'Growth label' 0,0 128x17
+        frame 6640:8148 'Growth amount' 177,0 110x17
+          frame 6640:8149 'arrow-up' 0,1 15x15
+          text 6640:8151 'Percentage' 19,0 91x17
+    frame 6640:8152 'Metric' 925.3333740234375,0 442.66668701171875x168
+      frame 6640:8153 'Heading' 20,20 402.66668701171875x19
+        text 6640:8154 'Title' 0,0 152x19
+        instance 6640:8155 'More options' 384.66668701171875,0.5 18x18
+      instance 6640:8156 'Metric amount' 20,43 402.66668701171875x80
+      frame 6640:8157 'Growth' 20,127 402.66668701171875x17
+        text 6640:8158 'Growth label' 0,0 199x17
+        frame 6640:8159 'Growth amount' 199,0 106x17
+          frame 6640:8160 'arrow-up' 0,1 15x15
+          text 6640:8162 'Percentage' 0,0 106x17
+frame 6640:8163 'Dashboard panels' 20,371 1400x673
+  frame 6640:8164 'Transactions and account' 16,16 1368x637
+    frame 6640:8165 'Transaction history' 0,0 1368x637
+      frame 6640:8166 'Table tools' 8,8 1352x41
+        text 6640:8167 'Title' 16,9.5 962x22
+        frame 6640:8168 'Search field' 990,0.5 146x40
+          instance 6640:8169 'More options' 14,10 20x20
+          instance 6640:8170 'Transaction search' 46,0 86x40
+        frame 6640:8171 'Filter' 1148,0.5 188x40
+          frame 6640:8172 'Frame 2147224277' 2,2 33x36
+            text 6640:8173 'Label' 8,9.5 17x17
+          frame 6640:8174 'Frame 2147224278' 35,2 67x36
+            text 6640:8175 'Label' 8,9.5 51x17
+          frame 6640:8176 'Frame 2147224279' 102,2 84x36
+            text 6640:8177 'Label' 8,9.5 68x17
+      frame 6640:8178 'Transactions table' 8,59 1352x515
+        frame 6640:8179 'Table headings' 0,0 1352x46
+          rounded-rectangle 6640:8180 'Select transaction' 14,16 14x14
+          text 6640:8181 'Transaction heading' 14,13.5 87x19
+          text 6640:8182 'Date heading' 129,15 75x16
+          text 6640:8183 'Date heading' 232,15 160x16
+          text 6640:8184 'Transaction heading' 420,13.5 115x19
+          text 6640:8185 'Category heading' 563,15.5 175x15
+          text 6640:8186 'Amount heading' 766,15.5 106x15
+          text 6640:8187 'Amount heading' 900,15.5 106x15
+          text 6640:8188 'Amount heading' 1034,15.5 138x15
+          text 6640:8189 'Amount heading' 1200,15.5 138x15
+          text 6640:8190 'Date heading' 1289,15.5 49x15
+        frame 6640:8191 'Transaction' 0,46 1352x67
+          rounded-rectangle 6640:8192 'Select transaction' 14,26.5 14x14
+          frame 6640:8193 'Merchant' 14,14.5 87x38
+            text 6640:8194 'Name' 0,0 82x17
+            text 6640:8195 'Name' 0,23 154x15
+          text 6640:8196 'Date' 129,25 75x17
+          text 6640:8197 'Date' 232,25 160x17
+          frame 6640:8198 'Merchant' 420,14.5 115x38
+            text 6640:8199 'Name' 0,0 51x17
+            text 6640:8200 'Name' 0,23 115x15
+          frame 6640:8201 'Merchant' 563,14.5 175x38
+            text 6640:8202 'Name' 0,0 161x17
+            text 6640:8203 'Name' 0,23 96x15
+          text 6640:8204 'Amount' 766,25 106x17
+          text 6640:8205 'Amount' 900,25 106x17
+          text 6640:8206 'Amount' 1034,25 106x17
+          frame 6640:8207 'Frame 2147224280' 1168,21 49x25
+            instance 6640:8208 'Badge' 0,0 47x25
+          frame 6640:8209 'Frame 2147224317' 1168,24.5 170x18
+            instance 6640:8210 'More options' -16,0 18x18
+            text 6640:8211 'Name' 110,0.5 29x17
+            instance 6640:8212 'More options' 151,0 18x18
+        frame 6640:8213 'Transaction' 0,113 1352x67
+          rounded-rectangle 6640:8214 'Select transaction' 14,26.5 14x14
+          frame 6640:8215 'Merchant' 14,14.5 87x38
+            text 6640:8216 'Name' 0,0 82x17
+            text 6640:8217 'Name' 0,23 154x15
+          text 6640:8218 'Date' 129,25 75x17
+          text 6640:8219 'Date' 232,25 160x17
+          frame 6640:8220 'Merchant' 420,14.5 115x38
+            text 6640:8221 'Name' 0,0 51x17
+            text 6640:8222 'Name' 0,23 115x15
+          frame 6640:8223 'Merchant' 563,14.5 175x38
+            text 6640:8224 'Name' 0,0 161x17
+            text 6640:8225 'Name' 0,23 96x15
+          text 6640:8226 'Amount' 766,25 106x17
+          text 6640:8227 'Amount' 900,25 106x17
+          text 6640:8228 'Amount' 1034,25 106x17
+          frame 6640:8229 'Frame 2147224280' 1168,21 49x25
+            instance 6640:8230 'Badge' 0,0 47x25
+          frame 6640:8231 'Frame 2147224317' 1168,19 170x29
+            instance 6640:8232 'More options' -16,0 18x18
+            frame 6640:8233 'Frame 2147224329' 50,0 89x29
+              text 6640:8234 'Growth' 10,6 69x17
+            instance 6640:8235 'More options' 151,5.5 18x18
+        frame 6640:8236 'Transaction' 0,180 1352x67
+          rounded-rectangle 6640:8237 'Select transaction' 14,26.5 14x14
+          frame 6640:8238 'Merchant' 14,14.5 87x38
+            text 6640:8239 'Name' 0,0 82x17
+            text 6640:8240 'Name' 0,23 154x15
+          text 6640:8241 'Date' 129,25 75x17
+          text 6640:8242 'Date' 232,25 160x17
+          frame 6640:8243 'Merchant' 420,14.5 115x38
+            text 6640:8244 'Name' 0,0 51x17
+            text 6640:8245 'Name' 0,23 115x15
+          frame 6640:8246 'Merchant' 563,14.5 175x38
+            text 6640:8247 'Name' 0,0 161x17
+            text 6640:8248 'Name' 0,23 96x15
+          text 6640:8249 'Amount' 766,25 106x17
+          text 6640:8250 'Amount' 900,25 106x17
+          text 6640:8251 'Amount' 1034,25 106x17
+          frame 6640:8252 'Frame 2147224280' 1168,21 49x25
+            instance 6640:8253 'Badge' 0,0 47x25
+          frame 6640:8254 'Frame 2147224317' 1168,19 170x29
+            instance 6640:8255 'More options' -16,0 18x18
+            frame 6640:8256 'Frame 2147224329' 50,0 89x29
+              text 6640:8257 'Growth' 10,6 69x17
+            instance 6640:8258 'More options' 151,5.5 18x18
+        frame 6640:8259 'Transaction' 0,247 1352x67
+          rounded-rectangle 6640:8260 'Select transaction' 14,26.5 14x14
+          frame 6640:8261 'Merchant' 14,14.5 87x38
+            text 6640:8262 'Name' 0,0 82x17
+            text 6640:8263 'Name' 0,23 154x15
+          text 6640:8264 'Date' 129,25 75x17
+          text 6640:8265 'Date' 232,25 160x17
+          frame 6640:8266 'Merchant' 420,14.5 115x38
+            text 6640:8267 'Name' 0,0 51x17
+            text 6640:8268 'Name' 0,23 115x15
+          frame 6640:8269 'Merchant' 563,14.5 175x38
+            text 6640:8270 'Name' 0,0 161x17
+            text 6640:8271 'Name' 0,23 96x15
+          text 6640:8272 'Amount' 766,25 106x17
+          text 6640:8273 'Amount' 900,25 106x17
+          text 6640:8274 'Amount' 1034,25 106x17
+          frame 6640:8275 'Frame 2147224280' 1168,21 49x25
+            instance 6640:8276 'Badge' 0,0 47x25
+          frame 6640:8277 'Frame 2147224317' 1168,19 170x29
+            instance 6640:8278 'More options' -16,0 18x18
+            frame 6640:8279 'Frame 2147224329' 50,0 89x29
+              text 6640:8280 'Growth' 10,6 69x17
+            instance 6640:8281 'More options' 151,5.5 18x18
+        frame 6640:8282 'Transaction' 0,314 1352x67
+          rounded-rectangle 6640:8283 'Select transaction' 14,26.5 14x14
+          frame 6640:8284 'Merchant' 14,14.5 87x38
+            text 6640:8285 'Name' 0,0 82x17
+            text 6640:8286 'Name' 0,23 154x15
+          text 6640:8287 'Date' 129,25 75x17
+          text 6640:8288 'Date' 232,25 160x17
+          frame 6640:8289 'Merchant' 420,14.5 115x38
+            text 6640:8290 'Name' 0,0 51x17
+            text 6640:8291 'Name' 0,23 115x15
+          frame 6640:8292 'Merchant' 563,14.5 175x38
+            text 6640:8293 'Name' 0,0 161x17
+            text 6640:8294 'Name' 0,23 96x15
+          text 6640:8295 'Amount' 766,25 106x17
+          text 6640:8296 'Amount' 900,25 106x17
+          text 6640:8297 'Amount' 1034,25 106x17
+          frame 6640:8298 'Frame 2147224280' 1168,21 49x25
+            instance 6640:8299 'Badge' 0,0 47x25
+          frame 6640:8300 'Frame 2147224317' 1168,19 170x29
+            instance 6640:8301 'More options' -16,0 18x18
+            frame 6640:8302 'Frame 2147224329' 50,0 89x29
+              text 6640:8303 'Growth' 10,6 69x17
+            instance 6640:8304 'More options' 151,5.5 18x18
+        frame 6640:8305 'Transaction' 0,381 1352x67
+          rounded-rectangle 6640:8306 'Select transaction' 14,26.5 14x14
+          frame 6640:8307 'Merchant' 14,14.5 87x38
+            text 6640:8308 'Name' 0,0 82x17
+            text 6640:8309 'Name' 0,23 154x15
+          text 6640:8310 'Date' 129,25 75x17
+          text 6640:8311 'Date' 232,25 160x17
+          frame 6640:8312 'Merchant' 420,14.5 115x38
+            text 6640:8313 'Name' 0,0 51x17
+            text 6640:8314 'Name' 0,23 115x15
+          frame 6640:8315 'Merchant' 563,14.5 175x38
+            text 6640:8316 'Name' 0,0 161x17
+            text 6640:8317 'Name' 0,23 96x15
+          text 6640:8318 'Amount' 766,25 106x17
+          text 6640:8319 'Amount' 900,25 106x17
+          text 6640:8320 'Amount' 1034,25 106x17
+          frame 6640:8321 'Frame 2147224280' 1168,21 49x25
+            instance 6640:8322 'Badge' 0,0 47x25
+          frame 6640:8323 'Frame 2147224317' 1168,19 170x29
+            instance 6640:8324 'More options' -16,0 18x18
+            frame 6640:8325 'Frame 2147224329' 50,0 89x29
+              text 6640:8326 'Growth' 10,6 69x17
+            instance 6640:8327 'More options' 151,5.5 18x18
+        frame 6640:8328 'Transaction' 0,448 1352x67
+          rounded-rectangle 6640:8329 'Select transaction' 14,26.5 14x14
+          frame 6640:8330 'Merchant' 14,14.5 87x38
+            text 6640:8331 'Name' 0,0 82x17
+            text 6640:8332 'Name' 0,23 154x15
+          text 6640:8333 'Date' 129,25 75x17
+          text 6640:8334 'Date' 232,25 160x17
+          frame 6640:8335 'Merchant' 420,14.5 115x38
+            text 6640:8336 'Name' 0,0 51x17
+            text 6640:8337 'Name' 0,23 115x15
+          frame 6640:8338 'Merchant' 563,14.5 175x38
+            text 6640:8339 'Name' 0,0 161x17
+            text 6640:8340 'Name' 0,23 96x15
+          text 6640:8341 'Amount' 766,25 106x17
+          text 6640:8342 'Amount' 900,25 106x17
+          text 6640:8343 'Amount' 1034,25 106x17
+          frame 6640:8344 'Frame 2147224280' 1168,21 49x25
+            instance 6640:8345 'Badge' 0,0 47x25
+          frame 6640:8346 'Frame 2147224317' 1168,19 170x29
+            instance 6640:8347 'More options' -16,0 18x18
+            frame 6640:8348 'Frame 2147224329' 50,0 89x29
+              text 6640:8349 'Growth' 10,6 69x17
+            instance 6640:8350 'More options' 151,5.5 18x18
+      frame 6640:8351 'Heading' 8,584 1352x45
+        text 6640:8352 'Title' 10,14 237x17
+        instance 6640:8353 'Pagination' 1023,6 319x33

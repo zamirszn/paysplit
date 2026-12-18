@@ -34,8 +34,19 @@ export async function POST(request: Request): Promise<Response> {
       throw new ProviderConfigurationError("Webhooks are not configured yet.");
     }
 
+    // Reject oversized bodies before buffering them into memory.
+    const contentLength = request.headers.get("content-length");
+    if (contentLength !== null) {
+      if (!/^\d+$/.test(contentLength.trim())) {
+        throw new ValidationError("Invalid Content-Length header.");
+      }
+      if (Number(contentLength) > MAX_BODY_BYTES) {
+        throw new ValidationError("Webhook body is too large.");
+      }
+    }
+
     const rawBody = await request.text();
-    if (rawBody.length > MAX_BODY_BYTES) {
+    if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) {
       throw new ValidationError("Webhook body is too large.");
     }
 

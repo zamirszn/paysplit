@@ -1,4 +1,5 @@
 import { ValidationError } from "@/server/services/errors";
+import { uuidSchema } from "@/server/http/params";
 
 interface CursorPayload {
   /** Full-precision PostgreSQL timestamp text (`to_char(..., '...US...')`). */
@@ -35,7 +36,7 @@ export function decodeCursor(cursor: string): { createdAt: string; id: string } 
     }
     if (!TIMESTAMP_RE.test(parsed.createdAt)) throw new Error("timestamp");
     if (Number.isNaN(new Date(parsed.createdAt).getTime())) throw new Error("date");
-    if (parsed.id.length === 0 || parsed.id.length > 64) throw new Error("id");
+    if (!uuidSchema.safeParse(parsed.id).success) throw new Error("id");
     return { createdAt: parsed.createdAt, id: parsed.id };
   } catch {
     throw new ValidationError("Invalid pagination cursor.");

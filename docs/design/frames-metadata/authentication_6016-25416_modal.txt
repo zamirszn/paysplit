@@ -1,0 +1,45 @@
+frame 6016:25509 '_Modal header' 0,0 540x160
+  frame 6016:25510 'Content' 0,0 540x140
+    instance 6016:25511 'Featured icon' 246,24 48x48
+    instance 6016:25525 'forbidden' 246,24 48x48
+    frame 6016:25512 'Text and supporting text' 24,88 492x52
+      text 6016:25513 'Text' 0,0 492x28
+      text 6016:25514 'Supporting text' 0,32 492x20
+  frame 6016:25515 'Button close X' 480,16 44x44
+    instance 6016:25516 'x-close' 10,10 24x24
+  frame 6016:25517 'Padding bottom' 0,140 540x20
+  vector 6016:25518 'Divider' 0,180 400x1
+frame 6016:25418 'Content' 0,160 540x228
+  frame 6016:25419 'Form' 24,0 492x228
+    frame 6016:25420 'Form' 0,0 492x188
+      frame 6016:25421 'Input field' 0,0 492x86
+        frame 6016:25422 'Input with label' 0,0 492x86
+          text 6016:25423 'Label' 0,0 36x20
+          frame 6016:25424 'Input' 0,26 492x60
+            frame 6016:25425 'Content' 14,18 464x24
+              text 6016:25426 'Text' 0,0 464x24
+        text 6016:25427 'Hint text' 0,76 320x20
+      frame 6016:25428 'Input field' 0,102 492x86
+        frame 6016:25429 'Input with label' 0,0 492x86
+          text 6016:25430 'Label' 0,0 66x20
+          frame 6016:25431 'Input' 0,26 492x60
+            frame 6016:25432 'Content' 14,18 432x24
+              text 6016:25433 'Text' 0,0 432x24
+            instance 6016:25537 'More options' 454,18 24x24
+        text 6016:25434 'Hint text' 0,76 320x20
+    frame 6016:25435 'Row' 0,208 492x20
+      frame 6016:25436 'Checkbox' 0,0 379x20
+        frame 6016:25437 'Input' 0,0 16x18
+          frame 6016:25438 '_Checkbox base' 0,2 16x16
+        frame 6016:25439 'Text and supporting text' 24,0 355x20
+          text 6016:25440 'Text' 0,0 355x20
+          text 6016:25441 'Supporting text' 0,20 320x20
+      frame 6016:25442 'Button' 379,0 113x20
+        text 6016:25443 'Text' 0,0 113x20
+frame 6016:25549 '_Modal actions' 0,388 540x177
+  frame 6016:25550 'Divider-wrap' 0,32 540x25
+    vector 6016:25551 'Divider' 0,0 540x1
+  frame 6016:25552 'Content' 0,57 540x120
+    frame 6016:25555 'Button' 24,0 492x60
+      text 6016:25556 'Text' 215,18 62x24
+    text 6412:11477 'Don’t have an account? Create One' 135.5,72 269x24

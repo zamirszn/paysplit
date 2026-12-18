@@ -1,3 +1,6 @@
+import "server-only";
+
+import { isActiveUserStatus } from "@/core/auth/status";
 import { createAuth, type Auth } from "@/server/auth/config";
 
 let instance: Auth | undefined;
@@ -24,10 +27,14 @@ export type SessionUser = {
   country: string | null;
   phone: string | null;
   timezone: string;
+  status: string;
 };
 
 export async function getSessionUser(request: Request): Promise<SessionUser | null> {
   const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session?.user) return null;
-  return session.user as SessionUser;
+  const user = session.user as SessionUser;
+  // Suspended/closed accounts are denied at the session boundary, not only in UI.
+  if (!isActiveUserStatus(user.status)) return null;
+  return user;
 }

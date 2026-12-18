@@ -1,0 +1,34 @@
+instance 6517:13017 '_Modal header' 0,0 480x72
+frame 6517:13018 'Frame 2147223787' 0,72 480x405
+  frame 6517:13019 'Frame 2147224021' 24,24 432x357
+    frame 6517:13020 'Frame 2147223739' 0,0 432x145
+      frame 6517:13021 'Frame 2147223728' 24,24 384x97
+        text 6517:13107 'Total Disbursed Amount' 114,0 156x14
+        text 6517:13023 '₦150,000' 100,17 184x52
+        instance 6517:13109 'Badge' 162.5,72 59x25
+    frame 6517:13096 'Frame 2147223744' 0,165 432x192
+      frame 6517:13113 'Frame 2147223732' 24,24 384x21
+        text 6517:13115 'Recipient / Destination' 0,0 148x21
+        text 6517:13117 'Emergency Buffer' 263,0 121x21
+      frame 6517:13119 'Frame 2147223733' 24,65 384x21
+        text 6517:13120 'Destination Type' 0,0 110x21
+        text 6517:13121 'Wallet' 341,0 43x21
+      frame 6517:13122 'Frame 2147223734' 24,106 384x21
+        text 6517:13123 'Timestamp' 0,0 73x21
+        text 6517:13124 'Oct 25, 2026 at 09:00 AM' 213,0 171x21
+      frame 6517:13125 'Frame 2147223735' 24,147 384x21
+        text 6517:13126 'Settlement Reference' 0,0 141x21
+        text 6517:13127 'Ref: PAY-20261025-9901' 223,0 161x21
+frame 6517:13062 '_Modal actions' 0,477 480x90
+  frame 6517:13063 'Divider-wrap' 0,0 480x25
+    vector 6517:13064 'Divider' 0,0 480x1
+  frame 6517:13065 'Content' 0,25 480x65
+    frame 6517:13066 'Frame 2147223501' 356,0 100x41
+      frame 6517:13067 'Buttons' 0,0 110x41
+        instance 6517:13068 'arrow-down' 16,12.5 16x16
+        text 6517:13069 'Monthly' 40,10 54x21
+        instance 6517:13070 'Icon/FunnelSimple' 124,10.5 16x16
+      frame 6517:13071 'Buttons' 0,0 100x41
+        instance 6517:13072 'export' 16,12.5 16x16
+        text 6517:13073 'Export' 40,10 44x21
+        instance 6517:13074 'Icon/Funnel' 124,10.5 16x16

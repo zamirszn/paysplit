@@ -172,21 +172,26 @@ export function createDashboardService({ db }: DashboardServiceDeps) {
         SELECT COALESCE(SUM(amount_minor), 0)::text AS total
         FROM salary_credits
         WHERE user_id = ${userId}::uuid
+          AND source = 'provider'
           AND confirmed_at >= ${period.from}
           AND confirmed_at < ${period.to}
       `).then((result) => result.rows);
 
+      // Attribute executions/items to the owning salary credit's month so a
+      // delayed Run Now across a month boundary stays in the credit's cycle.
       const [executionResult] = await db.execute<{
         allocated: string;
         runs: number;
       }>(sql`
         SELECT
-          COALESCE(SUM(allocated_minor), 0)::text AS allocated,
+          COALESCE(SUM(se.allocated_minor), 0)::text AS allocated,
           COUNT(*)::int AS runs
-        FROM split_executions
-        WHERE user_id = ${userId}::uuid
-          AND started_at >= ${period.from}
-          AND started_at < ${period.to}
+        FROM split_executions se
+        JOIN salary_credits sc ON sc.id = se.salary_credit_id
+        WHERE se.user_id = ${userId}::uuid
+          AND sc.source = 'provider'
+          AND sc.confirmed_at >= ${period.from}
+          AND sc.confirmed_at < ${period.to}
       `).then((result) => result.rows);
 
       const [itemResult] = await db.execute<{
@@ -201,9 +206,11 @@ export function createDashboardService({ db }: DashboardServiceDeps) {
             THEN sei.allocated_minor ELSE 0 END), 0)::text AS beneficiary
         FROM split_execution_items sei
         JOIN split_executions se ON se.id = sei.execution_id
+        JOIN salary_credits sc ON sc.id = se.salary_credit_id
         WHERE se.user_id = ${userId}::uuid
-          AND se.started_at >= ${period.from}
-          AND se.started_at < ${period.to}
+          AND sc.source = 'provider'
+          AND sc.confirmed_at >= ${period.from}
+          AND sc.confirmed_at < ${period.to}
       `).then((result) => result.rows);
 
       const [transferResult] = await db.execute<{
@@ -213,14 +220,16 @@ export function createDashboardService({ db }: DashboardServiceDeps) {
         uncertain: number;
       }>(sql`
         SELECT
-          COALESCE(SUM(CASE WHEN t.state = 'SUCCESS' AND se.started_at >= ${period.from}
-            AND se.started_at < ${period.to} THEN t.amount_minor ELSE 0 END), 0)::text AS transferred,
+          COALESCE(SUM(CASE WHEN t.state = 'SUCCESS' AND sc.source = 'provider'
+            AND sc.confirmed_at >= ${period.from}
+            AND sc.confirmed_at < ${period.to} THEN t.amount_minor ELSE 0 END), 0)::text AS transferred,
           COUNT(*) FILTER (WHERE t.state IN ('HELD', 'SUBMITTED', 'PENDING'))::int AS pending,
           COUNT(*) FILTER (WHERE t.state = 'FAILED')::int AS failed,
           COUNT(*) FILTER (WHERE t.state = 'UNCERTAIN')::int AS uncertain
         FROM transfers t
         JOIN split_execution_items sei ON sei.id = t.execution_item_id
         JOIN split_executions se ON se.id = sei.execution_id
+        JOIN salary_credits sc ON sc.id = se.salary_credit_id
         WHERE se.user_id = ${userId}::uuid
       `).then((result) => result.rows);
 

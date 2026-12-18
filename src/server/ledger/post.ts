@@ -1,3 +1,5 @@
+import "server-only";
+
 import { eq, sql } from "drizzle-orm";
 
 import { assertCurrency, DEFAULT_CURRENCY, type Currency } from "@/core/money";

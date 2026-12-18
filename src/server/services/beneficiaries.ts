@@ -1,3 +1,5 @@
+import "server-only";
+
 import { and, asc, eq, isNull } from "drizzle-orm";
 
 import { env } from "@/server/config/env";

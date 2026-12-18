@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/server/auth/session";
 import { splitMethodEnum, splitRuleStatusEnum } from "@/server/db/schema/destinations";
 import { assertSameOrigin, handle, parseJson } from "@/server/http/handler";
+import { parseQuery } from "@/server/http/query";
 import { getRuleService } from "@/server/services/rules";
 
 const minorString = z
@@ -27,14 +28,21 @@ const createRuleSchema = z
     { path: ["destination"], message: "Choose a destination of the selected type." },
   );
 
+const listRulesQuerySchema = z.object({
+  status: z.enum(splitRuleStatusEnum.enumValues).optional(),
+  includeArchived: z.enum(["true", "false"]).optional(),
+});
+
 export async function GET(request: Request): Promise<Response> {
   return handle(request, async () => {
     const user = await requireUser(request);
-    const statusParam = new URL(request.url).searchParams.get("status");
-    const status = statusParam
-      ? splitRuleStatusEnum.enumValues.find((value) => value === statusParam)
-      : undefined;
-    return { rules: await getRuleService().list(user.id, status ? { status } : {}) };
+    const query = parseQuery(request, listRulesQuerySchema);
+    // The rule service currently excludes soft-deleted rules unconditionally;
+    // includeArchived is validated for contract consistency and reserved for when
+    // archived rules become listable.
+    return {
+      rules: await getRuleService().list(user.id, query.status ? { status: query.status } : {}),
+    };
   });
 }
 

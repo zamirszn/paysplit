@@ -600,6 +600,7 @@ export function createNotificationService({ db, emailProvider }: NotificationSer
         FROM salary_credits sc
         WHERE sc.confirmed_at >= ${window.from}
           AND sc.confirmed_at < ${window.to}
+          AND sc.source = 'provider'
           AND NOT EXISTS (
             SELECT 1 FROM notifications n
             WHERE n.user_id = sc.user_id
@@ -617,22 +618,27 @@ export function createNotificationService({ db, emailProvider }: NotificationSer
           SELECT COALESCE(SUM(amount_minor), 0)::text AS total
           FROM salary_credits
           WHERE user_id = ${userId}::uuid
+            AND source = 'provider'
             AND confirmed_at >= ${window.from}
             AND confirmed_at < ${window.to}
         `);
+        // Attribute executions/items to the owning salary credit's month, and
+        // ignore admin test credits so test activity never leaks into summaries.
         const executionResult = await db.execute<{
           allocated: string;
           remainder: string;
           runs: number;
         }>(sql`
           SELECT
-            COALESCE(SUM(allocated_minor), 0)::text AS allocated,
-            COALESCE(SUM(remainder_minor), 0)::text AS remainder,
+            COALESCE(SUM(se.allocated_minor), 0)::text AS allocated,
+            COALESCE(SUM(se.remainder_minor), 0)::text AS remainder,
             COUNT(*)::int AS runs
-          FROM split_executions
-          WHERE user_id = ${userId}::uuid
-            AND started_at >= ${window.from}
-            AND started_at < ${window.to}
+          FROM split_executions se
+          JOIN salary_credits sc ON sc.id = se.salary_credit_id
+          WHERE se.user_id = ${userId}::uuid
+            AND sc.source = 'provider'
+            AND sc.confirmed_at >= ${window.from}
+            AND sc.confirmed_at < ${window.to}
         `);
         const itemResult = await db.execute<{
           wallet: string;
@@ -646,9 +652,11 @@ export function createNotificationService({ db, emailProvider }: NotificationSer
               THEN sei.allocated_minor ELSE 0 END), 0)::text AS beneficiary
           FROM split_execution_items sei
           JOIN split_executions se ON se.id = sei.execution_id
+          JOIN salary_credits sc ON sc.id = se.salary_credit_id
           WHERE se.user_id = ${userId}::uuid
-            AND se.started_at >= ${window.from}
-            AND se.started_at < ${window.to}
+            AND sc.source = 'provider'
+            AND sc.confirmed_at >= ${window.from}
+            AND sc.confirmed_at < ${window.to}
         `);
 
         const salaryMinor = BigInt(salaryResult.rows[0]?.total ?? "0");

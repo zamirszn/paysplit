@@ -14,8 +14,8 @@ import {
   getOrCreateWalletAccount,
 } from "@/server/ledger/accounts";
 import { getAccountBalance } from "@/server/ledger/balances";
-import { lockLedgerAccounts, postWithinTransaction } from "@/server/ledger/post";
-import { ledgerAccounts } from "@/server/db/schema/ledger";
+import { ledgerAccounts, ledgerTransactions } from "@/server/db/schema/ledger";
+import { LedgerConflictError, lockLedgerAccounts, postWithinTransaction } from "@/server/ledger/post";
 import {
   ConflictError,
   EmailVerificationRequiredError,
@@ -315,12 +315,18 @@ export function createWalletService({ db }: WalletServiceDeps) {
         });
       }
       const key = idempotencyKey?.trim();
-      if (!key || key.length > 160) {
-        throw new ValidationError("An Idempotency-Key header is required.");
+      if (!key || !/^[A-Za-z0-9_.:-]{1,120}$/.test(key)) {
+        throw new ValidationError("An Idempotency-Key header is required.", {
+          idempotencyKey: ["must be 1-120 characters of letters, digits, _ . : -"],
+        });
       }
 
       const wallet = await findOwned(userId, walletId);
       if (wallet.archivedAt) throw new ConflictError("WALLET_ARCHIVED", "This wallet is archived.");
+
+      // Scope the ledger reference/key per user so two users choosing the same
+      // idempotency key never collide.
+      const ledgerKey = `wallet_move:${userId}:${key}`;
 
       return db.transaction(async (tx) => {
         const walletAccount = await getOrCreateWalletAccount(tx, walletId);
@@ -328,36 +334,61 @@ export function createWalletService({ db }: WalletServiceDeps) {
         // Same global lock order as the split engine.
         await lockLedgerAccounts(tx, [walletAccount.id, salary.id]);
 
-        const balance = (await getAccountBalance(tx, walletAccount.id))?.balanceMinor ?? 0n;
-        if (amountMinor > balance) {
-          throw new ConflictError(
-            "INSUFFICIENT_WALLET_BALANCE",
-            "The wallet does not have enough available funds.",
-          );
+        const entries = [
+          { accountId: walletAccount.id, direction: "D" as const, amountMinor },
+          { accountId: salary.id, direction: "C" as const, amountMinor },
+        ];
+
+        // Check for an existing posting BEFORE the balance check: replaying an
+        // already-applied move must succeed even if the wallet is now empty.
+        const [existing] = await tx
+          .select({ id: ledgerTransactions.id })
+          .from(ledgerTransactions)
+          .where(eq(ledgerTransactions.idempotencyKey, ledgerKey))
+          .limit(1);
+
+        if (!existing) {
+          const balance = (await getAccountBalance(tx, walletAccount.id))?.balanceMinor ?? 0n;
+          if (amountMinor > balance) {
+            throw new ConflictError(
+              "INSUFFICIENT_WALLET_BALANCE",
+              "The wallet does not have enough available funds.",
+            );
+          }
         }
 
-        const posting = await postWithinTransaction(tx, {
-          reference: `wallet_move:${key}`,
-          kind: "WALLET_TO_SALARY",
-          idempotencyKey: `wallet_move:${key}`,
-          description: "Wallet funds moved to salary account",
-          entries: [
-            { accountId: walletAccount.id, direction: "D", amountMinor },
-            { accountId: salary.id, direction: "C", amountMinor },
-          ],
-        });
+        let posting: Awaited<ReturnType<typeof postWithinTransaction>>;
+        try {
+          posting = await postWithinTransaction(tx, {
+            reference: ledgerKey,
+            kind: "WALLET_TO_SALARY",
+            idempotencyKey: ledgerKey,
+            description: "Wallet funds moved to salary account",
+            entries,
+          });
+        } catch (error) {
+          if (error instanceof LedgerConflictError) {
+            throw new ConflictError(
+              "IDEMPOTENCY_KEY_REUSED",
+              "This idempotency key was already used for a different wallet movement.",
+            );
+          }
+          throw error;
+        }
 
-        await writeAuditLog(tx, {
-          action: "wallet.moved_to_salary",
-          actorUserId: userId,
-          actorRole: "user",
-          entityType: "wallet",
-          entityId: walletId,
-          metadata: {
-            amountMinor: amountMinor.toString(),
-            transactionId: posting.transactionId,
-          },
-        });
+        if (posting.created) {
+          await writeAuditLog(tx, {
+            action: "wallet.moved_to_salary",
+            actorUserId: userId,
+            actorRole: "user",
+            entityType: "wallet",
+            entityId: walletId,
+            metadata: {
+              amountMinor: amountMinor.toString(),
+              transactionId: posting.transactionId,
+            },
+          });
+        }
 
         return {
           transactionId: posting.transactionId,

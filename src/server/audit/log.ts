@@ -1,3 +1,5 @@
+import "server-only";
+
 import { redactMetadata } from "@/server/security/redact";
 import { auditLogs } from "@/server/db/schema/audit";
 import type { DbExecutor } from "@/server/db/types";

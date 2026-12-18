@@ -1,0 +1,220 @@
+frame 6211:49393 'Navigation' 0,0 1440x63
+  frame 6211:49394 'Brand' 36,16.5 216x30
+    instance 6211:49395 'forbidden' 0,0 30x30
+    text 6211:49396 'Wordmark' 39,5.5 61x19
+  frame 6211:49397 'Dashboard navigation' 479,0.5 482x62
+    text 6211:49398 'Wordmark' 80,36 95x24
+    frame 6211:49399 'Primary navigation' 46.5,-1 389x63
+      frame 6211:49400 'Dashboard' 0,9 97x45
+        text 6211:49401 'Label' 12,14 73x17
+      frame 6211:49402 'Transactions' 97,9 109x45
+        text 6211:49403 'Label' 12,14 85x17
+      frame 6211:49404 'Nav link / State=Default' 238,0 62x45
+        text 6211:49405 'Label' 0,14 55x17
+      frame 6211:49406 'My Wallet' 206,9 89x45
+        text 6211:49407 'Label' 12,14 65x17
+      frame 6211:49408 'Split Rules' 295,9 94x45
+        text 6211:49409 'Label' 12,14 70x17
+      frame 6211:49410 'Nav link / State=Default' 397,0 53x45
+        text 6211:49411 'Label' 0,14 53x17
+  frame 6211:49412 'Utilities' 1188,11.5 216x40
+    frame 6211:49413 'Search' 28,0 40x40
+      frame 6211:49414 'search' 10,10 20x20
+    frame 6211:49416 'Notifications' 80,0 40x40
+      instance 6211:49417 'Notification icon' 10,10 20x20
+    frame 6211:49418 'Profile' 132,0 84x40
+      ellipse 6211:49419 'Avatar' 12,8.5 23x23
+      text 6211:49420 'Name' 43,11.5 29x17
+frame 6211:49421 'Overview' 0,63 1440x100
+  frame 6211:49422 'Welcome and actions' 36,20 1368x60
+    frame 6211:49423 'Greting' 0,0 826x60
+      text 6211:49424 'Analytics' 0,0 826x32
+      frame 6211:49425 'Breadcrumbs' 0,40 157x20
+        text 6211:49426 'Dashboard' 0,0 74x20
+        text 6211:49427 '/' 82,0 6x20
+        text 6211:49428 'Manage Users' 94,0 96x20
+        text 6211:49429 '/' 198,0 6x20
+        text 6211:49430 'Analytics' 96,0 61x20
+    frame 6211:49431 'Period and export' 1268,0 100x60
+      frame 6211:49432 'Control' 0,0 100x60
+        instance 6211:49433 'Export icon' 16,22 16x16
+        text 6211:49434 'Label' 40,21.5 44x17
+      frame 6211:49435 'Export action' 112,0 150x60
+        instance 6211:49436 'Export icon' 16,22 16x16
+        text 6211:49437 'Action label' 40,21 94x18
+frame 6220:51578 'Overview' 0,163 1440x208
+  frame 6220:51579 'Financial metrics' 36,20 1368x168
+    frame 6220:51587 'Metric' 0,0 327x168
+      frame 6220:51588 'Heading' 20,20 287x19
+        text 6220:51589 'Title' 0,0 171x19
+        instance 6220:51590 'More options' 269,0.5 18x18
+      instance 6220:51591 'Metric amount' 20,43 287x80
+      frame 6220:51592 'Growth' 20,127 287x17
+        text 6220:51593 'Growth label' 0,0 172x17
+        frame 6220:51594 'Growth amount' 200,0 87x17
+          frame 6220:51595 'arrow-up' 0,1 15x15
+          text 6220:51597 'Percentage' 0,0 87x17
+    frame 6220:51642 'Metric' 347,0 327x168
+      frame 6220:51643 'Heading' 20,20 287x19
+        text 6220:51644 'Title' 0,0 176x19
+        instance 6220:51645 'More options' 269,0.5 18x18
+      instance 6220:51646 'Metric amount' 20,43 287x80
+      frame 6220:51647 'Growth' 20,127 287x17
+        text 6220:51648 'Growth label' 0,0 175x17
+        frame 6220:51649 'Growth amount' 224,0 63x17
+          frame 6220:51650 'arrow-up' 0,1 15x15
+          text 6220:51652 'Percentage' 0,0 63x17
+    frame 6220:51660 'Metric' 694,0 327x168
+      frame 6220:51661 'Heading' 20,20 287x19
+        text 6220:51662 'Title' 0,0 179x19
+        instance 6220:51663 'More options' 269,0.5 18x18
+      instance 6220:51664 'Metric amount' 20,43 287x80
+      frame 6220:51665 'Growth' 20,127 287x17
+        text 6220:51666 'Growth label' 0,0 165x17
+        frame 6220:51667 'Growth amount' 226,0 61x17
+          frame 6220:51668 'arrow-up' 0,1 15x15
+          text 6220:51670 'Percentage' 0,0 61x17
+    frame 6220:51678 'Metric' 1041,0 327x168
+      frame 6220:51679 'Heading' 20,20 287x19
+        text 6220:51680 'Title' 0,0 202x19
+        instance 6220:51681 'More options' 269,0.5 18x18
+      instance 6220:51682 'Metric amount' 20,43 287x80
+      frame 6220:51683 'Growth' 20,127 287x17
+        text 6220:51684 'Growth label' 0,0 211x17
+        frame 6220:51685 'Growth amount' 221,0 66x17
+          frame 6220:51686 'arrow-up' 0,1 15x15
+          text 6220:51688 'Percentage' 0,0 66x17
+frame 6211:50844 'Dashboard panels' 20,371 1400x496
+  frame 6211:50845 'Cash flow and finance' 16,16 1368x460
+    frame 6211:50846 'Monthly cash flow' 0,0 932x460
+      frame 6211:50847 'Chart summary' 20,14 892x75
+        frame 6211:50848 'Cash flow total' 0,0 296x75
+          text 6211:50849 'Title' 0,0 262x19
+          frame 6211:50850 'Amount and comparison' 0,36 296x39
+            text 6211:50851 'Amount' 0,0 155x39
+            text 6211:50852 'Growth' 165,19 31x15
+            text 6211:50853 'Comparison' 206,19 90x15
+        frame 6211:50854 'Chart controls' 455,17.5 437x40
+          frame 6211:50855 'Legend' 0,11.5 250x17
+            frame 6211:50856 'Legend item' 0,0 111x17
+              rounded-rectangle 6211:50857 'Legend marker' 0,5 7x7
+              text 6211:50858 'Legend label' 15,0 96x17
+            frame 6211:50859 'Legend item' 129,0 121x17
+              rounded-rectangle 6211:50860 'Legend marker' 0,5 7x7
+              text 6211:50861 'Legend label' 15,0 106x17
+          frame 6211:50862 'Control' 274,0 163x40
+            text 6211:50863 'Label' 16,11.5 107x17
+            instance 6211:50864 'More options' 147,12 16x16
+      frame 6211:50865 'Plot and scale' 20,109 892x331
+        frame 6211:50866 'Amount scale' 0,0 23x298
+          text 6211:50867 'Scale label' -3,267 29x13
+          text 6211:50868 'Scale label' -3,225 29x13
+          text 6211:50869 'Scale label' -3,183 29x13
+          text 6211:50870 'Scale label' -3,141 29x13
+          text 6211:50871 'Scale label' -3,99 29x13
+          text 6211:50872 'Scale label' -3,57 29x13
+          text 6211:50873 'Scale label' -3,15 29x13
+        frame 6211:50874 'Chart' 39,0 853x331
+          frame 6211:50875 'Cash flow plot' 0,0 853x298
+            line 6211:50876 'Horizontal grid' 0,104 856x0
+            line 6211:50877 'Horizontal grid' 0,62 856x0
+            ellipse 6211:50878 'Selected point' 473,145 6x6
+            line 6211:50879 'Selected date guideline' 476,0 0x298
+            frame 6211:50880 'Daily cash flow' 770,0 77x298
+              rounded-rectangle 6211:50881 'Expense cap' 0,207 77x2
+              rounded-rectangle 6211:50882 'Expense bar' 0,148 77x59
+            frame 6211:50883 'Daily cash flow' 675,0 77x298
+              rounded-rectangle 6211:50884 'Expense cap' 0,268 77x2
+              rounded-rectangle 6211:50885 'Expense bar' 0,148 77x120
+              rounded-rectangle 6211:50886 'Revenue bar' 0,88 77x60
+              rounded-rectangle 6211:50887 'Revenue cap' 0,88 77x2
+            frame 6211:50888 'Daily cash flow' 580,0 77x298
+              rounded-rectangle 6211:50889 'Revenue bar' 0,-1 77x149
+              rounded-rectangle 6211:50890 'Revenue cap' 0,-1 77x2
+            frame 6211:50891 'Daily cash flow' 485,0 77x298
+              rounded-rectangle 6211:50892 'Expense cap' 0,216 77x2
+              rounded-rectangle 6211:50893 'Expense bar' 0,148 77x68
+            frame 6211:50894 'Daily cash flow' 390,0 77x298
+              rounded-rectangle 6211:50895 'Expense cap' 0,181 77x2
+              rounded-rectangle 6211:50896 'Expense bar' 0,148 77x33
+              rounded-rectangle 6211:50897 'Revenue bar' 0,45 77x103
+              rounded-rectangle 6211:50898 'Revenue cap' 0,45 77x2
+            frame 6211:50899 'Daily cash flow' 295,0 77x298
+              rounded-rectangle 6211:50900 'Revenue bar' 0,79 77x69
+              rounded-rectangle 6211:50901 'Revenue cap' 0,79 77x2
+            frame 6211:50902 'Daily cash flow' 200,0 77x298
+              rounded-rectangle 6211:50903 'Expense cap' 0,202 77x2
+              rounded-rectangle 6211:50904 'Expense bar' 0,148 77x54
+              rounded-rectangle 6211:50905 'Revenue bar' 0,30 77x118
+              rounded-rectangle 6211:50906 'Revenue cap' 0,30 77x2
+            line 6211:50907 'Vertical grid' 855,0 0x298
+            line 6211:50908 'Vertical grid' 760,0 0x298
+            line 6211:50909 'Vertical grid' 665,0 0x298
+            line 6211:50910 'Vertical grid' 570,0 0x298
+            line 6211:50911 'Vertical grid' 475,0 0x298
+            line 6211:50912 'Vertical grid' 380,0 0x298
+            line 6211:50913 'Vertical grid' 285,0 0x298
+            line 6211:50914 'Vertical grid' 190,0 0x298
+            line 6211:50915 'Vertical grid' 95,0 0x298
+            line 6211:50916 'Vertical grid' 0,0 0x298
+            line 6211:50917 'Horizontal grid' 0,274 856x0
+            line 6211:50918 'Horizontal grid' 0,232 856x0
+            line 6211:50919 'Horizontal grid' 0,190 856x0
+            line 6211:50920 'Horizontal grid' 0,148 856x0
+            line 6211:50921 'Horizontal grid' 0,20 856x0
+            ellipse 6211:50922 'Selected point outline' 471,141 12x12
+            frame 6211:50923 'Cash flow tooltip' 488,40 166x97
+              text 6211:50924 'Date' 12,12 113x15
+              frame 6211:50925 'Revenue detail' 12,39 135x17
+                rounded-rectangle 6211:50926 'Revenue marker' 0,5 7x7
+                text 6211:50927 'Revenue amount' 15,0 76x17
+                text 6211:50928 'Revenue growth' 99,2.5 36x12
+              frame 6211:50929 'Expense detail' 12,68 131x17
+                rounded-rectangle 6211:50930 'Expense marker' 0,5 7x7
+                text 6211:50931 'Expense amount' 15,0 72x17
+                text 6211:50932 'Expense growth' 95,2.5 36x12
+            frame 6211:50933 'Daily cash flow' 10,0 77x298
+              rounded-rectangle 6211:50934 'Revenue bar' 0,54 77x94
+              rounded-rectangle 6211:50935 'Revenue cap' 0,54 77x2
+            frame 6211:50936 'Daily cash flow' 105,0 77x298
+              rounded-rectangle 6211:50937 'Expense cap' 0,249 77x2
+              rounded-rectangle 6211:50938 'Expense bar' 0,148 77x101
+          frame 6211:50939 'Date scale' 0,314 853x17
+            text 6211:50940 'Day' 0,0 94.77777862548828x17
+            text 6211:50941 'Day' 94.77777862548828,0 94.77777862548828x17
+            text 6211:50942 'Day' 189.55555725097656,0 94.77777862548828x17
+            text 6211:50943 'Day' 284.3333435058594,0 94.77777862548828x17
+            text 6211:50944 'Day' 379.1111145019531,0 94.77778625488281x17
+            text 6211:50945 'Day' 473.888916015625,0 94.77778625488281x17
+            text 6211:50946 'Day' 568.6666870117188,0 94.77779388427734x17
+            text 6211:50947 'Day' 663.4444580078125,0 94.77778625488281x17
+            text 6211:50948 'Day' 758.2222290039062,0 94.77778625488281x17
+    frame 6211:50949 'Financial' 948,0 420x460
+      frame 6211:50950 'Heading' 8,8 404x34
+        text 6211:50951 'Title' 20,12 130x22
+        frame 6211:50952 'Heading' 296,13.5 88x19
+          text 6211:50953 'Title' 0,0 62x19
+          instance 6211:50954 'More options' 70,0.5 18x18
+      frame 6211:50955 'Finance insight' 8,58 404x394
+        frame 6211:50956 'Available balance gauge' 20,64 364x220
+          frame 6211:50957 'Gauge' 82,10 200x200
+            ellipse 6211:50958 'Earnings arc' 6,10 188x188
+            ellipse 6211:50959 'Savings arc' 6,10 188x188
+            ellipse 6211:50960 'Balance ring' 26,30 148x148
+            frame 6211:50961 'Balance' 47.5,60.5 105x79
+              text 6211:50962 'Label' 7.5,0 90x24
+              text 6211:50963 'Value' 0,32 105x27
+              text 6211:50964 'Label' 7.5,67 90x12
+        frame 6211:50965 'Earnings and savings' 20,333 364x41
+          frame 6211:50966 'Balance breakdown' 0,0 168x41
+            rounded-rectangle 6211:50967 'Category marker' 0,1.5 4x38
+            frame 6211:50968 'Amount and label' 14,0 128x41
+              text 6211:50969 'Amount' 0,0 84x22
+              text 6211:50970 'Category' 0,26 83x15
+            instance 6211:50971 'More options' 152,12.5 16x16
+          frame 6211:50972 'Balance breakdown' 196,0 168x41
+            rounded-rectangle 6211:50973 'Category marker' 0,1.5 4x38
+            frame 6211:50974 'Amount and label' 14,0 128x41
+              text 6211:50975 'Amount' 0,0 85x22
+              text 6211:50976 'Category' 0,26 91x15
+            instance 6211:50977 'More options' 152,12.5 16x16

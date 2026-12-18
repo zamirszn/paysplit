@@ -1,7 +1,9 @@
 import { and, asc, eq, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 
+import { getPaymentProvider } from "@/server/adapters/hepaid/provider";
 import { writeAuditLog } from "@/server/audit/log";
+import { transfers } from "@/server/db/schema/execution";
 import type { AppDb, DbTransaction } from "@/server/db/types";
 import {
   providerEvents,
@@ -11,7 +13,20 @@ import {
 import { recordSalaryCredit } from "@/server/services/salary-credits";
 import { planSplitForCredit, prelockSalaryCreditAccounts } from "@/server/services/splits";
 import { applyTransferProviderStatus } from "@/server/services/transfers";
-import type { ProviderTransferStatus } from "@/server/ports/payment";
+import {
+  PaymentConfigurationError,
+  type ProviderTransferStatus,
+} from "@/server/ports/payment";
+
+/** A credited pay-in whose provider status is not final yet. Retrying the
+ * persisted event body can never make it final, so the tick classifies it as
+ * ignored (no money posted) instead of head-of-line blocking the queue. */
+class NonFinalCreditError extends Error {
+  constructor() {
+    super("salary credit is not final yet");
+    this.name = "NonFinalCreditError";
+  }
+}
 
 export const HEPAID_PROVIDER = "hepaid";
 
@@ -30,7 +45,7 @@ const creditedSchema = envelopeSchema.extend({
       reference: z.string().optional(),
       status: z.string().optional(),
       amount: z.number().int().nonnegative().safe(),
-      amountPaid: z.number().int().nonnegative().safe().optional(),
+      amountPaid: z.number().int().safe().optional(),
       currency: z.string().optional(),
       paidAt: z.string().optional(),
     }),
@@ -132,16 +147,17 @@ async function handleVirtualAccountCredited(
 
   const status = (transaction.status ?? "Succeeded").toLowerCase();
   if (status === "pending" || status === "processing") {
-    // Not final: keep the event unprocessed and let the provider/tick retry.
-    throw new Error("salary credit is not final yet");
+    // Not final: surface a retryable error on direct delivery so the provider
+    // retries; the tick later classifies this immutable body as ignored.
+    throw new NonFinalCreditError();
   }
   // Failed/refunded credits move no money.
   if (status !== "succeeded") return;
 
-  const received =
-    transaction.amountPaid && transaction.amountPaid > 0
-      ? transaction.amountPaid
-      : transaction.amount;
+  // If amountPaid is present but zero/negative, the provider reported no
+  // money actually received: never fall back to the requested `amount`.
+  if (transaction.amountPaid !== undefined && transaction.amountPaid <= 0) return;
+  const received = transaction.amountPaid ?? transaction.amount;
   if (received <= 0) return;
 
   const currency = transaction.currency ?? "NGN";
@@ -206,12 +222,73 @@ async function handleVirtualAccountCredited(
   await planSplitForCredit(tx, { creditId: result.creditId, trigger: "AUTO" });
 }
 
+const TERMINAL_TRANSFER_STATES = new Set(["SUCCESS", "FAILED", "REVERSED"]);
+
 async function handleTransferEvent(
   tx: DbTransaction,
   payload: z.infer<typeof transferEventSchema>,
 ): Promise<void> {
   const status = transferStatus(payload.data.status);
   if (!status) return;
+
+  const [local] = await tx
+    .select({ state: transfers.state })
+    .from(transfers)
+    .where(eq(transfers.reference, payload.data.reference))
+    .limit(1);
+  if (!local) return;
+
+  const incomingTerminal = status === "SUCCEEDED" || status === "FAILED" || status === "REVERSED";
+  const localTerminal = TERMINAL_TRANSFER_STATES.has(local.state);
+  const sameTerminal =
+    (local.state === "SUCCESS" && status === "SUCCEEDED") ||
+    (local.state === "FAILED" && status === "FAILED") ||
+    (local.state === "REVERSED" && status === "REVERSED");
+  const allowedSuccessToReversed = local.state === "SUCCESS" && status === "REVERSED";
+
+  // Terminal events that would move a non-terminal transfer to a terminal
+  // state, or contradict an existing terminal state, must be checked against
+  // the provider's current record: webhook order is not guaranteed. Apply the
+  // provider's reported truth (and an explicit GET is authoritative for
+  // correcting a wrong terminal state).
+  if (incomingTerminal && (!localTerminal || (!sameTerminal && !allowedSuccessToReversed))) {
+    let provider;
+    try {
+      provider = getPaymentProvider();
+    } catch (error) {
+      if (error instanceof PaymentConfigurationError) {
+        provider = null;
+      } else {
+        throw error;
+      }
+    }
+
+    if (provider) {
+      const remote = await provider.getTransfer(payload.data.reference);
+      if (remote.status === "PENDING" || remote.status === "PROCESSING") {
+        // Provider says the payout is not final yet: never blindly apply a
+        // stale terminal event; keep the hold and leave the transfer pending.
+        await applyTransferProviderStatus(tx, {
+          reference: payload.data.reference,
+          status: "PENDING",
+          providerReference: remote.providerRef ?? payload.data.id,
+          feeMinor: remote.feeMinor,
+          attemptOutcome: "RECONCILED",
+        });
+        return;
+      }
+      await applyTransferProviderStatus(tx, {
+        reference: payload.data.reference,
+        status: remote.status,
+        providerReference: remote.providerRef ?? payload.data.id,
+        feeMinor: remote.feeMinor,
+        failureReason: remote.failureReason ?? payload.data.failureReason ?? undefined,
+        attemptOutcome: "RECONCILED",
+        authoritative: true,
+      });
+      return;
+    }
+  }
 
   await applyTransferProviderStatus(tx, {
     reference: payload.data.reference,
@@ -278,6 +355,9 @@ export async function processProviderEvent(db: AppDb, eventId: string): Promise<
 
       if (!event) throw new Error("provider event not found");
       if (event.processedAt) return;
+      if (!event.signatureValid) {
+        throw new Error("provider event signature is invalid");
+      }
 
       await dispatch(tx, event);
 
@@ -296,26 +376,59 @@ export async function processProviderEvent(db: AppDb, eventId: string): Promise<
 }
 
 /**
- * Retry deliveries that were persisted but not processed (e.g. a credit that
- * arrived as Pending, or a crash mid-processing). The tick calls this so a
- * missed webhook redelivery cannot strand money.
+ * Retry deliveries that were persisted but not processed (e.g. a crash
+ * mid-processing). The tick calls this so a missed webhook redelivery cannot
+ * strand money.
+ *
+ * Permanently non-final credited events have an immutable body that can never
+ * become final, so they are marked ignored (no money posted) instead of being
+ * retried forever and starving later repairable deliveries. Invalid-signature
+ * rows are never selected.
  */
 export async function reprocessPendingEvents(db: AppDb, limit = 20): Promise<number> {
-  const rows = await db
-    .select({ id: providerEvents.id })
-    .from(providerEvents)
-    .where(isNull(providerEvents.processedAt))
-    .orderBy(asc(providerEvents.receivedAt))
-    .limit(Math.min(Math.max(limit, 1), 50));
-
+  const target = Math.min(Math.max(limit, 1), 50);
+  const maxScan = target * 10;
   let processed = 0;
-  for (const row of rows) {
-    try {
-      await processProviderEvent(db, row.id);
-      processed += 1;
-    } catch {
-      // Still failing (e.g. provider not final); leave for the next tick.
+  let scanned = 0;
+
+  while (processed < target && scanned < maxScan) {
+    const rows = await db
+      .select({ id: providerEvents.id })
+      .from(providerEvents)
+      .where(
+        and(
+          isNull(providerEvents.processedAt),
+          eq(providerEvents.signatureValid, true),
+        ),
+      )
+      .orderBy(asc(providerEvents.receivedAt))
+      .limit(Math.min(target, maxScan - scanned));
+
+    if (rows.length === 0) break;
+
+    let madeProgress = false;
+    for (const row of rows) {
+      scanned += 1;
+      try {
+        await processProviderEvent(db, row.id);
+        processed += 1;
+        madeProgress = true;
+      } catch (error) {
+        if (error instanceof NonFinalCreditError) {
+          await db
+            .update(providerEvents)
+            .set({
+              processedAt: new Date(),
+              processingError: "IGNORED_NON_FINAL: salary credit is not final yet",
+            })
+            .where(and(eq(providerEvents.id, row.id), isNull(providerEvents.processedAt)));
+          madeProgress = true;
+        }
+        // Genuinely transient errors stay unprocessed and are retried later.
+      }
     }
+    if (!madeProgress) break;
   }
+
   return processed;
 }

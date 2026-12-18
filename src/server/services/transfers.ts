@@ -142,6 +142,12 @@ export async function applyTransferProviderStatus(
     feeMinor?: bigint;
     failureReason?: string;
     attemptOutcome?: "RECONCILED" | "SUCCEEDED" | "FAILED" | "PENDING";
+    /**
+     * True when the status came from a provider GET (not a webhook payload).
+     * Only then may a terminal state be corrected (e.g. FAILED -> SUCCESS)
+     * because the provider's current record is authoritative.
+     */
+    authoritative?: boolean;
   },
 ): Promise<Transfer | null> {
   const [transfer] = await tx
@@ -160,20 +166,96 @@ export async function applyTransferProviderStatus(
   );
 
   if (input.status === "SUCCEEDED") {
-    if (transfer.state === "SUCCESS") return transfer;
+    if (transfer.state === "SUCCESS") {
+      // A later success delivery may carry the fee / provider reference that
+      // was missing when we settled. Backfill metadata only — never move money
+      // again for an already-settled transfer.
+      const nextFee =
+        transfer.feeMinor === 0n && input.feeMinor !== undefined
+          ? input.feeMinor
+          : transfer.feeMinor;
+      const nextProviderReference = transfer.providerReference ?? input.providerReference ?? null;
+      if (
+        nextFee !== transfer.feeMinor ||
+        nextProviderReference !== transfer.providerReference
+      ) {
+        const [updated] = await tx
+          .update(transfers)
+          .set({
+            feeMinor: nextFee,
+            providerReference: nextProviderReference,
+            updatedAt: new Date(),
+          })
+          .where(eq(transfers.id, transfer.id))
+          .returning();
+        return updated ?? transfer;
+      }
+      return transfer;
+    }
     if (transfer.state === "FAILED" || transfer.state === "REVERSED") {
-      // Provider says paid, we already refunded. Terminal states never regress;
-      // record the contradiction for reconciliation/alerting instead of
-      // silently moving money a second time.
+      if (!input.authoritative) {
+        // Provider says paid, we already refunded. Terminal states never
+        // regress; record the contradiction for reconciliation/alerting
+        // instead of silently moving money a second time.
+        await writeAuditLog(tx, {
+          action: "transfer.contradictory_event",
+          actorUserId: null,
+          actorRole: "system",
+          entityType: "transfer",
+          entityId: transfer.id,
+          metadata: { incoming: "SUCCEEDED", local: transfer.state },
+        });
+        return transfer;
+      }
+
+      // Provider GET confirms the payout actually settled after we had
+      // released/refunded the hold. Correct the ledger: user salary bears the
+      // payout and provider float is reduced (the release credited salary, so
+      // debit salary back out and credit provider float).
+      const system = await ensureSystemAccounts(tx);
+      const salary = await getOrCreateSalaryAccount(tx, await userIdForTransfer(tx, transfer));
+      const posting = await postWithinTransaction(tx, {
+        reference: `transfer_settle_correct:${transfer.id}`,
+        kind: "TRANSFER_SETTLE",
+        idempotencyKey: `transfer_settle_correct:${transfer.id}`,
+        description: "Beneficiary transfer settled after provider reconciliation",
+        transferId: transfer.id,
+        entries: [
+          { accountId: salary.id, direction: "D", amountMinor: transfer.amountMinor },
+          { accountId: system.PROVIDER_FLOAT.id, direction: "C", amountMinor: transfer.amountMinor },
+        ],
+      });
+
+      const fee = input.feeMinor ?? transfer.feeMinor;
+      const [updated] = await tx
+        .update(transfers)
+        .set({
+          state: "SUCCESS",
+          providerReference: input.providerReference ?? transfer.providerReference,
+          feeMinor: fee,
+          lastError: null,
+          finalTxId: posting.transactionId,
+          updatedAt: new Date(),
+        })
+        .where(eq(transfers.id, transfer.id))
+        .returning();
+
+      await markItem(tx, transfer, "SUCCESS");
+      await notifyTransferOutcome(tx, transfer, "SUCCESS");
       await writeAuditLog(tx, {
-        action: "transfer.contradictory_event",
+        action: "transfer.reconciled_success",
         actorUserId: null,
         actorRole: "system",
         entityType: "transfer",
         entityId: transfer.id,
-        metadata: { incoming: "SUCCEEDED", local: transfer.state },
+        metadata: {
+          previousState: transfer.state,
+          amountMinor: transfer.amountMinor.toString(),
+          feeMinor: fee.toString(),
+          providerReference: input.providerReference ?? null,
+        },
       });
-      return transfer;
+      return updated ?? transfer;
     }
 
     const system = await ensureSystemAccounts(tx);
@@ -248,10 +330,11 @@ export async function applyTransferProviderStatus(
   // FAILED or REVERSED.
   if (transfer.state === "FAILED" || transfer.state === "REVERSED") return transfer;
   if (transfer.state === "SUCCESS") {
-    if (input.status !== "REVERSED") {
+    if (input.status !== "REVERSED" && !(input.authoritative && input.status === "FAILED")) {
       // A stale/out-of-order `failed` after a settled payout must not refund
-      // the user while the beneficiary was paid. Only an explicit reversal may
-      // correct a settled transfer.
+      // the user while the beneficiary was paid. Only an explicit reversal (or
+      // an authoritative provider GET confirming failure) may correct a
+      // settled transfer.
       await writeAuditLog(tx, {
         action: "transfer.contradictory_event",
         actorUserId: null,
@@ -263,14 +346,20 @@ export async function applyTransferProviderStatus(
       return transfer;
     }
 
-    // Provider reversed a settled payout: money returns to the salary account.
+    // Provider reversed (or authoritatively failed) a settled payout: money
+    // returns to the salary account.
+    const outcomeState: "REVERSED" | "FAILED" =
+      input.status === "REVERSED" ? "REVERSED" : "FAILED";
     const system = await ensureSystemAccounts(tx);
     const salary = await getOrCreateSalaryAccount(tx, await userIdForTransfer(tx, transfer));
     const posting = await postWithinTransaction(tx, {
       reference: `transfer_reverse:${transfer.id}`,
       kind: "TRANSFER_REVERSE",
       idempotencyKey: `transfer_reverse:${transfer.id}`,
-      description: "Payout reversed by provider",
+      description:
+        outcomeState === "REVERSED"
+          ? "Payout reversed by provider"
+          : "Payout failed after provider reconciliation",
       transferId: transfer.id,
       entries: [
         { accountId: system.PROVIDER_FLOAT.id, direction: "D", amountMinor: transfer.amountMinor },
@@ -281,8 +370,9 @@ export async function applyTransferProviderStatus(
     const [updated] = await tx
       .update(transfers)
       .set({
-        state: "REVERSED",
-        lastError: input.failureReason?.slice(0, 200) ?? "REVERSED",
+        state: outcomeState,
+        lastError:
+          input.failureReason?.slice(0, 200) ?? (outcomeState === "REVERSED" ? "REVERSED" : "FAILED"),
         finalTxId: posting.transactionId,
         updatedAt: new Date(),
       })
@@ -290,14 +380,17 @@ export async function applyTransferProviderStatus(
       .returning();
 
     await markItem(tx, transfer, "FAILED");
-    await notifyTransferOutcome(tx, transfer, "REVERSED");
+    await notifyTransferOutcome(tx, transfer, outcomeState);
     await writeAuditLog(tx, {
-      action: "transfer.reversed",
+      action: outcomeState === "REVERSED" ? "transfer.reversed" : "transfer.failed",
       actorUserId: null,
       actorRole: "system",
       entityType: "transfer",
       entityId: transfer.id,
-      metadata: { amountMinor: transfer.amountMinor.toString() },
+      metadata: {
+        amountMinor: transfer.amountMinor.toString(),
+        ...(outcomeState === "FAILED" ? { reconciledFrom: "SUCCESS" } : {}),
+      },
     });
     return updated ?? transfer;
   }
@@ -375,7 +468,13 @@ export function createTransferService({ db, provider, encryptionKey }: TransferS
   async function applyStatus(
     reference: string,
     status: ProviderTransferStatus,
-    details: { providerReference?: string; feeMinor?: bigint; failureReason?: string; attemptOutcome?: "RECONCILED" | "SUCCEEDED" | "FAILED" | "PENDING" } = {},
+    details: {
+      providerReference?: string;
+      feeMinor?: bigint;
+      failureReason?: string;
+      attemptOutcome?: "RECONCILED" | "SUCCEEDED" | "FAILED" | "PENDING";
+      authoritative?: boolean;
+    } = {},
   ): Promise<Transfer | null> {
     return db.transaction((tx) =>
       applyTransferProviderStatus(tx, {
@@ -385,6 +484,7 @@ export function createTransferService({ db, provider, encryptionKey }: TransferS
         feeMinor: details.feeMinor,
         failureReason: details.failureReason,
         attemptOutcome: details.attemptOutcome,
+        authoritative: details.authoritative,
       }),
     );
   }
@@ -533,6 +633,7 @@ export function createTransferService({ db, provider, encryptionKey }: TransferS
         feeMinor: remote.feeMinor,
         failureReason: remote.failureReason,
         attemptOutcome: "RECONCILED",
+        authoritative: true,
       });
       return toTransferView(updated ?? transfer);
     } catch (error) {
@@ -542,10 +643,19 @@ export function createTransferService({ db, provider, encryptionKey }: TransferS
       }
       if (error instanceof PaymentRejectedError) {
         if (error.code === "not_found" || error.code === "http_404") {
-          // The provider has no record of this reference. For a transfer we
-          // claimed but may never have delivered (process died), release the
-          // hold rather than stranding the funds forever. 404 is definitive
-          // per the provider notes; we never re-send the payout.
+          // 404 only proves a claimed-but-never-delivered POST did not happen.
+          // That holds for SUBMITTED (process died after claiming, before the
+          // request reached the provider). For UNCERTAIN/PENDING the POST may
+          // still settle, so retain the hold and leave the state unchanged.
+          const current = await loadTransfer(transferId);
+          if (TERMINAL.includes(current.state)) return toTransferView(current);
+          if (current.state !== "SUBMITTED") {
+            await db
+              .update(transfers)
+              .set({ lastError: "PROVIDER_NOT_FOUND", updatedAt: new Date() })
+              .where(eq(transfers.id, transferId));
+            return toTransferView(await loadTransfer(transferId));
+          }
           const released = await applyStatus(transfer.reference, "FAILED", {
             failureReason: "PROVIDER_NOT_FOUND",
             attemptOutcome: "RECONCILED",
