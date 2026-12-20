@@ -16,6 +16,32 @@ for (const candidate of [
 const isProduction = process.env.NODE_ENV === 'production';
 const isTest = process.env.NODE_ENV === 'test';
 
+function firstSet(...values: Array<string | undefined>): string | undefined {
+  for (const value of values) {
+    if (value !== undefined && value.trim() !== '') return value;
+  }
+  return undefined;
+}
+
+// The Vercel project was first provisioned for an earlier codebase that used different
+// variable names. Accept those names as fallbacks so the existing deployment boots
+// without re-entering secrets; the new names always win when both are present.
+const legacyAliases: Record<string, string | undefined> = {
+  API_BASE_URL: firstSet(process.env.API_BASE_URL, process.env.APP_URL, process.env.BETTER_AUTH_URL),
+  APP_BASE_URL: firstSet(process.env.APP_BASE_URL, process.env.APP_URL, process.env.BETTER_AUTH_URL),
+  CORS_ORIGIN: firstSet(process.env.CORS_ORIGIN, process.env.APP_URL, process.env.BETTER_AUTH_URL),
+  SESSION_SECRET: firstSet(process.env.SESSION_SECRET, process.env.BETTER_AUTH_SECRET),
+  FIELD_ENCRYPTION_KEY: firstSet(process.env.FIELD_ENCRYPTION_KEY, process.env.ENCRYPTION_KEY),
+  SMTP_USERNAME: firstSet(process.env.SMTP_USERNAME, process.env.SMTP_USER),
+  MAIL_FROM: firstSet(process.env.MAIL_FROM, process.env.SMTP_FROM),
+  ADMIN_SEED_EMAIL: firstSet(process.env.ADMIN_SEED_EMAIL, process.env.ADMIN_EMAIL),
+  ADMIN_SEED_PASSWORD: firstSet(process.env.ADMIN_SEED_PASSWORD, process.env.ADMIN_INITIAL_PASSWORD),
+};
+const aliasedEnv: Record<string, string> = {};
+for (const [key, value] of Object.entries(legacyAliases)) {
+  if (value !== undefined) aliasedEnv[key] = value;
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
@@ -72,7 +98,7 @@ const envSchema = z.object({
   SENTRY_DSN: z.string().optional(),
 });
 
-const parsed = envSchema.safeParse(process.env);
+const parsed = envSchema.safeParse({ ...process.env, ...aliasedEnv });
 if (!parsed.success) {
   const issues = parsed.error.issues
     .map((i) => `${i.path.join('.')}: ${i.message}`)
@@ -91,7 +117,7 @@ if (isProduction) {
   if (env.CORS_ORIGIN.includes('*')) {
     throw new Error('CORS_ORIGIN must be an explicit allowlist in production (wildcards are refused)');
   }
-  if (!process.env.API_BASE_URL || !process.env.APP_BASE_URL || !process.env.CORS_ORIGIN) {
+  if (!aliasedEnv.API_BASE_URL || !aliasedEnv.APP_BASE_URL || !aliasedEnv.CORS_ORIGIN) {
     throw new Error('API_BASE_URL, APP_BASE_URL and CORS_ORIGIN must be set explicitly in production');
   }
 }
