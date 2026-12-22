@@ -7,7 +7,7 @@ salary account. Every movement is recorded in an append-only, double-entry ledge
 statements, notifications and an administrator console.
 
 > **Sandbox product.** No real money moves. All provider calls use test/sandbox credentials.
-> **Live URL:** [https://paysplit-sigma-ebon.vercel.app](https://paysplit-sigma-ebon.vercel.app) (web + API, single Vercel project; Neon Postgres
+> **Live URL:** [https://paysplit-inky.vercel.app/](https://paysplit-inky.vercel.app) (web + API, single Vercel project; Neon Postgres
 > in `eu-central-1`; HePaid, Dojah and ZeptoMail sandboxes live). Health: `/health`, readiness: `/ready`,
 > API docs: `/docs`.
 
